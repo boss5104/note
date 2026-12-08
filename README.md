@@ -11,18 +11,29 @@
 
 ## ติดตั้งใช้งานกับ Google Sheets (แนะนำ)
 
+วาง **แค่ `Code.gs`** ใน Apps Script ครั้งเดียว ส่วนหน้าแอพ (`index.html`) จะถูกดึงจาก repo นี้บน GitHub อัตโนมัติ
+→ ต่อไปแก้ `index.html` ใน repo แล้ว push ขึ้น `main` แอพจะอัปเดตเองภายใน ~5 นาที (ไม่ต้อง deploy ใหม่)
+
 1. สร้าง **Google Sheet** ใหม่ (ตั้งชื่ออะไรก็ได้ เช่น `Lumi Note Data`)
 2. เมนู **ส่วนขยาย (Extensions) → Apps Script**
 3. ลบโค้ดเดิมในไฟล์ `Code.gs` แล้ววางเนื้อหาไฟล์ `Code.gs` ของโปรเจกต์นี้
-4. กด **＋ → HTML** ตั้งชื่อไฟล์ว่า `index` (ไม่ต้องใส่ .html) แล้ววางเนื้อหา `index.html` ทั้งหมด
-5. เลือกฟังก์ชัน `setup` แล้วกด **Run** หนึ่งครั้ง → อนุญาตสิทธิ์ (Authorize)
-6. กด **Deploy → New deployment → Web app**
+4. เลือกฟังก์ชัน `setup` แล้วกด **Run** หนึ่งครั้ง → อนุญาตสิทธิ์ (Authorize)
+5. กด **Deploy → New deployment → Web app**
    - Execute as: **Me**
    - Who has access: **Anyone**
-7. คัดลอกลิงก์ Web app (`https://script.google.com/macros/s/…/exec`) แล้วเปิดใน Safari / Chrome ได้เลย
+6. คัดลอกลิงก์ Web app (`https://script.google.com/macros/s/…/exec`) แล้วเปิดใน Safari / Chrome ได้เลย
    - บน iPad: กดแชร์ → **เพิ่มไปยังหน้าจอโฮม** เพื่อใช้แบบเต็มจอเหมือนแอพ
 
-> เมื่อแก้โค้ด ต้อง **Deploy → Manage deployments → Edit → New version** ทุกครั้ง
+### การอัปเดต
+
+| แก้ไฟล์ไหน | ต้องทำอะไร |
+|---|---|
+| `index.html` | push ขึ้น `main` เท่านั้น — แอพดึงเวอร์ชันใหม่เองทุก 5 นาที หรือเปิดลิงก์ต่อท้าย `?refresh=1` เพื่อดึงทันที |
+| `Code.gs` (นาน ๆ ครั้ง) | วางโค้ดใหม่ใน Apps Script → **Deploy → Manage deployments → Edit → Version: New version** |
+
+- หน้าแอพโหลดจาก `https://raw.githubusercontent.com/boss5104/note/main/index.html` ดังนั้น **repo ต้องเป็น public** (ข้อมูลผู้ใช้ไม่ได้อยู่ใน repo — อยู่ใน Google Sheets เท่านั้น)
+- ถ้า GitHub ล่มชั่วคราว ระบบจะใช้สำเนาล่าสุดที่เคยโหลดได้ (เก็บไว้ 6 ชม.)
+- อยากใช้ URL อื่น (เช่น branch ทดสอบ) ให้ตั้ง Script property `INDEX_URL`
 
 ### เปิด AI สรุปเนื้อหา (ไม่บังคับ)
 
@@ -38,12 +49,14 @@ Apps Script → **Project Settings → Script properties → Add property**
 | ชื่อ | ความหมาย |
 |---|---|
 | `SHEET_ID` | ใช้ Google Sheet อื่นแทนชีตที่ผูกกับสคริปต์ |
+| `INDEX_URL` | ที่อยู่ของ `index.html` (ค่าเริ่มต้น: ไฟล์ใน branch `main` ของ repo นี้) |
 | `TOKEN_SECRET` | สร้างให้อัตโนมัติตอนรัน `setup()` — ห้ามเผยแพร่ |
 
 ## วางไฟล์ `index.html` บนโฮสต์อื่น (GitHub Pages, Netlify ฯลฯ)
 
 เปิดแอพ → หน้าเข้าสู่ระบบ → **ตั้งค่าเซิร์ฟเวอร์** → ใส่ลิงก์ Web app จากขั้นตอนที่ 6
 หรือแก้ `CONFIG.API_URL` ในไฟล์ `index.html`
+(เช่น เปิด GitHub Pages ของ repo นี้ใน Settings → Pages แล้วใช้ลิงก์ `https://boss5104.github.io/note/`)
 ถ้าไม่ตั้งค่าเซิร์ฟเวอร์ แอพจะทำงานแบบ **ออฟไลน์** (เก็บใน IndexedDB ของเบราว์เซอร์)
 
 ## การเก็บข้อมูลใน Google Sheets

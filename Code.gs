@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------------------
  * วิธีติดตั้ง (ดูรายละเอียดใน README.md):
  *   1) สร้าง Google Sheet ใหม่ → ส่วนขยาย (Extensions) → Apps Script
- *   2) วางไฟล์นี้เป็น Code.gs และเพิ่มไฟล์ HTML ชื่อ "index" แล้ววางเนื้อหา index.html
+ *   2) วางไฟล์นี้เป็น Code.gs (ไม่ต้องวาง index.html — หน้าแอพโหลดจาก GitHub repo อัตโนมัติ)
  *   3) รันฟังก์ชัน setup() หนึ่งครั้ง (อนุญาตสิทธิ์)
  *   4) Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone
  *   5) (ไม่บังคับ) Project Settings → Script properties → ANTHROPIC_API_KEY เพื่อใช้ AI สรุปเนื้อหา
@@ -22,12 +22,54 @@ var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
 
 /* ---------------- entry points ---------------- */
+var INDEX_URL = 'https://raw.githubusercontent.com/boss5104/note/main/index.html';
+var INDEX_CACHE_SEC = 300;   // ดึงหน้าแอพใหม่จาก GitHub ทุก 5 นาที (หรือเปิดด้วย ?refresh=1 เพื่อดึงทันที)
+
 function doGet(e) {
-  return HtmlService.createHtmlOutputFromFile('index')
+  var html = loadIndex_(e && e.parameter && e.parameter.refresh);
+  return HtmlService.createHtmlOutput(html)
     .setTitle('Lumi Note — สมุดโน้ตเลคเชอร์')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover')
     .addMetaTag('apple-mobile-web-app-capable', 'yes')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/**
+ * โหลด index.html จาก GitHub (แก้ไฟล์ใน repo แล้ว push → แอพอัปเดตเอง ไม่ต้องวางโค้ดใน Apps Script)
+ * ลำดับ: แคช 5 นาที → GitHub → สำเนาล่าสุดที่เคยโหลดได้ (6 ชม.) → ไฟล์ HTML "index" ในโปรเจกต์ (ถ้ามี)
+ */
+function loadIndex_(refresh) {
+  var cache = CacheService.getScriptCache();
+  if (!refresh) { var hit = cacheGet_(cache, 'idx'); if (hit) return hit; }
+  var url = prop_('INDEX_URL') || INDEX_URL;
+  try {
+    var r = UrlFetchApp.fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { muteHttpExceptions: true, followRedirects: true });
+    var body = r.getContentText('UTF-8');
+    if (r.getResponseCode() === 200 && body.indexOf('<html') >= 0) {
+      cachePut_(cache, 'idx', body, INDEX_CACHE_SEC);
+      cachePut_(cache, 'idxGood', body, 21600);
+      return body;
+    }
+    console.warn('INDEX_URL HTTP ' + r.getResponseCode());
+  } catch (err) { console.warn('โหลด index จาก GitHub ไม่ได้: ' + err); }
+  var good = cacheGet_(cache, 'idxGood'); if (good) return good;
+  try { return HtmlService.createHtmlOutputFromFile('index').getContent(); } catch (err) {}
+  return '<!DOCTYPE html><meta charset="utf-8"><body style="font-family:sans-serif;padding:40px">'
+    + '<h2>โหลดหน้าแอพไม่สำเร็จ</h2><p>ตรวจสอบว่า ' + url + ' เปิดได้ (repo ต้องเป็น public) แล้วรีเฟรชอีกครั้ง</p></body>';
+}
+// CacheService เก็บได้ค่าละ ≤100KB → แบ่งเป็นชิ้น (30,000 ตัวอักษร ≈ 90KB แม้เป็นภาษาไทยทั้งหมด)
+function cachePut_(cache, key, s, sec) {
+  var parts = {}, n = Math.ceil(s.length / 30000);
+  for (var i = 0; i < n; i++) parts[key + '_' + i] = s.slice(i * 30000, (i + 1) * 30000);
+  parts[key + '_n'] = String(n);
+  try { cache.putAll(parts, sec); } catch (err) { console.warn('cache: ' + err); }
+}
+function cacheGet_(cache, key) {
+  var n = +cache.get(key + '_n'); if (!n) return null;
+  var keys = []; for (var i = 0; i < n; i++) keys.push(key + '_' + i);
+  var got = cache.getAll(keys), out = '';
+  for (var j = 0; j < n; j++) { if (got[keys[j]] == null) return null; out += got[keys[j]]; }
+  return out;
 }
 
 function doPost(e) {
