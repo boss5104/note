@@ -22,8 +22,8 @@ var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
 
 /* ---------------- entry points ---------------- */
-var INDEX_URL = 'https://raw.githubusercontent.com/boss5104/note/main/index.html';
-var INDEX_CACHE_SEC = 300;   // ดึงหน้าแอพใหม่จาก GitHub ทุก 5 นาที (หรือเปิดด้วย ?refresh=1 เพื่อดึงทันที)
+var GH_REPO = 'boss5104/note', GH_BRANCH = 'main', GH_FILE = 'index.html';
+var INDEX_CACHE_SEC = 300;   // ใช้เมื่อเช็ก commit ล่าสุดไม่ได้
 
 function doGet(e) {
   var html = loadIndex_(e && e.parameter && e.parameter.refresh);
@@ -35,27 +35,47 @@ function doGet(e) {
 }
 
 /**
- * โหลด index.html จาก GitHub (แก้ไฟล์ใน repo แล้ว push → แอพอัปเดตเอง ไม่ต้องวางโค้ดใน Apps Script)
- * ลำดับ: แคช 5 นาที → GitHub → สำเนาล่าสุดที่เคยโหลดได้ (6 ชม.) → ไฟล์ HTML "index" ในโปรเจกต์ (ถ้ามี)
+ * โหลด index.html จาก GitHub — แก้ไฟล์ใน repo แล้ว push → แอพอัปเดตเอง (ไม่ต้องวางโค้ดใน Apps Script)
+ * 1) เช็ก commit ล่าสุดของ branch (ทุก 60 วินาที หรือทันทีเมื่อเปิดด้วย ?refresh=1)
+ * 2) ดึงไฟล์ตาม commit นั้น (ไม่ติดแคช CDN) แล้วเก็บแคช 6 ชม. ต่อ commit
+ * 3) ถ้าเช็ก commit ไม่ได้ → ใช้ไฟล์ใน branch ตรง ๆ (แคช 5 นาที) → สำเนาล่าสุดที่โหลดได้ → ไฟล์ HTML "index" ในโปรเจกต์
+ * ตั้ง Script property INDEX_URL เพื่อบังคับใช้ URL อื่นแทน
  */
 function loadIndex_(refresh) {
-  var cache = CacheService.getScriptCache();
-  if (!refresh) { var hit = cacheGet_(cache, 'idx'); if (hit) return hit; }
-  var url = prop_('INDEX_URL') || INDEX_URL;
-  try {
-    var r = UrlFetchApp.fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { muteHttpExceptions: true, followRedirects: true });
-    var body = r.getContentText('UTF-8');
-    if (r.getResponseCode() === 200 && body.indexOf('<html') >= 0) {
-      cachePut_(cache, 'idx', body, INDEX_CACHE_SEC);
-      cachePut_(cache, 'idxGood', body, 21600);
-      return body;
-    }
-    console.warn('INDEX_URL HTTP ' + r.getResponseCode());
-  } catch (err) { console.warn('โหลด index จาก GitHub ไม่ได้: ' + err); }
+  var cache = CacheService.getScriptCache(), custom = prop_('INDEX_URL');
+  var sha = custom ? null : latestSha_(cache, refresh);
+  if (sha) {
+    var key = 'ix' + sha.slice(0, 12), hit = cacheGet_(cache, key);
+    if (hit) return hit;
+    var body = fetchHtml_('https://raw.githubusercontent.com/' + GH_REPO + '/' + sha + '/' + GH_FILE);
+    if (body) { cachePut_(cache, key, body, 21600); cachePut_(cache, 'idxGood', body, 21600); return body; }
+  }
+  if (!refresh) { var hit2 = cacheGet_(cache, 'idx'); if (hit2) return hit2; }
+  var url = custom || 'https://raw.githubusercontent.com/' + GH_REPO + '/' + GH_BRANCH + '/' + GH_FILE;
+  var body2 = fetchHtml_(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now());
+  if (body2) { cachePut_(cache, 'idx', body2, INDEX_CACHE_SEC); cachePut_(cache, 'idxGood', body2, 21600); return body2; }
   var good = cacheGet_(cache, 'idxGood'); if (good) return good;
   try { return HtmlService.createHtmlOutputFromFile('index').getContent(); } catch (err) {}
   return '<!DOCTYPE html><meta charset="utf-8"><body style="font-family:sans-serif;padding:40px">'
     + '<h2>โหลดหน้าแอพไม่สำเร็จ</h2><p>ตรวจสอบว่า ' + url + ' เปิดได้ (repo ต้องเป็น public) แล้วรีเฟรชอีกครั้ง</p></body>';
+}
+function latestSha_(cache, refresh) {
+  var c = !refresh && cache.get('ghsha'); if (c) return c;
+  try {
+    var r = UrlFetchApp.fetch('https://api.github.com/repos/' + GH_REPO + '/commits/' + GH_BRANCH, { muteHttpExceptions: true, headers: { Accept: 'application/vnd.github.sha', 'User-Agent': 'lumi-note-apps-script' } });
+    var sha = r.getContentText().trim();
+    if (r.getResponseCode() === 200 && /^[0-9a-f]{40}$/.test(sha)) { cache.put('ghsha', sha, 60); return sha; }
+    console.warn('GitHub commits API HTTP ' + r.getResponseCode());
+  } catch (err) { console.warn('เช็ก commit ล่าสุดไม่ได้: ' + err); }
+  return null;
+}
+function fetchHtml_(url) {
+  try {
+    var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true }), body = r.getContentText('UTF-8');
+    if (r.getResponseCode() === 200 && body.indexOf('<html') >= 0) return body;
+    console.warn(url + ' → HTTP ' + r.getResponseCode());
+  } catch (err) { console.warn('โหลด ' + url + ' ไม่ได้: ' + err); }
+  return null;
 }
 // CacheService เก็บได้ค่าละ ≤100KB → แบ่งเป็นชิ้น (30,000 ตัวอักษร ≈ 90KB แม้เป็นภาษาไทยทั้งหมด)
 function cachePut_(cache, key, s, sec) {

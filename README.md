@@ -12,7 +12,7 @@
 ## ติดตั้งใช้งานกับ Google Sheets (แนะนำ)
 
 วาง **แค่ `Code.gs`** ใน Apps Script ครั้งเดียว ส่วนหน้าแอพ (`index.html`) จะถูกดึงจาก repo นี้บน GitHub อัตโนมัติ
-→ ต่อไปแก้ `index.html` ใน repo แล้ว push ขึ้น `main` แอพจะอัปเดตเองภายใน ~5 นาที (ไม่ต้อง deploy ใหม่)
+→ ต่อไปแก้ `index.html` ใน repo แล้ว push ขึ้น `main` แอพจะอัปเดตเองภายใน ~1 นาที (ไม่ต้อง deploy ใหม่)
 
 1. สร้าง **Google Sheet** ใหม่ (ตั้งชื่ออะไรก็ได้ เช่น `Lumi Note Data`)
 2. เมนู **ส่วนขยาย (Extensions) → Apps Script**
@@ -28,12 +28,13 @@
 
 | แก้ไฟล์ไหน | ต้องทำอะไร |
 |---|---|
-| `index.html` | push ขึ้น `main` เท่านั้น — แอพดึงเวอร์ชันใหม่เองทุก 5 นาที หรือเปิดลิงก์ต่อท้าย `?refresh=1` เพื่อดึงทันที |
+| `index.html` | push ขึ้น `main` เท่านั้น — แอพเช็ก commit ล่าสุดทุก 1 นาที หรือเปิดลิงก์ต่อท้าย `?refresh=1` เพื่อดึงทันที |
 | `Code.gs` (นาน ๆ ครั้ง) | วางโค้ดใหม่ใน Apps Script → **Deploy → Manage deployments → Edit → Version: New version** |
 
-- หน้าแอพโหลดจาก `https://raw.githubusercontent.com/boss5104/note/main/index.html` ดังนั้น **repo ต้องเป็น public** (ข้อมูลผู้ใช้ไม่ได้อยู่ใน repo — อยู่ใน Google Sheets เท่านั้น)
+- หน้าแอพโหลดจาก `index.html` ใน branch `main` ของ repo นี้ (ตาม commit ล่าสุด จึงไม่ติดแคชเก่า) ดังนั้น **repo ต้องเป็น public** (ข้อมูลผู้ใช้ไม่ได้อยู่ใน repo — อยู่ใน Google Sheets เท่านั้น)
 - ถ้า GitHub ล่มชั่วคราว ระบบจะใช้สำเนาล่าสุดที่เคยโหลดได้ (เก็บไว้ 6 ชม.)
 - อยากใช้ URL อื่น (เช่น branch ทดสอบ) ให้ตั้ง Script property `INDEX_URL`
+- **ข้อควรระวังตอนแก้ `index.html`:** อย่าเขียน URL เต็ม (`http://…`) ต่อจากสตริงที่ขึ้นต้นด้วยแท็ก HTML ในบรรทัดเดียวกันของ JavaScript — HtmlService ของ Apps Script จะตัดโค้ดหลัง `//` ทิ้ง ทำให้หน้าแอพว่าง
 
 ### เปิด AI สรุปเนื้อหา (ไม่บังคับ)
 
