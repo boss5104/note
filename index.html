@@ -3261,7 +3261,8 @@ async function drawTextObj(ctx, o) {
   }
   ctx.restore(); el.remove();
 }
-async function svgImage(svg) { const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')); return loadImage(src); }
+const SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/'); /* HtmlService ของ Apps Script ตัดโค้ดหลังเครื่องหมายคอมเมนต์ทิ้ง ถ้า URL เต็มอยู่ต่อจากแท็ก svg ในสตริง */
+async function svgImage(svg) { const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="' + SVG_NS + '"')); return loadImage(src); }
 async function rasterPage(page, scale, opts = {}) {
   const off = opts.off || [0, 0], W = opts.w || page.w, H = opts.h || page.h;
   const c = document.createElement('canvas'); c.width = Math.round(W * scale); c.height = Math.round(H * scale);
