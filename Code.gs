@@ -8,8 +8,11 @@
  *   4) Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone
  *   5) (ไม่บังคับ) Project Settings → Script properties → ANTHROPIC_API_KEY เพื่อใช้ AI สรุปเนื้อหา
  *
+ * เวอร์ชัน 2.0.0 — ลงทะเบียน/เข้าสู่ระบบแยกกัน, เก็บประวัติการเข้าระบบ, ผู้ดูแลระบบจัดการบัญชีได้ทั้งหมด
+ *   ผู้ดูแลระบบเริ่มต้น: ชื่อผู้ใช้ boss54 (ดู README) — เข้าสู่ระบบครั้งแรกแล้วควรเปลี่ยนรหัสผ่านทันที
+ *
  * โครงสร้างชีต:
- *   Users        : user | display | salt | hash | created | ver
+ *   Users        : user | display | salt | hash | created | ver | role | status | lastLogin | logins
  *   i_<user>     : id | kind | updatedAt | srvAt | deleted | contentRev | meta(JSON)
  *   c_<user>     : id | rev | idx | total | data   (เนื้อหาสมุด แบ่งเป็นชิ้น ≤45,000 ตัวอักษร)
  *   a_<user>     : id | idx | total | data         (รูปภาพ/ไฟล์ — ไม่เปลี่ยนแปลง, id = hash)
@@ -20,6 +23,13 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
+var SERVER_VERSION = '2.0.0';
+var APP_TITLE = 'สมุดโน้ตของฉัน';
+/* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
+   (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
+var ADMIN_USER = 'boss54';
+var ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
+var USER_COLS = ['user', 'display', 'salt', 'hash', 'created', 'ver', 'role', 'status', 'lastLogin', 'logins'];
 
 /* ---------------- entry points ---------------- */
 var GH_REPO = 'boss5104/note', GH_BRANCH = 'main', GH_FILE = 'index.html';
@@ -28,7 +38,7 @@ var INDEX_CACHE_SEC = 300;   // ใช้เมื่อเช็ก commit ล�
 function doGet(e) {
   var html = loadIndex_(e && e.parameter && e.parameter.refresh);
   return HtmlService.createHtmlOutput(html)
-    .setTitle('Lumi Note — สมุดโน้ตเลคเชอร์')
+    .setTitle(APP_TITLE)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover')
     .addMetaTag('apple-mobile-web-app-capable', 'yes')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -118,10 +128,14 @@ function fail_(msg, code) { var e = new Error(msg); e.code = code || 'BAD'; thro
 
 function route_(req) {
   var a = req.action;
-  if (a === 'ping') return { sheet: ss_().getName(), ai: !!prop_('ANTHROPIC_API_KEY'), time: Date.now() };
-  if (a === 'auth') return auth_(req.username, req.passHash);
+  if (a === 'ping') return { sheet: ss_().getName(), ai: !!prop_('ANTHROPIC_API_KEY'), time: Date.now(), version: SERVER_VERSION, registerOpen: registerOpen_() };
+  if (a === 'login') return login_(req.username, req.passHash);
+  if (a === 'register') return register_(req.username, req.display, req.passHash);
+  if (a === 'auth') return auth_(req.username, req.passHash);              // แอพรุ่นเก่า (เข้าสู่ระบบหรือลงทะเบียนอัตโนมัติ)
   var user = verify_(req.token);
+  if (a.indexOf('admin') === 0) return admin_(user, a, req);
   switch (a) {
+    case 'me': var me = findUser_(user); return { user: user, display: me ? me.display : user, role: me ? roleOf_(me) : 'user' };
     case 'pull': return pull_(user, +req.since || 0);
     case 'push': return withLock_(function () { return push_(user, req); });
     case 'getContent': return { contents: getContent_(user, req.ids || []) };
@@ -186,32 +200,145 @@ function deleteRows_(sh, rows) {
 function chunks_(s) { var out = []; for (var i = 0; i < s.length; i += CHUNK) out.push(s.slice(i, i + CHUNK)); return out.length ? out : ['']; }
 
 /* ---------------- auth ---------------- */
-function users_() { return sheet_('Users', ['user', 'display', 'salt', 'hash', 'created', 'ver']); }
+function users_() {
+  var sh = sheet_('Users', USER_COLS);
+  if (sh.getLastColumn() < USER_COLS.length) {                // อัปเกรดชีตจากเวอร์ชัน 1 (6 คอลัมน์)
+    sh.getRange(1, 1, 1, USER_COLS.length).setValues([USER_COLS]).setFontWeight('bold');
+    sh.getRange(1, 7, sh.getMaxRows(), USER_COLS.length - 6).setNumberFormat('@');
+  }
+  return sh;
+}
+function rowToUser_(row, v) {
+  return { row: row, user: dec_(v[0]), display: dec_(v[1]), salt: dec_(v[2]), hash: dec_(v[3]), created: +dec_(v[4]) || 0, ver: +dec_(v[5]) || 1,
+    role: dec_(v[6]) || '', status: dec_(v[7]) || 'active', lastLogin: +dec_(v[8]) || 0, logins: +dec_(v[9]) || 0 };
+}
 function findUser_(key) {
   var sh = users_(), last = sh.getLastRow();
   if (last < 2) return null;
   var r = sh.getRange(2, 1, last - 1, 1).createTextFinder(enc_(key)).matchEntireCell(true).matchCase(true).findNext();
   if (!r) return null;
-  var row = r.getRow(), v = sh.getRange(row, 1, 1, 6).getValues()[0];
-  return { row: row, user: dec_(v[0]), display: dec_(v[1]), salt: dec_(v[2]), hash: dec_(v[3]), created: +dec_(v[4]), ver: +dec_(v[5]) || 1 };
+  var row = r.getRow();
+  return rowToUser_(row, sh.getRange(row, 1, 1, USER_COLS.length).getValues()[0]);
 }
+function allUsers_() {
+  var sh = users_(), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, USER_COLS.length).getValues().map(function (v, i) { return rowToUser_(i + 2, v); }).filter(function (u) { return u.user; });
+}
+function writeUser_(u) {
+  users_().getRange(u.row, 1, 1, USER_COLS.length).setValues([[enc_(u.user), enc_(u.display), enc_(u.salt), enc_(u.hash), enc_(String(u.created)), enc_(String(u.ver)),
+    enc_(u.role || ''), enc_(u.status || 'active'), enc_(String(u.lastLogin || '')), enc_(String(u.logins || 0))]]);
+  CacheService.getScriptCache().remove('ver_' + sheetKey_(u.user));
+}
+function appendUser_(u) {
+  var sh = users_();
+  sh.appendRow([enc_(u.user), enc_(u.display), enc_(u.salt), enc_(u.hash), enc_(String(u.created)), enc_(String(u.ver)), enc_(u.role || ''), enc_(u.status || 'active'), enc_(String(u.lastLogin || '')), enc_(String(u.logins || 0))]);
+  u.row = sh.getLastRow();
+  itemsSheet_(u.user);
+  return u;
+}
+function roleOf_(u) { return u && (u.user === ADMIN_USER || u.role === 'admin') ? 'admin' : 'user'; }
+function registerOpen_() { return prop_('REGISTER_OPEN') !== 'false'; }
 function stretch_(salt, passHash) { var h = salt + ':' + passHash; for (var i = 0; i < 300; i++) h = sha_(salt + h); return h; }
-function auth_(username, passHash) {
+function checkInput_(username, passHash) {
   username = String(username || '').trim();
   if (!USER_RE.test(username)) fail_('ชื่อผู้ใช้ 3–32 ตัว ใช้ได้ ก-ฮ a-z 0-9 _ -');
   if (!/^[0-9a-f]{64}$/.test(String(passHash || ''))) fail_('ข้อมูลรหัสผ่านไม่ถูกต้อง');
+  return username;
+}
+function newUser_(key, display, passHash, role) {
+  var salt = Utilities.getUuid();
+  return { user: key, display: display || key, salt: salt, hash: stretch_(salt, passHash), created: Date.now(), ver: 1, role: role || '', status: 'active', lastLogin: 0, logins: 0 };
+}
+function session_(u, created) {
+  return { user: u.user, display: u.display, token: makeToken_(u.user, u.ver), created: !!created, role: roleOf_(u), lastLogin: u.prevLogin || 0, logins: u.logins };
+}
+function touchLogin_(u) { u.prevLogin = u.lastLogin; u.lastLogin = Date.now(); u.logins = (u.logins || 0) + 1; writeUser_(u); }
+function login_(username, passHash) {
+  username = checkInput_(username, passHash);
   var key = username.toLowerCase();
   return withLock_(function () {
     var u = findUser_(key), created = false;
-    if (u) {
-      if (stretch_(u.salt, passHash) !== u.hash) { Utilities.sleep(600); fail_('รหัสผ่านไม่ถูกต้อง', 'PASSWORD'); }
-    } else {
-      var salt = Utilities.getUuid();
-      u = { user: key, display: username, salt: salt, hash: stretch_(salt, passHash), created: Date.now(), ver: 1 };
-      users_().appendRow([enc_(u.user), enc_(u.display), enc_(u.salt), enc_(u.hash), enc_(String(u.created)), enc_('1')]);
-      itemsSheet_(key); created = true;
+    if (!u) {
+      if (key === ADMIN_USER && passHash === ADMIN_DEFAULT_HASH) { u = appendUser_(newUser_(key, username, passHash, 'admin')); created = true; }
+      else { Utilities.sleep(400); fail_('ไม่พบบัญชี “' + username + '” — กด “ลงทะเบียน” เพื่อสร้างบัญชีใหม่', 'NOUSER'); }
+    } else if (stretch_(u.salt, passHash) !== u.hash) { Utilities.sleep(600); fail_('รหัสผ่านไม่ถูกต้อง', 'PASSWORD'); }
+    if (u.status === 'disabled') fail_('บัญชีนี้ถูกระงับการใช้งาน — ติดต่อผู้ดูแลระบบ', 'DISABLED');
+    touchLogin_(u);
+    return session_(u, created);
+  });
+}
+function register_(username, display, passHash) {
+  username = checkInput_(username, passHash);
+  var key = username.toLowerCase();
+  display = String(display || '').trim().slice(0, 40) || username;
+  return withLock_(function () {
+    if (findUser_(key)) fail_('ชื่อผู้ใช้ “' + username + '” ถูกใช้แล้ว — ลองชื่ออื่น หรือเข้าสู่ระบบแทน', 'EXISTS');
+    var isAdmin = key === ADMIN_USER;
+    if (isAdmin && passHash !== ADMIN_DEFAULT_HASH) fail_('ชื่อผู้ใช้นี้สงวนไว้สำหรับผู้ดูแลระบบ', 'RESERVED');
+    if (!isAdmin && !registerOpen_()) fail_('ผู้ดูแลระบบปิดการลงทะเบียนชั่วคราว', 'CLOSED');
+    var u = appendUser_(newUser_(key, display, passHash, isAdmin ? 'admin' : ''));
+    touchLogin_(u);
+    return session_(u, true);
+  });
+}
+/* แอพรุ่นเก่า: ถ้ายังไม่มีบัญชีจะลงทะเบียนให้อัตโนมัติ */
+function auth_(username, passHash) {
+  username = checkInput_(username, passHash);
+  if (findUser_(username.toLowerCase())) return login_(username, passHash);
+  return register_(username, username, passHash);
+}
+
+/* ---------------- admin (จัดการบัญชีทั้งหมด) ---------------- */
+function publicUser_(u) {
+  var sh = ss_().getSheetByName('i_' + sheetKey_(u.user));
+  return { user: u.user, display: u.display, role: roleOf_(u), status: u.status || 'active', created: u.created, lastLogin: u.lastLogin, logins: u.logins,
+    items: sh ? Math.max(0, sh.getLastRow() - 1) : 0, owner: u.user === ADMIN_USER };
+}
+function admin_(user, a, req) {
+  var me = findUser_(user);
+  if (!me || roleOf_(me) !== 'admin') fail_('เฉพาะผู้ดูแลระบบเท่านั้น', 'FORBIDDEN');
+  if (a === 'adminList') return { users: allUsers_().map(publicUser_), registerOpen: registerOpen_(), version: SERVER_VERSION };
+  if (a === 'adminConfig') {
+    if (req.registerOpen != null) PropertiesService.getScriptProperties().setProperty('REGISTER_OPEN', req.registerOpen ? 'true' : 'false');
+    return { registerOpen: registerOpen_() };
+  }
+  return withLock_(function () {
+    if (a === 'adminCreate') {
+      var name = checkInput_(req.username, req.passHash), key = name.toLowerCase();
+      if (findUser_(key)) fail_('ชื่อผู้ใช้นี้ถูกใช้แล้ว', 'EXISTS');
+      var nu = appendUser_(newUser_(key, String(req.display || '').trim().slice(0, 40) || name, req.passHash, req.role === 'admin' ? 'admin' : ''));
+      return { user: publicUser_(nu) };
     }
-    return { user: u.user, display: u.display, token: makeToken_(u.user, u.ver), created: created };
+    var t = findUser_(String(req.target || '').toLowerCase());
+    if (!t) fail_('ไม่พบบัญชี', 'NOUSER');
+    var protectedUser = t.user === ADMIN_USER || t.user === user;
+    if (a === 'adminReset') {
+      if (!/^[0-9a-f]{64}$/.test(String(req.newHash || ''))) fail_('ข้อมูลรหัสผ่านไม่ถูกต้อง');
+      t.salt = Utilities.getUuid(); t.hash = stretch_(t.salt, req.newHash); t.ver++; writeUser_(t);
+      return { user: publicUser_(t) };
+    }
+    if (a === 'adminUpdate') {
+      if (req.display != null) t.display = String(req.display).trim().slice(0, 40) || t.display;
+      if (req.role != null) { if (protectedUser) fail_('เปลี่ยนสิทธิ์ของบัญชีนี้ไม่ได้'); t.role = req.role === 'admin' ? 'admin' : ''; }
+      if (req.status != null) {
+        if (protectedUser) fail_('ระงับบัญชีนี้ไม่ได้');
+        var st = req.status === 'disabled' ? 'disabled' : 'active';
+        if (st === 'disabled' && t.status !== 'disabled') t.ver++;            // ออกจากระบบทุกอุปกรณ์ทันที
+        t.status = st;
+      }
+      if (req.logoutAll) t.ver++;
+      writeUser_(t);
+      return { user: publicUser_(t) };
+    }
+    if (a === 'adminDelete') {
+      if (protectedUser) fail_('ลบบัญชีนี้ไม่ได้');
+      var ss = ss_();
+      ['i_', 'c_', 'a_'].forEach(function (p) { var sh = ss.getSheetByName(p + sheetKey_(t.user)); if (sh) ss.deleteSheet(sh); });
+      users_().deleteRow(t.row);
+      CacheService.getScriptCache().remove('ver_' + sheetKey_(t.user));
+      return { deleted: t.user };
+    }
+    fail_('ไม่รู้จักคำสั่ง ' + a);
   });
 }
 function secret_() {
@@ -232,17 +359,16 @@ function verify_(token) {
   if (!d.u || d.e < Date.now()) fail_('เซสชันหมดอายุ', 'AUTH');
   var cache = CacheService.getScriptCache(), ck = 'ver_' + sheetKey_(d.u), ver = cache.get(ck);
   if (ver == null) { var u = findUser_(d.u); if (!u) fail_('ไม่พบบัญชี', 'AUTH'); ver = String(u.ver); cache.put(ck, ver, 600); }
-  if (String(d.v) !== String(ver)) fail_('รหัสผ่านถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่', 'AUTH');
+  if (String(d.v) !== String(ver)) fail_('บัญชีมีการเปลี่ยนแปลง (รหัสผ่าน/สถานะ) กรุณาเข้าสู่ระบบใหม่', 'AUTH');
   return d.u;
 }
 function changePassword_(user, oldHash, newHash) {
   if (!/^[0-9a-f]{64}$/.test(String(newHash || ''))) fail_('ข้อมูลรหัสผ่านไม่ถูกต้อง');
   var u = findUser_(user);
   if (!u || stretch_(u.salt, oldHash) !== u.hash) fail_('รหัสผ่านเดิมไม่ถูกต้อง', 'PASSWORD');
-  var salt = Utilities.getUuid(), ver = u.ver + 1;
-  users_().getRange(u.row, 3, 1, 4).setValues([[enc_(salt), enc_(stretch_(salt, newHash)), enc_(String(u.created)), enc_(String(ver))]]);
-  CacheService.getScriptCache().remove('ver_' + sheetKey_(user));
-  return { token: makeToken_(user, ver) };
+  u.salt = Utilities.getUuid(); u.hash = stretch_(u.salt, newHash); u.ver++;
+  writeUser_(u);
+  return { token: makeToken_(user, u.ver) };
 }
 
 /* ---------------- items (metadata) ---------------- */
@@ -392,5 +518,5 @@ function summarize_(req) {
 function setup() {
   users_();
   secret_();
-  Logger.log('พร้อมใช้งาน: ' + ss_().getName() + ' — Deploy เป็น Web app ได้เลย');
+  Logger.log('พร้อมใช้งาน: ' + ss_().getName() + ' (เวอร์ชัน ' + SERVER_VERSION + ') — Deploy เป็น Web app ได้เลย');
 }
