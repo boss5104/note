@@ -23,7 +23,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.0.0';
+var SERVER_VERSION = '2.0.1';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -128,14 +128,14 @@ function fail_(msg, code) { var e = new Error(msg); e.code = code || 'BAD'; thro
 
 function route_(req) {
   var a = req.action;
-  if (a === 'ping') return { sheet: ss_().getName(), ai: !!prop_('ANTHROPIC_API_KEY'), time: Date.now(), version: SERVER_VERSION, registerOpen: registerOpen_() };
+  if (a === 'ping') return { sheet: ss_().getName(), ai: !!prop_('ANTHROPIC_API_KEY'), time: Date.now(), version: SERVER_VERSION, registerOpen: registerOpen_(), url: webAppUrl_() };
   if (a === 'login') return login_(req.username, req.passHash);
   if (a === 'register') return register_(req.username, req.display, req.passHash);
   if (a === 'auth') return auth_(req.username, req.passHash);              // แอพรุ่นเก่า (เข้าสู่ระบบหรือลงทะเบียนอัตโนมัติ)
   var user = verify_(req.token);
   if (a.indexOf('admin') === 0) return admin_(user, a, req);
   switch (a) {
-    case 'me': var me = findUser_(user); return { user: user, display: me ? me.display : user, role: me ? roleOf_(me) : 'user' };
+    case 'me': var me = findUser_(user); return { user: user, display: me ? me.display : user, role: me ? roleOf_(me) : 'user', url: webAppUrl_() };
     case 'pull': return pull_(user, +req.since || 0);
     case 'push': return withLock_(function () { return push_(user, req); });
     case 'getContent': return { contents: getContent_(user, req.ids || []) };
@@ -148,6 +148,8 @@ function route_(req) {
 }
 
 /* ---------------- helpers ---------------- */
+/* ลิงก์ Web app (ให้แอพใช้รีเฟรชตัวเองเมื่อมีเวอร์ชันใหม่) */
+function webAppUrl_() { try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; } }
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k); }
 var _ss = null;
 function ss_() {

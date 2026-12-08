@@ -443,6 +443,10 @@ svg.i.sm{width:16px;height:16px} svg.i.lg{width:24px;height:24px}
 .pill{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600}
 .pill.ok{background:rgba(47,179,109,.14);color:#1f8a52}.pill.off{background:rgba(214,69,69,.13);color:#c03a3a}.pill.me{background:var(--accent-soft);color:var(--accent)}
 .lsp-prev{border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;background:#fff;color:#1f2a44;max-height:160px;overflow:hidden}
+.upd-bar{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);z-index:4000;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);max-width:calc(100vw - 20px);animation:pop .25s var(--ease)}
+.upd-full{position:fixed;inset:0;z-index:7000;background:var(--scrim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+.upd-full .modal{max-width:420px;text-align:center;padding:28px 24px;gap:12px;align-items:center}
+.upd-full .art{font-size:52px}
 .kbd-grid{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px;align-items:center}
 #globalDrop{position:fixed;inset:0;z-index:3000;background:rgba(30,50,90,.35);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:600;pointer-events:none}
 #eyecare{position:fixed;inset:0;pointer-events:none;z-index:5000;background:rgb(255,150,40);mix-blend-mode:multiply;opacity:0;transition:opacity .3s}
@@ -666,7 +670,7 @@ svg.i.sm{width:16px;height:16px} svg.i.lg{width:24px;height:24px}
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.0.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', APP_VERSION: '2.0.1', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -1566,7 +1570,7 @@ const AuthView = {
     $('#authBackend').innerHTML = (Backend.mode() === 'local' ? icon('cloud', 'sm') + ' ' : icon('check', 'sm') + ' ') + esc(Backend.label());
     const last = localStorage.getItem('lumi.lastUser'); if (last && !$('#authUser').value) $('#authUser').value = last;
     this.paintThemes(); this.setTab(this.tab);
-    if (Backend.mode() !== 'local') Backend.call('ping', {}, 20000).then(r => { if (r.registerOpen === false && this.tab === 'register') $('#authErr').textContent = 'ผู้ดูแลระบบปิดการลงทะเบียนชั่วคราว'; }).catch(() => {});
+    if (Backend.mode() !== 'local') Backend.call('ping', {}, 20000).then(r => { if (r.url) localStorage.setItem('lumi.execUrl', r.url); if (r.registerOpen === false && this.tab === 'register') $('#authErr').textContent = 'ผู้ดูแลระบบปิดการลงทะเบียนชั่วคราว'; }).catch(() => {});
   }
 };
 /* ลูกเล่น: โปรยกระดาษสี 🎉 */
@@ -4157,7 +4161,10 @@ const SettingsDialog = {
         const K = [['?', 'เปิดหน้านี้ (ในคลัง)'], ['P', 'ปากกา'], ['H', 'ไฮไลต์'], ['E', 'ยางลบ'], ['V', 'เลือก'], ['L', 'บ่วงบาศ'], ['T', 'ข้อความ'], ['S', 'รูปทรง'], ['R', 'ไม้บรรทัด'], ['Space (ค้าง)', 'เลื่อนหน้า'], ['⌘/Ctrl + Z / ⇧Z', 'ย้อนกลับ / ทำซ้ำ'], ['⌘/Ctrl + C / V / D', 'คัดลอก / วาง / ทำสำเนา'], ['⌘/Ctrl + A', 'เลือกทั้งหมด'], ['Delete', 'ลบที่เลือก'], ['0', 'พอดีหน้าจอ'], ['+ / −', 'ซูม'], ['F', 'โหมดโฟกัส'], ['/', 'ค้นหาในคลัง'], ['แตะสองนิ้ว', 'ย้อนกลับ'], ['แตะสามนิ้ว', 'ทำซ้ำ'], ['ค้างเส้น', 'แปลงเป็นรูปทรง']];
         const g = h('div', { class: 'kbd-grid' }); K.forEach(([k, d]) => g.append(h('span', { class: 'kbd' }, k), h('span', {}, d))); pane.append(g);
       }
-      if (tab === 'about') pane.append(h('div', { class: 'col', html: `<div style="display:flex;gap:14px;align-items:center"><div class="brand-mark" style="width:54px;height:54px">${icon('logo')}</div><div><b style="font-size:20px;font-family:var(--font-display)">${esc(Lib.appName())}</b><div class="small muted">เวอร์ชัน ${CONFIG.APP_VERSION} • สมุดโน้ตเลคเชอร์สำหรับนักเรียน (Lumi Note)</div></div></div><div class="small"><b>มีอะไรใหม่ในเวอร์ชัน 2.0</b><ul style="margin:6px 0;padding-left:20px"><li>ลงทะเบียน/เข้าสู่ระบบแยกกัน จดจำบัญชีในเครื่อง และผู้ดูแลระบบจัดการบัญชีได้</li><li>ธีม 13 แบบ + สีหลัก 12 สี + มุมมองคลัง 4 แบบ</li><li>ตั้งชื่อสมุดโน้ตเองได้ ปุ่มออกจากระบบชัดเจน</li><li>กระดาษบรรทัด/ตารางแบบถี่ และปรับระยะห่างเส้นได้</li><li>ปรับระยะบรรทัดตัวพิมพ์ ทั้งตอนนำเข้าเอกสารและในสมุด</li><li>รายการสิ่งที่ต้องทำ สถิติ และสุ่มปกสมุด</li></ul></div><p class="small muted">ทำงานแบบ local-first: บันทึกลงเครื่องทันทีแล้วซิงค์ขึ้น Google Sheets เฉพาะส่วนที่เปลี่ยน — เปิดเร็ว ใช้ออฟไลน์ได้ รองรับ Apple Pencil แรงกด และการกันฝ่ามือ</p>` }));
+      if (tab === 'about') pane.append(sec('อัปเดต',
+        row('เวอร์ชันที่ใช้อยู่', CONFIG.APP_VERSION + (Updater.pending ? ` • มีเวอร์ชันใหม่ ${esc(Updater.pending.v.version)}` : ''), h('button', { class: 'btn sm', html: icon('refresh', 'sm') + 'ตรวจหาอัปเดต', onclick: () => Updater.check(true) })),
+        row('อัปเดตอัตโนมัติ', 'รีเฟรชเป็นเวอร์ชันใหม่ให้เองตอนที่ไม่ได้เขียนอยู่ (อัปเดตที่จำเป็นจะรีเฟรชทันทีหลังบันทึกงาน)', sw(Updater.auto(), v => v ? localStorage.removeItem('lumi.autoUpdate') : localStorage.setItem('lumi.autoUpdate', '0')))));
+      if (tab === 'about') pane.append(h('div', { class: 'col', html: `<div style="display:flex;gap:14px;align-items:center"><div class="brand-mark" style="width:54px;height:54px">${icon('logo')}</div><div><b style="font-size:20px;font-family:var(--font-display)">${esc(Lib.appName())}</b><div class="small muted">เวอร์ชัน ${CONFIG.APP_VERSION} • สมุดโน้ตเลคเชอร์สำหรับนักเรียน (Lumi Note)</div></div></div><div class="small"><b>มีอะไรใหม่ในเวอร์ชัน 2.0</b><ul style="margin:6px 0;padding-left:20px"><li>ลงทะเบียน/เข้าสู่ระบบแยกกัน จดจำบัญชีในเครื่อง และผู้ดูแลระบบจัดการบัญชีได้</li><li>ธีม 13 แบบ + สีหลัก 12 สี + มุมมองคลัง 4 แบบ</li><li>ตั้งชื่อสมุดโน้ตเองได้ ปุ่มออกจากระบบชัดเจน</li><li>กระดาษบรรทัด/ตารางแบบถี่ และปรับระยะห่างเส้นได้</li><li>ปรับระยะบรรทัดตัวพิมพ์ ทั้งตอนนำเข้าเอกสารและในสมุด</li><li>รายการสิ่งที่ต้องทำ สถิติ และสุ่มปกสมุด</li><li>2.0.1 — รีเฟรชเป็นเวอร์ชันใหม่อัตโนมัติ (อัปเดตที่จำเป็นจะบังคับรีเฟรชหลังบันทึกงาน)</li></ul></div><p class="small muted">ทำงานแบบ local-first: บันทึกลงเครื่องทันทีแล้วซิงค์ขึ้น Google Sheets เฉพาะส่วนที่เปลี่ยน — เปิดเร็ว ใช้ออฟไลน์ได้ รองรับ Apple Pencil แรงกด และการกันฝ่ามือ</p>` }));
       hydrateIcons(pane);
     };
     body.append(tabs, pane); draw();
@@ -4203,6 +4210,93 @@ const GlobalDrop = {
 };
 
 /* =====================================================================
+   Updater — ตรวจเวอร์ชันใหม่จาก version.json แล้วรีเฟรชอัตโนมัติเมื่อปลอดภัย
+   version  = เวอร์ชันล่าสุด → อัปเดตเองตอนว่าง (ไม่ได้เขียน/พิมพ์อยู่)
+   minVersion = ต่ำกว่านี้ถือว่า “จำเป็น” → บันทึกงานแล้วรีเฟรชทันที
+   ===================================================================== */
+const Updater = {
+  url: ['https:', '', 'raw.githubusercontent.com', 'boss5104', 'note', 'main', 'version.json'].join('/'),
+  last: 0, lastAct: Date.now(), pending: null, timer: null, applying: false,
+  cmp(a, b) { const x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; },
+  auto() { return localStorage.getItem('lumi.autoUpdate') !== '0'; },
+  init() {
+    if (location.protocol === 'file:') return;
+    setTimeout(() => this.check(), 6000);
+    setInterval(() => this.check(), 10 * 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.check(); else if (this.pending) this.apply(); });
+    window.addEventListener('online', () => this.check());
+    ['pointerdown', 'keydown', 'wheel'].forEach(ev => document.addEventListener(ev, () => { this.lastAct = Date.now(); }, { passive: true, capture: true }));
+  },
+  async check(manual) {
+    if (!manual && Date.now() - this.last < 90000) return; this.last = Date.now();
+    try {
+      const r = await fetch(this.url + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const v = await r.json();
+      if (this.cmp(v.version, CONFIG.APP_VERSION) <= 0) { if (manual) toast('ใช้เวอร์ชันล่าสุดอยู่แล้ว (' + CONFIG.APP_VERSION + ')'); return; }
+      const force = this.cmp(CONFIG.APP_VERSION, v.minVersion) < 0;
+      let tried = {}; try { tried = JSON.parse(localStorage.getItem('lumi.updTry') || '{}'); } catch (e) {}
+      if (!manual && tried.v === v.version && Date.now() - tried.t < 5 * 60000) return this.banner(v, force);   // กันรีเฟรชวนซ้ำ ถ้าเซิร์ฟเวอร์ยังส่งไฟล์เก่า
+      if (!force && !manual && !this.auto()) return this.banner(v, false);
+      this.pending = { v, urgent: force || manual };
+      clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 2000); this.tick();
+    } catch (e) { if (manual) toast('ตรวจหาอัปเดตไม่ได้: ' + e.message, 'err'); }
+  },
+  tick() {
+    const p = this.pending; if (!p || this.applying) return;
+    if (Editor.act || Editor.pinch || Editor.editing) return;                       // กำลังเขียน/พิมพ์อยู่ — รอก่อน
+    const idle = Date.now() - this.lastAct;
+    if (p.urgent) { if (idle > 2500) this.countdown(); return; }
+    if (document.hidden || (idle > 60000 && !$('.scrim')) || (!Editor.doc && !$('.scrim') && idle > 15000)) this.apply();
+  },
+  countdown() {
+    if (this.cd) return; let n = 5; const p = this.pending;
+    const t = toast(`กำลังอัปเดตเป็นเวอร์ชัน ${p.v.version} ใน ${n} วินาที — งานของคุณบันทึกแล้ว`, 'ok', 6000);
+    this.cd = setInterval(() => { n--; const sp = $('span', t); if (sp) sp.textContent = `กำลังอัปเดตเป็นเวอร์ชัน ${p.v.version} ใน ${n} วินาที — งานของคุณบันทึกแล้ว`; if (n <= 0) { clearInterval(this.cd); this.cd = null; this.apply(); } }, 1000);
+  },
+  async apply() {
+    const p = this.pending; if (!p || this.applying) return; this.applying = true; clearInterval(this.timer);
+    try {
+      if (Editor.doc) { Editor.finishText(); await Editor.save(); localStorage.setItem('lumi.pos.' + Editor.doc.id, JSON.stringify(Editor.view)); }
+      Store.persistDirty.flush && Store.persistDirty.flush();
+      if (Auth.session && Backend.mode() !== 'local' && Sync.hasDirty()) await Promise.race([Sync.run({ pull: false }), sleep(8000)]);
+      await sleep(300);
+    } catch (e) { console.warn('update save', e); }
+    localStorage.setItem('lumi.updTry', JSON.stringify({ v: p.v.version, t: Date.now() }));
+    this.reload(p.v);
+  },
+  execUrl() {
+    const ok = u => /^https:\/\/script\.google\.com\/.+\/(exec|dev)(\?|$)/.test(u || '') ? u.split('?')[0] : '';
+    let ref = ''; try { ref = parent.document.referrer; } catch (e) {}
+    return ok(localStorage.getItem('lumi.execUrl')) || ok(ref) || ok(document.referrer);
+  },
+  reload(v) {
+    if (Backend.mode() !== 'gas') { const u = new URL(location.href); u.searchParams.set('v', v.version); location.replace(u.toString()); return; }
+    const url = this.execUrl();
+    if (url) try { window.top.location.href = url + '?refresh=1'; } catch (e) {}
+    setTimeout(() => { this.applying = false; this.banner(v, true); }, 2500);       // เบราว์เซอร์ไม่ยอมให้เปลี่ยนหน้าเอง → ให้แตะปุ่ม
+  },
+  banner(v, force) {
+    $$('.upd-bar,.upd-full').forEach(x => x.remove());
+    const url = Backend.mode() === 'gas' ? this.execUrl() : '';
+    const go = url ? h('a', { class: 'btn primary', href: url + '?refresh=1', target: '_top', html: icon('refresh') + 'อัปเดตตอนนี้' })
+      : h('button', { class: 'btn primary', html: icon('refresh') + 'อัปเดตตอนนี้', onclick: () => { if (Backend.mode() === 'gas') { toast('กดปุ่มรีเฟรชของเบราว์เซอร์ (⟳ หรือ ⌘R) หรือปิดแล้วเปิดแอพใหม่', 'ok', 6000); } else { this.pending = { v, urgent: true }; this.applying = false; this.apply(); } } });
+    if (url) go.onclick = e => {                       // บันทึกงานก่อนแล้วค่อยเปิดหน้าใหม่ (ถ้าเบราว์เซอร์ไม่ยอม แตะซ้ำได้)
+      if (this.saved) return; e.preventDefault(); this.saved = true;
+      Promise.race([(async () => { if (Editor.doc) { Editor.finishText(); await Editor.save(); } Store.persistDirty.flush && Store.persistDirty.flush(); })(), sleep(800)])
+        .finally(() => { localStorage.setItem('lumi.updTry', JSON.stringify({ v: v.version, t: Date.now() })); try { window.top.location.href = go.href; } catch (err) {} });
+    };
+    const notes = v.notes ? h('div', { class: 'small muted' }, v.notes) : '';
+    if (force) {
+      const box = h('div', { class: 'upd-full' }, h('div', { class: 'modal col' }, h('div', { class: 'art' }, '🚀'), h('h3', { style: { margin: 0, fontFamily: 'var(--font-display)' } }, `มีเวอร์ชันใหม่ ${v.version}`), h('div', { class: 'small muted' }, 'งานของคุณบันทึกแล้ว — แตะเพื่อโหลดเวอร์ชันใหม่'), notes, go));
+      document.body.append(box); hydrateIcons(box); return;
+    }
+    const later = h('button', { class: 'btn sm ghost' }, 'ภายหลัง');
+    const bar = h('div', { class: 'upd-bar' }, h('span', { html: `✨ <b>มีเวอร์ชันใหม่ ${esc(v.version)}</b>` }), go, later);
+    later.onclick = () => bar.remove(); go.classList.add('sm'); document.body.append(bar); hydrateIcons(bar);
+  }
+};
+
+/* =====================================================================
    App — boot, sign-in, background sync
    ===================================================================== */
 const App = {
@@ -4210,7 +4304,7 @@ const App = {
   async boot() {
     hydrateIcons(); Theme.apply();
     if ('serviceWorker' in navigator && false) navigator.serviceWorker.register('sw.js');
-    AuthView.init(); Lib.init(); Editor.init(); GlobalDrop.init();
+    AuthView.init(); Lib.init(); Editor.init(); GlobalDrop.init(); Updater.init();
     Bus.on('authExpired', () => { if (!Auth.session || Auth.session.mode === 'local') return; toast('เซสชันหมดอายุ — กรุณาเข้าสู่ระบบอีกครั้ง', 'err', 4000); this.logout(true); });
     document.addEventListener('visibilitychange', () => { if (!Auth.session) return; if (document.hidden) { Editor.doc && Editor.save(); Store.persistDirty.flush && Store.persistDirty.flush(); if (Sync.hasDirty()) Sync.run({ pull: false }); } else Sync.run(); });
     window.addEventListener('online', () => Auth.session && Sync.run());
@@ -4226,7 +4320,7 @@ const App = {
     const st = Store.settings, today = new Date().toISOString().slice(0, 10);
     if (st.streak.last !== today) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); Store.saveSettings({ streak: { last: today, n: st.streak.last === y ? st.streak.n + 1 : 1 } }); }
     Theme.apply(); Lib.view = 'home'; Lib.folder = null; Lib.show();
-    if (Backend.mode() !== 'local') Backend.call('me').then(r => { if (!Auth.session || Auth.session.user !== r.user) return; Object.assign(Auth.session, { role: r.role, display: r.display || Auth.session.display }); Auth.saveSession(); Lib.renderSide(); }).catch(() => {});
+    if (Backend.mode() !== 'local') Backend.call('me').then(r => { if (r.url) localStorage.setItem('lumi.execUrl', r.url); if (!Auth.session || Auth.session.user !== r.user) return; Object.assign(Auth.session, { role: r.role, display: r.display || Auth.session.display }); Auth.saveSession(); Lib.renderSide(); }).catch(() => {});
     Sync.setState(Backend.mode() === 'local' ? 'local' : (Sync.hasDirty() ? 'pending' : 'ok'));
     if (Backend.mode() !== 'local') { const first = !Store.items.size || !(await IDB.get('kv', 'lastPull')); Sync.run().then(() => first && Lib.render()); }
     clearInterval(this.syncTimer); this.syncTimer = setInterval(() => { if (Auth.session && !document.hidden && Backend.mode() !== 'local' && !Sync.running) Sync.run(); }, 45000);
