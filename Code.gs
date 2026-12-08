@@ -1,0 +1,334 @@
+/**
+ * Lumi Note — Google Apps Script backend (เก็บข้อมูลทั้งหมดใน Google Sheets)
+ * ---------------------------------------------------------------------------
+ * วิธีติดตั้ง (ดูรายละเอียดใน README.md):
+ *   1) สร้าง Google Sheet ใหม่ → ส่วนขยาย (Extensions) → Apps Script
+ *   2) วางไฟล์นี้เป็น Code.gs และเพิ่มไฟล์ HTML ชื่อ "index" แล้ววางเนื้อหา index.html
+ *   3) รันฟังก์ชัน setup() หนึ่งครั้ง (อนุญาตสิทธิ์)
+ *   4) Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone
+ *   5) (ไม่บังคับ) Project Settings → Script properties → ANTHROPIC_API_KEY เพื่อใช้ AI สรุปเนื้อหา
+ *
+ * โครงสร้างชีต:
+ *   Users        : user | display | salt | hash | created | ver
+ *   i_<user>     : id | kind | updatedAt | srvAt | deleted | contentRev | meta(JSON)
+ *   c_<user>     : id | rev | idx | total | data   (เนื้อหาสมุด แบ่งเป็นชิ้น ≤45,000 ตัวอักษร)
+ *   a_<user>     : id | idx | total | data         (รูปภาพ/ไฟล์ — ไม่เปลี่ยนแปลง, id = hash)
+ * ข้อมูลจะไม่ถูกลบอัตโนมัติ — ลบเฉพาะเมื่อผู้ใช้กด “ลบถาวร” (action: purge) เท่านั้น
+ */
+
+var CHUNK = 45000;
+var TOKEN_DAYS = 180;
+var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
+var CLAUDE_MODEL = 'claude-opus-5-5';
+
+/* ---------------- entry points ---------------- */
+function doGet(e) {
+  return HtmlService.createHtmlOutputFromFile('index')
+    .setTitle('Lumi Note — สมุดโน้ตเลคเชอร์')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover')
+    .addMetaTag('apple-mobile-web-app-capable', 'yes')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function doPost(e) {
+  var out = handle_(e && e.postData ? e.postData.contents : '{}');
+  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** เรียกผ่าน google.script.run.api(jsonString) เมื่อเปิดแอพจากลิงก์ Apps Script */
+function api(reqString) { return handle_(reqString); }
+
+function handle_(raw) {
+  var req;
+  try { req = JSON.parse(raw || '{}'); } catch (err) { return JSON.stringify({ ok: false, error: 'คำขอไม่ถูกต้อง', code: 'BAD' }); }
+  try {
+    var res = route_(req);
+    res.ok = true;
+    return JSON.stringify(res);
+  } catch (err) {
+    var code = err && err.code || 'SERVER';
+    if (code === 'SERVER') console.error(err && err.stack || err);
+    return JSON.stringify({ ok: false, error: String(err && err.message || err), code: code });
+  }
+}
+
+function fail_(msg, code) { var e = new Error(msg); e.code = code || 'BAD'; throw e; }
+
+function route_(req) {
+  var a = req.action;
+  if (a === 'ping') return { sheet: ss_().getName(), ai: !!prop_('ANTHROPIC_API_KEY'), time: Date.now() };
+  if (a === 'auth') return auth_(req.username, req.passHash);
+  var user = verify_(req.token);
+  switch (a) {
+    case 'pull': return pull_(user, +req.since || 0);
+    case 'push': return withLock_(function () { return push_(user, req); });
+    case 'getContent': return { contents: getContent_(user, req.ids || []) };
+    case 'getAssets': return { assets: getAssets_(user, req.ids || []) };
+    case 'purge': return withLock_(function () { return purge_(user, req.ids || []); });
+    case 'changePassword': return withLock_(function () { return changePassword_(user, req.oldHash, req.newHash); });
+    case 'summarize': return summarize_(req);
+  }
+  fail_('ไม่รู้จักคำสั่ง ' + a);
+}
+
+/* ---------------- helpers ---------------- */
+function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k); }
+var _ss = null;
+function ss_() {
+  if (_ss) return _ss;
+  var id = prop_('SHEET_ID');
+  _ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!_ss) fail_('ไม่พบ Google Sheet — ตั้งค่า Script property SHEET_ID', 'SERVER');
+  return _ss;
+}
+function sheet_(name, headers) {
+  var ss = ss_(), sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), headers.length).setNumberFormat('@');
+  }
+  return sh;
+}
+function enc_(s) { return '~' + s; }                          // กันไม่ให้ Sheets ตีความเป็นสูตร/ตัวเลข
+function dec_(v) { v = String(v == null ? '' : v); return v.charAt(0) === '~' ? v.slice(1) : v; }
+function hex_(bytes) { return bytes.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
+function sha_(s) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)); }
+function withLock_(fn) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) fail_('เซิร์ฟเวอร์ไม่ว่าง ลองใหม่อีกครั้ง', 'BUSY');
+  try { return fn(); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+}
+function sheetKey_(user) { return user.replace(/[^a-zA-Z0-9_-]/g, function (c) { return 'u' + c.charCodeAt(0).toString(16); }).slice(0, 90); }
+function rowsById_(sh, ids) {
+  // ค้นหาแถวด้วย TextFinder (ไม่ต้องอ่านทั้งชีต) → { id: [rowNumbers] }
+  var out = {};
+  if (sh.getLastRow() < 2) return out;
+  var col = sh.getRange(2, 1, sh.getLastRow() - 1, 1);
+  ids.forEach(function (id) {
+    var found = col.createTextFinder(enc_(id)).matchEntireCell(true).matchCase(true).findAll();
+    out[id] = found.map(function (r) { return r.getRow(); }).sort(function (a, b) { return a - b; });
+  });
+  return out;
+}
+function deleteRows_(sh, rows) {
+  rows = rows.slice().sort(function (a, b) { return b - a; });
+  var i = 0;
+  while (i < rows.length) {                                    // ลบเป็นช่วงต่อเนื่องเพื่อความเร็ว
+    var end = rows[i], start = end;
+    while (i + 1 < rows.length && rows[i + 1] === start - 1) { i++; start--; }
+    sh.deleteRows(start, end - start + 1); i++;
+  }
+}
+function chunks_(s) { var out = []; for (var i = 0; i < s.length; i += CHUNK) out.push(s.slice(i, i + CHUNK)); return out.length ? out : ['']; }
+
+/* ---------------- auth ---------------- */
+function users_() { return sheet_('Users', ['user', 'display', 'salt', 'hash', 'created', 'ver']); }
+function findUser_(key) {
+  var sh = users_(), last = sh.getLastRow();
+  if (last < 2) return null;
+  var r = sh.getRange(2, 1, last - 1, 1).createTextFinder(enc_(key)).matchEntireCell(true).matchCase(true).findNext();
+  if (!r) return null;
+  var row = r.getRow(), v = sh.getRange(row, 1, 1, 6).getValues()[0];
+  return { row: row, user: dec_(v[0]), display: dec_(v[1]), salt: dec_(v[2]), hash: dec_(v[3]), created: +dec_(v[4]), ver: +dec_(v[5]) || 1 };
+}
+function stretch_(salt, passHash) { var h = salt + ':' + passHash; for (var i = 0; i < 300; i++) h = sha_(salt + h); return h; }
+function auth_(username, passHash) {
+  username = String(username || '').trim();
+  if (!USER_RE.test(username)) fail_('ชื่อผู้ใช้ 3–32 ตัว ใช้ได้ ก-ฮ a-z 0-9 _ -');
+  if (!/^[0-9a-f]{64}$/.test(String(passHash || ''))) fail_('ข้อมูลรหัสผ่านไม่ถูกต้อง');
+  var key = username.toLowerCase();
+  return withLock_(function () {
+    var u = findUser_(key), created = false;
+    if (u) {
+      if (stretch_(u.salt, passHash) !== u.hash) { Utilities.sleep(600); fail_('รหัสผ่านไม่ถูกต้อง', 'PASSWORD'); }
+    } else {
+      var salt = Utilities.getUuid();
+      u = { user: key, display: username, salt: salt, hash: stretch_(salt, passHash), created: Date.now(), ver: 1 };
+      users_().appendRow([enc_(u.user), enc_(u.display), enc_(u.salt), enc_(u.hash), enc_(String(u.created)), enc_('1')]);
+      itemsSheet_(key); created = true;
+    }
+    return { user: u.user, display: u.display, token: makeToken_(u.user, u.ver), created: created };
+  });
+}
+function secret_() {
+  var p = PropertiesService.getScriptProperties(), s = p.getProperty('TOKEN_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('TOKEN_SECRET', s); }
+  return s;
+}
+function sign_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, secret_())).replace(/=+$/, ''); }
+function makeToken_(user, ver) {
+  var body = Utilities.base64EncodeWebSafe(JSON.stringify({ u: user, v: ver, e: Date.now() + TOKEN_DAYS * 864e5 }), Utilities.Charset.UTF_8).replace(/=+$/, '');
+  return body + '.' + sign_(body);
+}
+function verify_(token) {
+  var parts = String(token || '').split('.');
+  if (parts.length !== 2 || sign_(parts[0]) !== parts[1]) fail_('กรุณาเข้าสู่ระบบใหม่', 'AUTH');
+  var pad = parts[0] + '==='.slice((parts[0].length + 3) % 4);
+  var d = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(pad)).getDataAsString('UTF-8'));
+  if (!d.u || d.e < Date.now()) fail_('เซสชันหมดอายุ', 'AUTH');
+  var cache = CacheService.getScriptCache(), ck = 'ver_' + sheetKey_(d.u), ver = cache.get(ck);
+  if (ver == null) { var u = findUser_(d.u); if (!u) fail_('ไม่พบบัญชี', 'AUTH'); ver = String(u.ver); cache.put(ck, ver, 600); }
+  if (String(d.v) !== String(ver)) fail_('รหัสผ่านถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่', 'AUTH');
+  return d.u;
+}
+function changePassword_(user, oldHash, newHash) {
+  if (!/^[0-9a-f]{64}$/.test(String(newHash || ''))) fail_('ข้อมูลรหัสผ่านไม่ถูกต้อง');
+  var u = findUser_(user);
+  if (!u || stretch_(u.salt, oldHash) !== u.hash) fail_('รหัสผ่านเดิมไม่ถูกต้อง', 'PASSWORD');
+  var salt = Utilities.getUuid(), ver = u.ver + 1;
+  users_().getRange(u.row, 3, 1, 4).setValues([[enc_(salt), enc_(stretch_(salt, newHash)), enc_(String(u.created)), enc_(String(ver))]]);
+  CacheService.getScriptCache().remove('ver_' + sheetKey_(user));
+  return { token: makeToken_(user, ver) };
+}
+
+/* ---------------- items (metadata) ---------------- */
+function itemsSheet_(user) { return sheet_('i_' + sheetKey_(user), ['id', 'kind', 'updatedAt', 'srvAt', 'deleted', 'contentRev', 'meta']); }
+function contentSheet_(user) { return sheet_('c_' + sheetKey_(user), ['id', 'rev', 'idx', 'total', 'data']); }
+function assetSheet_(user) { return sheet_('a_' + sheetKey_(user), ['id', 'idx', 'total', 'data']); }
+
+function readItems_(sh) {
+  var last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, 7).getValues().map(function (v, i) {
+    return { row: i + 2, id: dec_(v[0]), kind: dec_(v[1]), updatedAt: +dec_(v[2]) || 0, srvAt: +dec_(v[3]) || 0, deleted: dec_(v[4]), contentRev: +dec_(v[5]) || 0, meta: dec_(v[6]) };
+  });
+}
+function pull_(user, since) {
+  var sh = itemsSheet_(user), serverTime = Date.now(), items = [];
+  readItems_(sh).forEach(function (r) {
+    if (r.srvAt <= since) return;
+    if (r.deleted === 'purged') { items.push({ id: r.id, purged: true }); return; }
+    try { items.push(JSON.parse(r.meta)); } catch (e) {}
+  });
+  return { items: items, serverTime: serverTime - 2000 };   // เผื่อเวลาซ้อนกันเล็กน้อย
+}
+function push_(user, req) {
+  var res = { rejected: [] }, now = Date.now();
+  if (req.assets && req.assets.length) pushAssets_(user, req.assets);
+  if (req.contents && req.contents.length) res.rejectedContents = pushContents_(user, req.contents);
+  if (req.items && req.items.length) {
+    var sh = itemsSheet_(user), rows = readItems_(sh), byId = {};
+    rows.forEach(function (r) { byId[r.id] = r; });
+    var appends = [];
+    req.items.forEach(function (m) {
+      if (!m || !m.id) return;
+      var cur = byId[m.id];
+      var row = [enc_(m.id), enc_(m.kind || ''), enc_(String(m.updatedAt || 0)), enc_(String(now)), enc_(m.trashed ? 'trash' : ''), enc_(String(m.contentRev || 0)), enc_(JSON.stringify(m))];
+      if (!cur) { appends.push(row); byId[m.id] = { id: m.id }; return; }
+      if (cur.deleted === 'purged') { res.rejected.push(m.id); sh.getRange(cur.row, 4).setValue(enc_(String(now))); return; }
+      if (cur.updatedAt > (m.updatedAt || 0)) { res.rejected.push(m.id); return; }   // last-writer-wins
+      sh.getRange(cur.row, 1, 1, 7).setValues([row]);
+    });
+    if (appends.length) sh.getRange(sh.getLastRow() + 1, 1, appends.length, 7).setValues(appends);
+  }
+  return res;
+}
+function purge_(user, ids) {
+  var sh = itemsSheet_(user), now = Date.now(), byId = {};
+  readItems_(sh).forEach(function (r) { byId[r.id] = r; });
+  var appends = [];
+  ids.forEach(function (id) {
+    var row = [enc_(id), enc_(''), enc_(String(now)), enc_(String(now)), enc_('purged'), enc_('0'), enc_('')];
+    if (byId[id]) sh.getRange(byId[id].row, 1, 1, 7).setValues([row]); else appends.push(row);
+  });
+  if (appends.length) sh.getRange(sh.getLastRow() + 1, 1, appends.length, 7).setValues(appends);
+  var cs = contentSheet_(user), found = rowsById_(cs, ids), all = [];
+  ids.forEach(function (id) { all = all.concat(found[id] || []); });
+  if (all.length) deleteRows_(cs, all);
+  return { purged: ids.length };
+}
+
+/* ---------------- contents (chunked) ---------------- */
+function pushContents_(user, list) {
+  var sh = contentSheet_(user), found = rowsById_(sh, list.map(function (c) { return c.id; })), rejected = [], del = [], appends = [];
+  list.forEach(function (c) {
+    var rows = found[c.id] || [];
+    if (rows.length) {
+      var curRev = +dec_(sh.getRange(rows[0], 2).getValue()) || 0;
+      if (curRev > c.rev) { rejected.push(c.id); return; }
+    }
+    var parts = chunks_(String(c.data || ''));
+    var newRows = parts.map(function (p, i) { return [enc_(c.id), enc_(String(c.rev)), enc_(String(i)), enc_(String(parts.length)), enc_(p)]; });
+    var contiguous = rows.length && rows[rows.length - 1] - rows[0] === rows.length - 1;
+    if (rows.length === parts.length && contiguous) sh.getRange(rows[0], 1, parts.length, 5).setValues(newRows);
+    else { del = del.concat(rows); appends = appends.concat(newRows); }
+  });
+  if (del.length) deleteRows_(sh, del);
+  if (appends.length) sh.getRange(sh.getLastRow() + 1, 1, appends.length, 5).setValues(appends);
+  return rejected;
+}
+function getContent_(user, ids) {
+  var sh = contentSheet_(user), found = rowsById_(sh, ids), out = {};
+  ids.forEach(function (id) {
+    var rows = found[id] || []; if (!rows.length) return;
+    var vals = rows.map(function (r) { return sh.getRange(r, 1, 1, 5).getValues()[0]; });
+    if (rows[rows.length - 1] - rows[0] === rows.length - 1) vals = sh.getRange(rows[0], 1, rows.length, 5).getValues();
+    vals.sort(function (a, b) { return (+dec_(a[2])) - (+dec_(b[2])); });
+    out[id] = { rev: +dec_(vals[0][1]), data: vals.map(function (v) { return dec_(v[4]); }).join('') };
+  });
+  return out;
+}
+
+/* ---------------- assets (immutable, content-addressed) ---------------- */
+function pushAssets_(user, list) {
+  var sh = assetSheet_(user), found = rowsById_(sh, list.map(function (a) { return a.id; })), appends = [];
+  list.forEach(function (a) {
+    if ((found[a.id] || []).length) return;               // มีอยู่แล้ว (id = hash ของเนื้อหา)
+    var parts = chunks_(String(a.data || ''));
+    parts.forEach(function (p, i) { appends.push([enc_(a.id), enc_(String(i)), enc_(String(parts.length)), enc_(p)]); });
+  });
+  if (appends.length) sh.getRange(sh.getLastRow() + 1, 1, appends.length, 4).setValues(appends);
+}
+function getAssets_(user, ids) {
+  var sh = assetSheet_(user), found = rowsById_(sh, ids.slice(0, 40)), out = {};
+  Object.keys(found).forEach(function (id) {
+    var rows = found[id]; if (!rows.length) return;
+    var vals = (rows[rows.length - 1] - rows[0] === rows.length - 1) ? sh.getRange(rows[0], 1, rows.length, 4).getValues() : rows.map(function (r) { return sh.getRange(r, 1, 1, 4).getValues()[0]; });
+    vals.sort(function (a, b) { return (+dec_(a[1])) - (+dec_(b[1])); });
+    out[id] = vals.map(function (v) { return dec_(v[3]); }).join('');
+  });
+  return out;
+}
+
+/* ---------------- AI summarize (Claude API) ---------------- */
+function summarize_(req) {
+  var key = prop_('ANTHROPIC_API_KEY');
+  if (!key) fail_('ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY', 'NOAI');
+  var text = String(req.text || '').slice(0, 180000);
+  if (text.length < 40) fail_('ข้อความสั้นเกินไป');
+  var len = { short: 'สั้นกระชับ ประมาณ 5–7 ประเด็น', medium: 'ปานกลาง ประมาณ 8–12 ประเด็น', long: 'ละเอียด ครอบคลุมทุกหัวข้อสำคัญ' }[req.len] || 'ปานกลาง';
+  var lang = { th: 'ภาษาไทย', en: 'English', auto: 'ภาษาเดียวกับเนื้อหาต้นฉบับ' }[req.lang] || 'ภาษาไทย';
+  var fmt = {
+    notes: 'โน้ตสรุปแบบ Markdown: บรรทัดแรก "# ชื่อเรื่อง" ตามด้วยบรรทัด "คำสำคัญ: คำ1, คำ2, ..." แล้วแบ่งเป็นหัวข้อ "## ..." พร้อม bullet "- ..." ใช้ **ตัวหนา** กับคำนิยามสำคัญ ปิดท้ายด้วย "## สรุปสั้น ๆ"',
+    cornell: 'Cornell Notes แบบ Markdown: "# ชื่อเรื่อง", "## คำถามนำ / คำสำคัญ" (bullet คำถามทบทวน), "## บันทึก" (bullet ใจความ), "## สรุปท้ายหน้า" (2–3 ประโยค)',
+    flash: 'แฟลชการ์ดสำหรับทบทวน 8–20 ใบ แต่ละใบสองบรรทัดเท่านั้น: "Q: คำถาม" และ "A: คำตอบสั้น ๆ" ห้ามมีข้อความอื่น',
+    mindmap: 'โครงร่างแผนผังความคิดแบบ Markdown: "# หัวข้อหลัก" แล้ว "## แขนง" และ bullet "- ..." ซ้อนกันได้ไม่เกิน 2 ชั้น'
+  }[req.fmt] || 'โน้ตสรุปแบบ Markdown';
+  var body = {
+    model: CLAUDE_MODEL,
+    max_tokens: 8000,
+    fallbacks: 'default',
+    output_config: { effort: 'low' },
+    system: 'คุณคือผู้ช่วยสรุปเลคเชอร์สำหรับนักเรียน สรุปให้ถูกต้องตามเนื้อหาเท่านั้น ไม่แต่งข้อมูลเพิ่ม จัดรูปแบบให้อ่านง่าย น่าทบทวน ตอบเป็นผลลัพธ์อย่างเดียวโดยไม่มีคำเกริ่น',
+    messages: [{ role: 'user', content: 'สรุปเนื้อหาต่อไปนี้' + (req.title ? ' (เรื่อง: ' + req.title + ')' : '') + '\nความยาว: ' + len + '\nภาษา: ' + lang + '\nรูปแบบ: ' + fmt + '\n\n<content>\n' + text + '\n</content>' }]
+  };
+  var r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body),
+    headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' }
+  });
+  var codeHttp = r.getResponseCode(), j;
+  try { j = JSON.parse(r.getContentText()); } catch (e) { fail_('AI ตอบกลับไม่ถูกต้อง (HTTP ' + codeHttp + ')', 'AIERR'); }
+  if (codeHttp !== 200) fail_('AI ผิดพลาด: ' + (j.error && j.error.message || codeHttp), 'AIERR');
+  if (j.stop_reason === 'refusal') fail_('AI ไม่สามารถสรุปเนื้อหานี้ได้', 'AIERR');
+  var out = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n').trim();
+  if (!out) fail_('AI ไม่ได้ส่งผลสรุปกลับมา', 'AIERR');
+  return { summary: out, model: j.model };
+}
+
+/* ---------------- one-time setup ---------------- */
+function setup() {
+  users_();
+  secret_();
+  Logger.log('พร้อมใช้งาน: ' + ss_().getName() + ' — Deploy เป็น Web app ได้เลย');
+}
