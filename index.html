@@ -483,6 +483,10 @@ svg.i.sm{width:16px;height:16px} svg.i.lg{width:24px;height:24px}
 .wb .pobjs{overflow:visible}
 .obj{position:absolute;transform-origin:center center;-webkit-user-select:none;user-select:none}
 .obj img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.gest-chip{position:absolute;z-index:40;transform:translate(-50%,-50%) scale(.6);display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;background:rgba(20,28,44,.86);color:#fff;font-weight:600;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;animation:gestIn .32s cubic-bezier(.2,1.4,.4,1) forwards;transition:opacity .28s,transform .28s}
+.gest-chip svg{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--accent);box-sizing:content-box}
+.gest-chip.muted svg{background:#6b7690}.gest-chip.out{opacity:0;transform:translate(-50%,-80%) scale(.9)}
+@keyframes gestIn{to{transform:translate(-50%,-50%) scale(1)}}
 .obj.sticker{display:flex;align-items:center;justify-content:center;line-height:1}
 .obj.sticker svg{width:100%;height:100%;overflow:visible}
 .obj.text{line-height:1.45;word-wrap:break-word;white-space:pre-wrap;outline:none;padding:4px 6px;border-radius:6px;min-height:1em}
@@ -495,6 +499,12 @@ svg.i.sm{width:16px;height:16px} svg.i.lg{width:24px;height:24px}
 .obj.text.lhfix h1,.obj.text.lhfix h2,.obj.text.lhfix h3,.obj.text.lhfix h4,.obj.text.lhfix p,.obj.text.lhfix li{line-height:inherit;margin-top:0;margin-bottom:0}
 .obj.text.editing{outline:2px solid var(--accent);cursor:text;-webkit-user-select:text;user-select:text;background:rgba(255,255,255,.35)}
 .obj.text.sticky{box-shadow:0 8px 18px rgba(0,0,0,.15);padding:14px 14px 16px;border-radius:3px}
+.obj.text.note{padding:26px 18px 24px;border-radius:2px 2px 6px 2px;line-height:1.45;overflow-wrap:anywhere;background-image:linear-gradient(170deg,rgba(255,255,255,.45),rgba(255,255,255,0) 38%,rgba(0,0,0,.03) 100%);box-shadow:0 1px 1px rgba(0,0,0,.05),0 2px 4px rgba(60,40,0,.08),0 16px 22px -12px rgba(60,40,0,.38)}
+.obj.text.note::before{content:'';position:absolute;left:50%;top:-10px;width:72px;height:22px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,255,255,.55);border-left:2px dotted rgba(0,0,0,.05);border-right:2px dotted rgba(0,0,0,.05);box-shadow:0 1px 3px rgba(0,0,0,.1);pointer-events:none}
+.obj.text.note::after{content:'';position:absolute;right:0;bottom:0;width:46%;height:30px;background:linear-gradient(to top left,rgba(0,0,0,.09),rgba(0,0,0,0) 60%);border-radius:0 0 6px 0;pointer-events:none}
+.obj.text.note:empty::after{content:'แตะเพื่อเขียน…';width:auto;height:auto;left:18px;right:auto;top:26px;bottom:auto;background:none;color:rgba(0,0,0,.32);font-size:.8em}
+.obj.text.note.editing:empty::after{content:''}
+.csw.note-sw{border-radius:6px}.csw.note-sw.on{box-shadow:0 0 0 2.5px var(--accent)}
 .obj.tape{border-radius:3px;transition:opacity .25s,filter .25s;box-shadow:0 2px 5px rgba(0,0,0,.12)}
 .obj.tape.revealed{opacity:.18}
 .obj.locked{pointer-events:none!important}
@@ -1019,6 +1029,7 @@ function quickHash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; 
    Icons (inline SVG, Lucide-style)
    ===================================================================== */
 const ICONS = {
+  stickyNote:'<path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1z"/><path d="M20 15h-4a1 1 0 0 0-1 1v4M8 9h8M8 13h5"/>',
   command:'<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>', wifiOff:'<path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4.2-2.5M2 9a15 15 0 0 1 4.6-2.9M16.3 10.5A10 10 0 0 1 19 12.9M10.7 5.1A15 15 0 0 1 22 9M12 20h.01"/>',
   arrowUp:'<path d="M12 19V5M6 11l6-6 6 6"/>', enter:'<path d="M9 10l-5 5 5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>', zap:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   logo:'<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 4v16"/><path d="M12.5 9.5l1.2 2.3 2.3 1.2-2.3 1.2-1.2 2.3-1.2-2.3L9 13l2.3-1.2z" fill="currentColor" stroke="none"/>',
@@ -1289,7 +1300,7 @@ const AdminApi = {
 const PEN_COLORS = ['#1f2a44', '#3b6fd8', '#d64545', '#2f9e6a', '#8b5cf6', '#f08c2e', '#e05d9a', '#111111'];
 const HL_COLORS = ['#ffe66d', '#b8f2a0', '#9fd8ff', '#ffb3d1', '#d9c2ff', '#ffc98b'];
 const DEFAULT_SETTINGS = {
-  id: 'settings', kind: 'settings', theme: 'light', accent: 'navy', eyecare: 0, fingerDraw: 'auto', pressure: 1, smoothing: 0.55,
+  id: 'settings', kind: 'settings', theme: 'light', accent: 'navy', eyecare: 0, fingerDraw: 'auto', tapUndo: true, pressure: 1, smoothing: 0.55,
   sort: 'manual', view: 'grid', libBg: 'mesh', appName: '', todos: [], penColors: PEN_COLORS, hlColors: HL_COLORS, recent: [], defaultTpl: 'ruled', defaultPaper: '#fffdf6',
   exams: [], pomo: { work: 25, brk: 5, today: 0, day: '', total: 0 }, shapeSnap: true, lineSnap: true, streak: { last: '', n: 0 }, updatedAt: 0
 };
@@ -2590,7 +2601,7 @@ function shapeGeom(kind, x0, y0, x1, y1) {
    ===================================================================== */
 const DRAW_TOOLS = new Set(['pen', 'pencil', 'hl', 'eraser', 'lasso', 'shape', 'tape', 'laser']);
 const TOOL_DEFS = [['select', 'cursor', 'เลือก / ย้ายวัตถุ (V)'], ['pen', 'pen', 'ปากกา (P)'], ['pencil', 'pencil', 'ดินสอ (B)'], ['hl', 'highlighter', 'ปากกาไฮไลท์ (H)'], ['eraser', 'eraser', 'ยางลบ (E)'], ['lasso', 'lasso', 'บ่วงเลือก (L)'], 'sep',
-  ['shape', 'shapes', 'รูปทรง (S)'], ['ruler', 'ruler', 'ไม้บรรทัด (R)'], ['text', 'text', 'พิมพ์ข้อความ (T)'], ['sticker', 'sticker', 'สติกเกอร์ (K)'], ['image', 'image', 'แทรกรูปภาพ (I)'], ['tape', 'tape', 'เทปปิดคำตอบ — ทดสอบตัวเอง'], ['laser', 'laser', 'เลเซอร์พอยเตอร์ (X)'], ['hand', 'hand', 'เลื่อนหน้า (Space)']];
+  ['shape', 'shapes', 'รูปทรง (S)'], ['ruler', 'ruler', 'ไม้บรรทัด (R)'], ['text', 'text', 'พิมพ์ข้อความ (T)'], ['note', 'stickyNote', 'โน้ตแปะ (N)'], ['sticker', 'sticker', 'สติกเกอร์ (K)'], ['image', 'image', 'แทรกรูปภาพ (I)'], ['tape', 'tape', 'เทปปิดคำตอบ — ทดสอบตัวเอง'], ['laser', 'laser', 'เลเซอร์พอยเตอร์ (X)'], ['hand', 'hand', 'เลื่อนหน้า (Space)']];
 const SIZES = { pen: [1.2, 2.2, 3.6, 6], pencil: [1.2, 2.2, 3.4], hl: [10, 18, 28], eraser: [10, 22, 44, 80], shape: [1.5, 2.5, 4.5], tape: [] };
 const Editor = {
   doc: null, data: null, L: [], view: { x: 0, y: 0, z: 1 }, W: 0, H: 0, dpr: 1, tool: 'pen', T: null,
@@ -2599,7 +2610,7 @@ const Editor = {
     this.stage = $('#stage'); this.bgC = $('#bgC'); this.inkC = $('#inkC'); this.liveC = $('#liveC'); this.world = $('#world'); this.worldTop = $('#worldTop'); this.ui = $('#ui');
     this.bgX = this.bgC.getContext('2d'); this.inkX = this.inkC.getContext('2d'); this.liveX = this.liveC.getContext('2d', { desynchronized: true });
     let T = null; try { T = JSON.parse(localStorage.getItem('lumi.tools') || 'null'); } catch (e) {}
-    this.T = Object.assign({ pen: { type: 'ballpoint', c: '#1f2a44', w: 2.2 }, pencil: { c: '#3d3d3d', w: 2.2 }, hl: { c: '#ffe66d', w: 18, straight: true }, eraser: { mode: 'stroke', w: 22 }, shape: { k: 'rect', c: '#3b6fd8', w: 2.5, fill: false, dash: false }, text: { font: 'IBM Plex Sans Thai', size: 18, c: '#1f2a44' }, tape: { c: '#a5d8ff' }, laser: { c: '#ff3b3b' } }, T || {});
+    this.T = Object.assign({ pen: { type: 'ballpoint', c: '#1f2a44', w: 2.2 }, pencil: { c: '#3d3d3d', w: 2.2 }, hl: { c: '#ffe66d', w: 18, straight: true }, eraser: { mode: 'stroke', w: 22 }, shape: { k: 'rect', c: '#3b6fd8', w: 2.5, fill: false, dash: false }, text: { font: 'IBM Plex Sans Thai', size: 18, c: '#1f2a44' }, note: { c: '#fff3a6', sz: 'm', font: 'Itim', tilt: true }, tape: { c: '#a5d8ff' }, laser: { c: '#ff3b3b' } }, T || {});
     this.penSeen = localStorage.getItem('lumi.penSeen') === '1';
     const st = this.stage;
     st.addEventListener('pointerdown', e => this.pDown(e));
@@ -2808,6 +2819,7 @@ const Editor = {
       if (this.act && this.act.pen) return; // palm rejection while pencil writes
       if ((e.width > 50 && e.height > 50) && this.penSeen) return; // palm
     }
+    if (type === 'pen') this.lastPen = now(); else if (type === 'touch') this.tapDown(e.pointerId, x, y);
     this.ptrs.set(e.pointerId, { x, y, sx: x, sy: y, type, t: now() });
     const touches = [...this.ptrs.entries()].filter(([, p]) => p.type === 'touch');
     if (type === 'touch' && touches.length >= 2) {
@@ -2829,6 +2841,7 @@ const Editor = {
       if (oe && oe.classList.contains('tape') && ['hand', 'select', 'tape'].includes(tool)) { this.act = this.tapeTap(e, oe, x, y); }
       else if (tool === 'select') this.act = oe ? Sel.pickObj(e, oe, x, y) : Sel.startMarquee(e, x, y);
       else if (tool === 'text') this.act = this.textTap(e, oe, x, y);
+      else if (tool === 'note') this.act = this.noteTap(e, oe, x, y);
       else if (tool === 'hand') this.act = this.startPan(e, x, y);
       else if (tool === 'pen' || tool === 'pencil' || tool === 'hl') this.act = this.startStroke(e, tool, x, y);
       else if (tool === 'eraser') this.act = this.startErase(e, x, y);
@@ -2843,14 +2856,44 @@ const Editor = {
     const p = this.ptrs.get(e.pointerId);
     if (!p) { if (this.tool === 'eraser' && e.pointerType !== 'touch' && !this.act) this.eraserCursor(...this.pt(e)); return; }
     [p.x, p.y] = this.pt(e);
+    if (p.type === 'touch') this.tapMove(e.pointerId, p.x, p.y);
     if (this.pinch && p.type === 'touch') { e.preventDefault(); return this.pinch.rot ? Rulers.touchRotateMove() : this.movePinch(); }
     if (this.act && this.act.id === e.pointerId && this.act.move) { e.preventDefault(); this.act.move(e, p.x, p.y); }
   },
   pUp(e, cancel) {
     const p = this.ptrs.get(e.pointerId); this.ptrs.delete(e.pointerId);
+    if (e.pointerType === 'touch') this.tapUp(e.pointerId, cancel);
     if (this.pinch && p && p.type === 'touch') { const left = [...this.ptrs.values()].filter(q => q.type === 'touch').length; if (left < 2) this.endPinch(); return; }
     if (this.act && this.act.id === e.pointerId) { const a = this.act; this.act = null; try { a.end && a.end(e, cancel); } catch (err) { console.error(err); } }
     if (this.tool === 'eraser' && e.pointerType !== 'touch') this.clearLive();
+  },
+  /* แตะสองนิ้ว = เลิกทำ, แตะสามนิ้ว = ทำซ้ำ — ติดตามแยกจากการซูม จึงทำงานแม้นิ้วแตะไม่พร้อมกันเป๊ะ */
+  tapDown(id, x, y) {
+    const t = now(); let g = this.tapG;
+    if (!g || !g.live.size) g = this.tapG = { t0: t, live: new Set(), start: new Map(), n: 0, bad: false };
+    if (t - g.t0 > 260) g.bad = true;                                     // นิ้วถัดไปมาช้าเกิน = ไม่ใช่การแตะ
+    if (this.lastPen && t - this.lastPen < 700) g.bad = true;             // เพิ่งเขียนด้วยปากกา — กันฝ่ามือ
+    g.live.add(id); g.start.set(id, [x, y]); g.n = Math.max(g.n, g.live.size);
+  },
+  tapMove(id, x, y) {
+    const g = this.tapG; if (!g || g.bad) return; const s = g.start.get(id);
+    if (s && Math.hypot(x - s[0], y - s[1]) > 20) g.bad = true;
+  },
+  tapUp(id, cancel) {
+    const g = this.tapG; if (!g || !g.live.has(id)) return;
+    g.live.delete(id); if (cancel) g.bad = true; if (g.live.size) return;
+    this.tapG = null;
+    if (g.bad || g.n < 2 || now() - g.t0 > 450 || Store.settings.tapUndo === false || !this.data) return;
+    const pts = [...g.start.values()], cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    const redo = g.n >= 3, can = redo ? this.redo.length : this.undo.length;
+    if (can) { if (redo) this.doRedo(); else this.doUndo(); }
+    this.gestureChip(cx, cy, redo ? 'redo' : 'undo', can ? (redo ? 'ทำซ้ำ' : 'เลิกทำ') : (redo ? 'ไม่มีอะไรให้ทำซ้ำ' : 'ไม่มีอะไรให้เลิกทำ'), !can);
+  },
+  gestureChip(x, y, ic, label, muted) {
+    const old = $('.gest-chip', this.stage); if (old) old.remove();
+    const c = h('div', { class: 'gest-chip' + (muted ? ' muted' : ''), role: 'status', html: icon(ic) + '<span></span>' }); $('span', c).textContent = label;
+    c.style.left = clamp(x, 90, this.W - 90) + 'px'; c.style.top = clamp(y - 60, 40, this.H - 40) + 'px';
+    this.stage.append(c); setTimeout(() => c.classList.add('out'), 750); setTimeout(() => c.remove(), 1050);
   },
   startPinch(touches) {
     const [a, b] = touches.map(t => t[1]); const v = this.view, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
@@ -2867,7 +2910,6 @@ const Editor = {
   },
   endPinch() {
     const P = this.pinch; this.pinch = null;
-    if (P && !P.rot && P.moved < 12 && now() - P.t0 < 320) { if (P.n >= 3) { this.doRedo(); toast('ทำซ้ำ (แตะสามนิ้ว)'); } else { this.doUndo(); toast('เลิกทำ (แตะสองนิ้ว)'); } }
     this.gesture = false; this.render();
     for (const [id, p] of this.ptrs) if (p.type === 'touch') this.ptrs.delete(id);
   },
@@ -3063,7 +3105,7 @@ const Editor = {
     if (ar && e.altKey && e.key.startsWith('Arrow')) { e.preventDefault(); const d = (e.shiftKey ? 10 : 1) * R_MM; ar.x += e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0; ar.y += e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0; Rulers.pose(ar); Rulers.layoutTools(); Rulers.save(); return; }
     if (e.key === 'Escape') { if (ar) Rulers.activate(null); this.clearSel(); Pages.hide(); return; }
     if (e.code === 'Space') { this.spaceDown = true; e.preventDefault(); return; }
-    const map = { v: 'select', p: 'pen', b: 'pencil', h: 'hl', e: 'eraser', l: 'lasso', s: 'shape', t: 'text', x: 'laser' };
+    const map = { v: 'select', p: 'pen', b: 'pencil', h: 'hl', e: 'eraser', l: 'lasso', s: 'shape', t: 'text', n: 'note', x: 'laser' };
     if (map[k]) return this.setTool(map[k]);
     if (k === 'r') return Rulers.menu($('[data-tool="ruler"]'));
     if (k === 'k') return StickerPicker.open();
@@ -3100,6 +3142,7 @@ const FONTS = [['IBM Plex Sans Thai', 'IBM Plex Sans Thai'], ['Sarabun', 'สา
   ['Caveat', '✍️ Caveat (EN)'], ['Patrick Hand', '✍️ Patrick Hand (EN)'], ['Indie Flower', '✍️ Indie Flower (EN)'], ['Kalam', '✍️ Kalam (EN)'], ['Gaegu', '✍️ Gaegu (EN)'], ['Shadows Into Light', '✍️ Shadows Into Light (EN)'],
   ['Playfair Display', 'Playfair Display (EN)'], ['JetBrains Mono', 'JetBrains Mono (โค้ด)']];
 const fontStack = f => `'${f}','IBM Plex Sans Thai','Noto Sans Thai',sans-serif`;
+const NOTE_COLORS = ['#fff3a6', '#ffd6e5', '#d3f0ff', '#d8f5d0', '#e9dcff', '#ffe2c6', '#ffffff', '#fde68a'];
 const STICKY = [['', 'ไม่มีพื้น'], ['#fff3a6', 'เหลือง'], ['#ffd6e5', 'ชมพู'], ['#d3f0ff', 'ฟ้า'], ['#d8f5d0', 'เขียว'], ['#e9dcff', 'ม่วง'], ['#ffe2c6', 'ส้ม']];
 const SAFE_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'BR', 'P', 'DIV', 'SPAN', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'FONT', 'MARK', 'SUB', 'SUP', 'BLOCKQUOTE', 'CODE', 'PRE', 'HR', 'IMG', 'CAPTION', 'SMALL']);
 const SAFE_CSS = /^(color|background-color|font-weight|font-style|text-decoration|text-decoration-line|text-align|font-size|vertical-align)$/i;
@@ -3147,7 +3190,7 @@ Object.assign(Editor, {
       const d = Store.assetCache.get(o.asset); if (d) im.src = d; else { el.style.background = 'repeating-linear-gradient(45deg,#eef2f8 0 10px,#e3e8f0 10px 20px)'; Store.getAsset(o.asset).then(v => { if (v) { im.src = v; el.style.background = ''; } }); }
       if (o.op != null) el.style.opacity = o.op;
     } else if (o.type === 'text') {
-      el = h('div', { class: 'obj text' + (o.bg ? ' sticky' : '') + (o.lh ? ' lhfix' : ''), html: sanitizeHTML(o.html) });
+      el = h('div', { class: 'obj text' + (o.bg ? ' sticky' : '') + (o.note ? ' note' : '') + (o.lh ? ' lhfix' : ''), html: sanitizeHTML(o.html) });
       Object.assign(el.style, { fontFamily: fontStack(o.font || 'IBM Plex Sans Thai'), fontSize: (o.size || 18) + 'px', color: o.c || '#1f2a44', textAlign: o.align || 'left', background: o.bg || '', lineHeight: textLH(o) });
       if (o.lh) el.style.padding = '0 6px';
     } else if (o.type === 'sticker') {
@@ -3169,7 +3212,7 @@ Object.assign(Editor, {
     el.style.transform = (o.rot ? `rotate(${o.rot}deg)` : '') + (o.flip ? ' scaleX(-1)' : '');
   },
   setObjMode() {
-    const t = this.tool; this.world.className = (this.isWB ? 'wb ' : '') + (t === 'select' ? 'objs-live' : t === 'text' ? 'objs-text objs-tape' : ['hand', 'tape'].includes(t) ? 'objs-tape' : 'objs-dead');
+    const t = this.tool; this.world.className = (this.isWB ? 'wb ' : '') + (t === 'select' ? 'objs-live' : (t === 'text' || t === 'note') ? 'objs-text objs-tape' : ['hand', 'tape'].includes(t) ? 'objs-tape' : 'objs-dead');
   },
   findObj(id) { for (const L of this.L) { const o = L.p.objs.find(x => x.id === id); if (o) return { L, o }; } return null; },
   refreshImgs() { this.render(); },
@@ -3202,6 +3245,20 @@ Object.assign(Editor, {
     if (oe && oe.classList.contains('text')) { const f = this.findObj(oe.dataset.id); return { move: () => {}, end: () => f && this.editText(f.L, f.o) }; }
     const [wx, wy] = this.toWorld(x, y), L = this.LAt(wx, wy); if (!L) return null;
     return { move: () => {}, end: (ev) => { const [nx, ny] = this.pt(ev); if (Math.hypot(nx - x, ny - y) > 12) return; this.addText(L, wx - L.x, wy - L.y, ''); } };
+  },
+  /* ---------------- โน้ตแปะ (sticky note) ---------------- */
+  noteTap(e, oe, x, y) {
+    if (oe && oe.classList.contains('text')) { const f = this.findObj(oe.dataset.id); return { move: () => {}, end: () => f && this.editText(f.L, f.o) }; }
+    const [wx, wy] = this.toWorld(x, y), L = this.LAt(wx, wy); if (!L) return null;
+    return { move: () => {}, end: (ev) => { const [nx, ny] = this.pt(ev); if (Math.hypot(nx - x, ny - y) > 12) return; this.addNote(L, wx - L.x, wy - L.y); } };
+  },
+  addNote(L, x, y) {
+    const T = this.T.note, w = { s: 150, m: 200, l: 260 }[T.sz] || 200;
+    const o = { id: uid('o'), type: 'text', note: true, x: x - w / 2, y: y - 24, w, h: w, rot: T.tilt ? Math.round((Math.random() - .5) * 50) / 10 : 0, html: '', font: T.font || 'Itim', size: w < 180 ? 18 : 22, c: '#2d2a24', bg: T.c };
+    if (!this.isWB) { o.x = clamp(o.x, 8, Math.max(8, L.p.w - w - 8)); o.y = clamp(o.y, 8, Math.max(8, L.p.h - w - 8)); }
+    this.commit(L, { o: L.p.objs.concat([o]) });
+    this.editText(L, o, true);
+    return o;
   },
   addText(L, x, y, html) {
     const T = this.T.text, o = { id: uid('o'), type: 'text', x, y, w: this.isWB ? 360 : Math.min(420, L.p.w - x - 20), h: 30, rot: 0, html, font: T.font, size: T.size, c: T.c };
@@ -3237,7 +3294,7 @@ Object.assign(Editor, {
     o.html = sanitizeHTML(el.innerHTML).replace(/^(<br>)+$/, ''); o.h = el.offsetHeight;
     const empty = !htmlToText(o.html).trim();
     const idx = L.p.objs.findIndex(x => x.id === o.id); if (idx < 0) return;
-    if (empty) { const objs = L.p.objs.filter(x => x.id !== o.id); if (ed.isNew) { this.undo.pop(); L.p.objs = objs; this.syncObjs(L); this.updUndo(); } else this.commit(L, { o: objs }); return; }
+    if (empty && !o.note) { const objs = L.p.objs.filter(x => x.id !== o.id); if (ed.isNew) { this.undo.pop(); L.p.objs = objs; this.syncObjs(L); this.updUndo(); } else this.commit(L, { o: objs }); return; }
     const nu = Object.assign({}, o); const objs = L.p.objs.slice(); objs[idx] = nu;
     if (ed.isNew) { const op = this.undo[this.undo.length - 1]; if (op && op.ch && op.ch[0].pid === L.p.id) { op.ch[0].a.o = objs; L.p.objs = objs; this.syncObjs(L); this.markDirty(); return; } }
     const prev = L.p.objs.slice(); prev[idx] = orig; L.p.objs = prev;
@@ -3981,6 +4038,15 @@ Object.assign(Editor, {
         sb.append(h('button', { class: 'pen-type' + (T.fill ? ' on' : ''), onclick: () => { T.fill = !T.fill; this.saveTools(); this.renderSubbar(); } }, '◼ เติมสี'), h('button', { class: 'pen-type' + (T.dash ? ' on' : ''), onclick: () => { T.dash = !T.dash; this.saveTools(); this.renderSubbar(); } }, '┄ เส้นประ'));
         break;
       }
+      case 'note': {
+        NOTE_COLORS.forEach(c => sb.append(h('button', { class: 'csw note-sw' + (T.c === c ? ' on' : ''), style: { background: c }, title: 'สีโน้ต', onclick: () => { T.c = c; this.saveTools(); this.renderSubbar(); } })));
+        const cp = h('button', { class: 'ibtn sm', title: 'สีอื่น', html: icon('palette', 'sm') }); cp.onclick = () => ColorPop.open(cp, T.c, v => { T.c = v; this.saveTools(); this.renderSubbar(); }); sb.append(cp); sep();
+        [['s', 'เล็ก'], ['m', 'กลาง'], ['l', 'ใหญ่']].forEach(([k, n]) => sb.append(h('button', { class: 'pen-type' + (T.sz === k ? ' on' : ''), onclick: () => { T.sz = k; this.saveTools(); this.renderSubbar(); } }, n))); sep();
+        const f = h('select', { title: 'แบบอักษรของโน้ต', style: { height: '32px', fontSize: '13px' }, html: FONTS.map(([v, n]) => `<option value="${v}" ${T.font === v ? 'selected' : ''}>${n}</option>`).join('') }); f.onchange = () => { T.font = f.value; this.saveTools(); }; sb.append(f);
+        sb.append(h('button', { class: 'pen-type' + (T.tilt ? ' on' : ''), onclick: () => { T.tilt = !T.tilt; this.saveTools(); this.renderSubbar(); } }, '↻ เอียงนิด ๆ')); sep();
+        hint('แตะบนหน้ากระดาษเพื่อแปะโน้ต • แตะโน้ตเพื่อแก้ไข');
+        break;
+      }
       case 'text': {
         const f = h('select', { style: { height: '32px', fontSize: '13px' }, html: FONTS.map(([v, n]) => `<option value="${v}" ${T.font === v ? 'selected' : ''}>${n}</option>`).join('') }); f.onchange = () => { T.font = f.value; this.saveTools(); };
         const s = h('select', { style: { height: '32px' }, html: [12, 14, 16, 18, 20, 24, 28, 32, 40, 48].map(v => `<option ${T.size === v ? 'selected' : ''}>${v}</option>`).join('') }); s.onchange = () => { T.size = +s.value; this.saveTools(); };
@@ -4008,6 +4074,7 @@ Object.assign(Editor, {
       { icon: 'image', label: 'แทรกรูปภาพ', hint: 'I', run: () => this.insertImagePick() },
       { icon: 'file', label: 'แทรกเอกสาร (PDF/Word/Excel…)', run: () => Importer.pick(this.doc.id) },
       { icon: 'sticker', label: 'สติกเกอร์', hint: 'K', run: () => StickerPicker.open() },
+      { icon: 'stickyNote', label: 'โน้ตแปะ', hint: 'N', run: () => this.setTool('note') },
       Sel.clip ? { icon: 'copy', label: 'วางสิ่งที่คัดลอก', run: () => Sel.paste() } : null, '-',
       !wb ? { icon: 'pages', label: 'เปลี่ยนแบบกระดาษ / สีกระดาษ', run: () => Pages.tplDialog(L.i) } : { icon: 'grid', label: 'พื้นหลังไวท์บอร์ด / ระยะห่างเส้น', run: () => Pages.wbBgDialog() },
       !wb ? { icon: 'grid', label: 'ปรับระยะห่างเส้นบรรทัด / ตาราง', run: () => Pages.tplDialog(L.i, 'spacing') } : null,
@@ -4918,6 +4985,7 @@ const SettingsDialog = {
         const sm = h('input', { type: 'range', min: 0, max: 0.9, step: 0.05, value: st.smoothing, title: 'ความนุ่มนวลของเส้น', style: { width: '160px' }, onchange: e => Store.saveSettings({ smoothing: +e.target.value }) });
         pane.append(sec('Apple Pencil & นิ้ว',
           row('เขียนด้วยนิ้ว', 'อัตโนมัติ = เมื่อตรวจพบ Apple Pencil นิ้วจะใช้เลื่อน/ซูมเท่านั้น (กันฝ่ามือ)', fd),
+          row('แตะสองนิ้วเพื่อเลิกทำ', 'แตะจอพร้อมกันสองนิ้ว = เลิกทำ • สามนิ้ว = ทำซ้ำ', sw(st.tapUndo !== false, v => Store.saveSettings({ tapUndo: v }))),
           row('น้ำหนักตามแรงกด', 'เส้นหนาบางตามแรงกดปากกา', sw(st.pressure, v => Store.saveSettings({ pressure: v ? 1 : 0 }))),
           row('ความนุ่มนวลของเส้น', 'มาก = เส้นเรียบ, น้อย = ตอบสนองไว', sm)),
           sec('ผู้ช่วยวาด',
