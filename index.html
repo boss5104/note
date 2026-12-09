@@ -545,7 +545,8 @@ svg.i.sm{width:16px;height:16px} svg.i.lg{width:24px;height:24px}
 .hexin{width:92px;height:32px;padding:0 8px;font-family:'JetBrains Mono',monospace;font-size:13px;border-radius:9px}
 #stage{position:relative;flex:1;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background-color:var(--desk);background-image:radial-gradient(var(--desk-dot) 1px,transparent 1.3px);background-size:20px 20px;outline:none}
 #stage canvas{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0}
-#world,#worldTop{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#world,#worldTop{position:absolute;left:0;top:0;transform-origin:0 0}
+#stage.moving #world,#stage.moving #worldTop{will-change:transform}
 #worldTop{pointer-events:none}
 .pobjs{position:absolute;overflow:hidden}
 .wb .pobjs{overflow:visible}
@@ -1189,7 +1190,7 @@ body.bulk-on #toasts{bottom:calc(92px + var(--safe-b))}
   .ed-top>.ibtn{width:38px;height:38px}
   .ed-title{max-width:none;flex:1 1 auto;padding:6px 6px}
   /* มือถือ: เครื่องมือย้ายไปแถบลอยด้านล่าง (นิ้วโป้งเอื้อมถึง) — แถบบนเหลือที่ให้ชื่อสมุด */
-  .ed-top .tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safe-b));z-index:30;max-width:calc(100vw - 20px);padding:5px;gap:2px;border-radius:18px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 14px 30px -12px rgba(20,35,70,.4),var(--hair)}
+  .ed-top .tooldock{position:fixed;margin:0;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safe-b));z-index:30;max-width:calc(100vw - 20px);padding:5px;gap:2px;border-radius:18px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 14px 30px -12px rgba(20,35,70,.4),var(--hair)}
   .ed-top .tools .tool-btn{width:40px;height:40px;flex:none}
   .ed-bottom{bottom:calc(72px + var(--safe-b));right:10px}
   .pomo-float{bottom:calc(72px + var(--safe-b));left:10px}
@@ -1393,6 +1394,142 @@ body.bulk-on #toasts{bottom:calc(92px + var(--safe-b))}
 .upd-hide{align-self:flex-start;font-size:11.5px;color:var(--text3);text-decoration:underline;text-underline-offset:2px;padding:2px 0 0}
 .upd-hide:hover{color:var(--accent)}
 @media (max-width:480px){.pc-modal .pc-saved{display:none}}
+
+/* ===== 2.9 — คมชัดแบบเอกสาร • แท็บเอกสาร • แถบเครื่องมือย้าย/ฝังได้ • มุมมองหลายหน้า & หนังสือ ===== */
+/* ตัวพิมพ์คมเหมือนใน Word: วาดตัวหนังสือใหม่ตามระดับซูมจริงทุกครั้งที่หยุดเลื่อน/ซูม (ไม่ขยายภาพเก่าจนเบลอ) */
+.obj.text{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:geometricPrecision;font-kerning:normal;font-optical-sizing:auto;font-variant-ligatures:common-ligatures}
+.obj.text.editing{outline:none;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 75%,transparent),0 0 0 5px color-mix(in srgb,var(--accent) 13%,transparent);caret-color:var(--accent)}
+.obj.text.editing:not(.note):not(.sticky){background:rgba(255,255,255,.55)}
+.obj.text ::selection{background:color-mix(in srgb,var(--accent) 26%,transparent)}
+/* แท็บเอกสาร (เหมือนแถบเบราว์เซอร์) */
+#editorView{--tabs-h:0px}
+#editorView.has-tabs{--tabs-h:40px}
+.ed-tabs{flex:none;display:flex;align-items:flex-end;gap:1px;height:calc(var(--tabs-h) + var(--safe-t));padding:var(--safe-t) 10px 0;background:color-mix(in srgb,var(--desk) 55%,var(--surface3,var(--bg)));overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative;z-index:21}
+.ed-tabs::-webkit-scrollbar{display:none}
+#editorView:not(.has-tabs) .ed-tabs{display:none}
+#editorView.has-tabs .ed-top{padding-top:0;height:var(--top-h)}
+.ed-tab{position:relative;flex:0 1 220px;min-width:96px;height:34px;display:flex;align-items:center;gap:8px;padding:0 5px 0 11px;border-radius:12px 12px 0 0;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.ed-tab:hover:not(.on){background:color-mix(in srgb,var(--surface) 55%,transparent);color:var(--text)}
+.ed-tab.on{background:var(--bg);color:var(--text);z-index:1}
+.ed-tab.on::before,.ed-tab.on::after{content:'';position:absolute;bottom:0;width:12px;height:12px;pointer-events:none}
+.ed-tab.on::before{left:-12px;background:radial-gradient(circle at 0 0,transparent 11.5px,var(--bg) 12px)}
+.ed-tab.on::after{right:-12px;background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--bg) 12px)}
+.ed-tab:not(.on)+.ed-tab:not(.on)::before{content:'';position:absolute;left:-1px;top:10px;bottom:10px;width:1px;background:var(--line2)}
+.ed-tab .tb-ic{width:18px;height:20px;border-radius:3px 5px 5px 3px;flex:none;display:grid;place-items:center;color:#fff;box-shadow:inset 2px 0 0 rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.15)}
+.ed-tab .tb-ic svg{width:12px;height:12px;stroke-width:2.4}
+.ed-tab .tb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ed-tab .tb-x{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;opacity:.5;color:inherit;transition:opacity .15s,background .15s}
+.ed-tab:hover .tb-x,.ed-tab.on .tb-x{opacity:.8}
+.ed-tab .tb-x:hover{background:var(--surface3,rgba(0,0,0,.08));opacity:1}
+.ed-tab .tb-x svg{width:14px;height:14px}
+.ed-tab.dirty .tb-n::after{content:'•';margin-left:4px;color:var(--accent)}
+.ed-tabs .tb-add{flex:none;width:30px;height:30px;margin:0 0 3px 6px;border-radius:10px;display:grid;place-items:center;color:var(--text2)}
+.ed-tabs .tb-add:hover{background:color-mix(in srgb,var(--surface) 60%,transparent);color:var(--accent)}
+.ed-tabs .tb-add svg{width:17px;height:17px}
+@media (max-width:600px){.ed-tab{flex-basis:150px;min-width:84px;font-size:12.5px}}
+/* แถบเครื่องมือ: ลากย้ายได้ • ฝังด้านบน/ซ้าย/ขวา/ล่าง • ลอยอิสระ • ล็อกตำแหน่ง */
+.tooldock{display:flex;align-items:center;gap:2px;padding:4px;flex:0 1 auto;min-width:0;margin:0 auto;border-radius:18px;background:color-mix(in srgb,var(--surface) 74%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--shadow-sm),var(--hair),inset 0 1px 0 rgba(255,255,255,.45);transition:opacity .25s,box-shadow .2s}
+.tooldock .tools{flex:1 1 auto;min-width:0;margin:0;padding:0;gap:3px;background:none;border:0;box-shadow:none;border-radius:0}
+.td-grip{flex:none;width:18px;height:36px;border-radius:9px;display:grid;place-items:center;cursor:grab;touch-action:none;color:var(--text3,var(--text2));opacity:.7;transition:opacity .15s,background .15s}
+.td-grip:hover{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+.td-grip i{display:block;width:7px;height:17px;background:radial-gradient(circle,currentColor 1.3px,transparent 1.7px) 0 0/3.5px 4.25px}
+.td-grip svg{width:15px;height:15px}
+.tooldock.locked .td-grip{cursor:pointer;color:var(--accent);opacity:.85}
+.tool-btn{position:relative}
+.tool-btn svg{width:21px;height:21px}
+.tool-btn .tdot{left:auto;right:4px;bottom:4px;width:9px;height:9px;border-radius:50%;transform:none;box-shadow:0 0 0 1.5px var(--surface);opacity:1}
+.tool-btn.on .tdot{bottom:4px;height:9px;box-shadow:0 0 0 1.5px rgba(255,255,255,.95)}
+.tools .sep{width:1px;background:linear-gradient(transparent,var(--line2),transparent)}
+.tooldock:not(.dock-top){position:absolute;z-index:26;margin:0;padding:5px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 22px 44px -16px rgba(20,35,70,.42),0 2px 6px rgba(20,35,70,.08),var(--hair),inset 0 1px 0 rgba(255,255,255,.5);border-radius:20px}
+.tooldock.dock-float{left:0;top:0;max-width:calc(100vw - 12px);animation:pop .22s var(--ease)}
+.tooldock.dock-bottom{left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));max-width:calc(100vw - 24px)}
+.tooldock.dock-left,.tooldock.dock-right{top:calc((100% + var(--top-h) + var(--safe-t) + var(--tabs-h)) / 2);transform:translateY(-50%);max-height:calc(100% - var(--top-h) - var(--safe-t) - var(--tabs-h) - 24px)}
+.tooldock.dock-left{left:0;border-left:0;border-radius:0 20px 20px 0;padding-left:4px}
+.tooldock.dock-right{right:0;border-right:0;border-radius:20px 0 0 20px;padding-right:4px}
+.tooldock.vertical{flex-direction:column}
+.tooldock.vertical .tools{flex-direction:column;overflow-x:hidden;overflow-y:auto;min-height:0;justify-content:flex-start}
+.tooldock.vertical .tools .sep{width:24px;height:1px;margin:4px 0;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
+.tooldock.vertical .td-grip{width:38px;height:16px}
+.tooldock.vertical .td-grip i{width:17px;height:7px;background-size:4.25px 3.5px}
+.tooldock.dock-float.vertical{max-height:calc(100% - 20px)}
+.tooldock.dragging{transition:none;cursor:grabbing;box-shadow:0 30px 60px -18px rgba(20,35,70,.5),0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);opacity:.96;animation:none}
+.tooldock.dragging .td-grip{cursor:grabbing}
+.dock-zone{position:absolute;z-index:25;pointer-events:none;border-radius:18px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);opacity:0;transition:opacity .15s}
+.dock-zone.on{opacity:1}
+.dock-zone.z-top{left:50%;transform:translateX(-50%);width:min(560px,80vw);height:46px;top:calc(var(--safe-t) + var(--tabs-h) + 6px)}
+.dock-zone.z-bottom{left:50%;transform:translateX(-50%);width:min(560px,80vw);height:56px;bottom:calc(8px + var(--safe-b))}
+.dock-zone.z-left,.dock-zone.z-right{width:56px;top:calc(var(--top-h) + var(--safe-t) + var(--tabs-h) + 20px);bottom:30px}
+.dock-zone.z-left{left:4px}.dock-zone.z-right{right:4px}
+#editorView[data-dock=bottom] .pomo-float{bottom:calc(76px + var(--safe-b))}
+#editorView[data-dock=bottom] .ed-bottom{bottom:auto;top:calc(var(--top-h) + var(--safe-t) + var(--tabs-h) + 12px)}
+#editorView[data-dock=right] .ed-bottom{right:68px}
+#editorView[data-dock=left] .pomo-float{left:68px}
+.focus-mode .tooldock:not(.dock-top){opacity:0;pointer-events:none}
+.subbar{top:calc(var(--top-h) + var(--safe-t) + var(--tabs-h) + 10px)}
+.subbar.sb-free{transform:none;animation:subFree .24s var(--ease-out)}
+@keyframes subFree{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
+.focus-mode .subbar.sb-free{transform:none;opacity:0;pointer-events:none}
+/* แถบย่อยของเครื่องมือ — สวยขึ้น */
+.subbar{gap:6px;min-height:46px}
+.subbar .pen-type{height:32px;padding:0 11px;font-weight:600;font-size:12.5px;border:1px solid transparent}
+.subbar .pen-type:not(.on):hover{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent)}
+.subbar .sep{background:linear-gradient(transparent,var(--line2),transparent);margin:0 2px}
+.subbar .csw{width:26px;height:26px;border-width:2px}
+.subbar .csw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent);transform:scale(1.05)}
+.subbar .size-dot{width:30px;height:30px;transition:background .15s}
+.subbar .size-dot:hover:not(.on){background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.subbar input[type=range]{accent-color:var(--accent)}
+/* โหมดโฟกัส: ซ่อนทุกอย่าง เต็มจอ • กด Esc หรือปุ่มมุมขวาบนเพื่อออก */
+.focus-mode .ed-top{position:absolute;left:0;right:0;top:0}
+.focus-mode .ed-tabs{display:none!important}
+.focus-exit{position:absolute;top:calc(10px + var(--safe-t));right:12px;z-index:40;display:none;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:12px;font-size:12.5px;font-weight:600;color:var(--text2);background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow-sm);opacity:.45;transition:opacity .2s}
+.focus-exit:hover,.focus-exit:focus-visible{opacity:1}
+.focus-exit svg{width:16px;height:16px}
+.focus-mode .focus-exit{display:inline-flex}
+/* มุมมองหน้า: หน้าเดียว / 2 / 3 / 4 หน้า / หนังสือ */
+.pillbox .vm-btn{width:auto;padding:0 8px 0 7px;gap:5px;font-size:12.5px;font-weight:600;color:var(--text2)}
+.pillbox .vm-btn svg{width:18px;height:18px}
+@media (max-width:600px){.pillbox .vm-btn .vm-t{display:none}}
+.vm-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:4px;width:min(420px,88vw)}
+.vm-opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:14px;font-size:12px;font-weight:600;color:var(--text2);transition:background .15s,color .15s}
+.vm-opt:hover{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--text)}
+.vm-opt.on{background:var(--accent-soft);color:var(--accent)}
+.vm-opt .vm-pic{height:34px;display:flex;align-items:center;gap:2px}
+.vm-opt .vm-pic i{display:block;width:12px;height:16px;border-radius:2px;background:var(--surface);box-shadow:0 0 0 1.2px currentColor}
+.vm-opt .vm-pic.one i{width:20px;height:27px}
+.vm-opt .vm-pic.book{gap:0;perspective:60px}
+.vm-opt .vm-pic.book i{width:15px;height:22px;border-radius:1px 3px 3px 1px}
+.vm-opt .vm-pic.book i:first-child{border-radius:3px 1px 1px 3px;transform:rotateY(14deg);transform-origin:right}
+.vm-opt .vm-pic.book i:last-child{transform:rotateY(-14deg);transform-origin:left}
+.vm-opt kbd{font:600 10px/1 'JetBrains Mono',monospace;opacity:.55}
+.book-nav{position:absolute;top:calc(50% + (var(--top-h) + var(--tabs-h)) / 2);z-index:14;width:44px;height:72px;margin-top:-36px;border-radius:16px;display:none;place-items:center;color:var(--text2);background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--shadow-sm);opacity:.55;transition:opacity .2s,transform .2s,color .2s}
+.book-nav:hover{opacity:1;color:var(--accent)}
+.book-nav:active{transform:scale(.94)}
+.book-nav[disabled]{opacity:.15;pointer-events:none}
+.book-nav svg{width:24px;height:24px}
+.book-nav.prev{left:12px}.book-nav.next{right:12px}
+.book-mode .book-nav{display:grid}
+.focus-mode .book-nav{opacity:.18}
+#editorView[data-dock=left] .book-nav.prev{left:70px}
+#editorView[data-dock=right] .book-nav.next{right:70px}
+@media (max-width:600px){.book-nav{width:34px;height:56px;margin-top:-28px;opacity:.4}.book-nav.prev{left:4px}.book-nav.next{right:4px}}
+/* การพลิกหน้าแบบหนังสือ */
+.flip-ov{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;perspective:2400px}
+.flip-ov .leaf{position:absolute;transform-style:preserve-3d;will-change:transform}
+.flip-ov .leaf-face,.flip-ov .still{position:absolute;top:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.flip-ov .still{box-shadow:0 1px 3px rgba(20,30,55,.12)}
+.flip-ov .leaf-face{left:0;box-shadow:0 0 18px rgba(20,30,55,.18)}
+.flip-ov .leaf-face.back{transform:rotateY(180deg)}
+.flip-ov .leaf-face .pobjs{position:absolute;overflow:hidden}
+.flip-ov .leaf-shade{position:absolute;inset:0;pointer-events:none;opacity:0}
+.flip-ov.fwd .leaf-face.front .leaf-shade{background:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.22) 70%,rgba(255,255,255,.06))}
+.flip-ov.fwd .leaf-face.back .leaf-shade{background:linear-gradient(270deg,rgba(0,0,0,.24),rgba(0,0,0,.04) 45%,rgba(255,255,255,.08))}
+.flip-ov.back .leaf-face.front .leaf-shade{background:linear-gradient(270deg,rgba(0,0,0,.05),rgba(0,0,0,.22) 70%,rgba(255,255,255,.06))}
+.flip-ov.back .leaf-face.back .leaf-shade{background:linear-gradient(90deg,rgba(0,0,0,.24),rgba(0,0,0,.04) 45%,rgba(255,255,255,.08))}
+.flip-ov .cast{position:absolute;top:0;pointer-events:none}
+/* หน้ากระดาษ: เวลาลากเลื่อนเท่านั้นที่ใช้เลเยอร์ GPU */
+#stage{background-image:radial-gradient(var(--desk-dot) 1px,transparent 1.3px),radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.35),transparent 70%)}
+@media (prefers-reduced-motion:reduce){.tooldock,.subbar.sb-free{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1483,11 +1620,12 @@ body.bulk-on #toasts{bottom:calc(92px + var(--safe-b))}
 
 <!-- ============================== EDITOR ============================== -->
 <section id="editorView" class="hidden">
+  <nav class="ed-tabs" id="edTabs" role="tablist" aria-label="เอกสารที่เปิดอยู่"></nav>
   <header class="ed-top">
     <button class="ibtn" id="edBack" title="กลับคลัง" data-icon="back"></button>
     <div class="ed-title" id="edTitle" title="แตะเพื่อเปลี่ยนชื่อ"></div>
     <button class="ibtn sm" id="edFav" title="รายการโปรด" data-icon="star"></button>
-    <div class="tools" id="edTools"></div>
+    <div class="tooldock dock-top" id="toolDock" role="toolbar" aria-label="เครื่องมือ"><button class="td-grip" id="tdGrip" type="button" title="ลากเพื่อย้ายแถบเครื่องมือ • แตะเพื่อเลือกตำแหน่ง / ฝัง / ล็อก" aria-label="ย้ายแถบเครื่องมือ"><i></i></button><div class="tools" id="edTools"></div></div>
     <button class="ibtn" id="edUndo" title="เลิกทำ (Ctrl+Z)" data-icon="undo"></button>
     <button class="ibtn" id="edRedo" title="ทำซ้ำ (Ctrl+Shift+Z)" data-icon="redo"></button>
     <button class="sync-btn hide-sm" id="edSync" data-s="local" title="สถานะการซิงค์"><span class="sync-dot"></span><span class="spin" data-icon="sync"></span></button>
@@ -1505,10 +1643,14 @@ body.bulk-on #toasts{bottom:calc(92px + var(--safe-b))}
   </div>
   <div class="ed-bottom">
     <button class="pillbox recenter" id="edRecenter" type="button" tabindex="-1" title="จัดหน้ากลับตำแหน่งปกติ (พอดีจอ กึ่งกลาง)"><span data-icon="fit"></span><span class="rc-t">จัดหน้ากลับ</span></button>
-    <div class="pillbox"><span class="pg-ind" id="pgInd">1 / 1</span><button class="ibtn sm" id="pgAdd" title="เพิ่มหน้า" data-icon="plus"></button></div>
+    <div class="pillbox"><button class="ibtn sm vm-btn" id="edView" type="button" title="มุมมองหน้า: หน้าเดียว / 2 / 3 / 4 หน้า / หนังสือ"></button><span class="pg-ind" id="pgInd">1 / 1</span><button class="ibtn sm" id="pgAdd" title="เพิ่มหน้า" data-icon="plus"></button></div>
     <div class="pillbox"><button class="ibtn sm" id="zOut" data-icon="minus" title="ซูมออก"></button><span class="zv" id="zVal" title="พอดีหน้าจอ" role="button" tabindex="0">100%</span><button class="ibtn sm" id="zIn" data-icon="plus" title="ซูมเข้า"></button></div>
   </div>
   <div class="pomo-float hidden" id="pomoFloat"></div>
+  <button class="book-nav prev" id="bkPrev" type="button" title="หน้าก่อนหน้า (←)" aria-label="หน้าก่อนหน้า" data-icon="chevL"></button>
+  <button class="book-nav next" id="bkNext" type="button" title="หน้าถัดไป (→)" aria-label="หน้าถัดไป" data-icon="chevR"></button>
+  <button class="focus-exit" id="focusExit" type="button" title="ออกจากโหมดโฟกัส (Esc)"><span data-icon="minimize"></span>ออกจากโฟกัส</button>
+  <div class="dock-zone z-top"></div><div class="dock-zone z-left"></div><div class="dock-zone z-right"></div><div class="dock-zone z-bottom"></div>
 </section>
 
 <div id="toasts" aria-live="polite" aria-relevant="additions"></div>
@@ -1521,7 +1663,7 @@ body.bulk-on #toasts{bottom:calc(92px + var(--safe-b))}
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.8.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', APP_VERSION: '2.9.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -1680,6 +1822,17 @@ const ICONS = {
   restore:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
 };
 const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+Object.assign(ICONS, {
+  chevL: '<path d="M15 18l-6-6 6-6"/>',
+  minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>',
+  book: '<path d="M2.5 5.5C5 4.2 8.4 4.3 12 6.3c3.6-2 7-2.1 9.5-.8v13.3c-2.5-1.3-5.9-1.2-9.5.8-3.6-2-7-2.1-9.5-.8z"/><path d="M12 6.3v13.3"/>',
+  page1: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  cols2: '<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/>',
+  cols3: '<rect x="2" y="5" width="5.6" height="14" rx="1.2"/><rect x="9.2" y="5" width="5.6" height="14" rx="1.2"/><rect x="16.4" y="5" width="5.6" height="14" rx="1.2"/>',
+  cols4: '<rect x="1.5" y="6" width="4.2" height="12" rx="1"/><rect x="7.2" y="6" width="4.2" height="12" rx="1"/><rect x="12.9" y="6" width="4.2" height="12" rx="1"/><rect x="18.6" y="6" width="4.2" height="12" rx="1"/>',
+  dock: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 8.5h18M7 6h.01M10 6h.01"/>',
+  move: '<path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>'
+});
 /* การเข้าถึง (a11y): ปุ่มไอคอนมีชื่อให้โปรแกรมอ่านหน้าจอ และการ์ด/เมนูที่เป็น div ใช้คีย์บอร์ดได้ (Tab + Enter/Space, ปุ่ม Menu/⇧F10 = เมนูคลิกขวา) */
 const A11y = {
   CLICKABLE: '.card,.nav-item,.ed-title,.brand-edit,.zv[role="button"]',
@@ -3484,15 +3637,15 @@ function pickFile(accept, multiple = false) {
    Stroke geometry — compact point encoding + variable-width outlines
    ===================================================================== */
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', B64I = {}; [...B64].forEach((c, i) => B64I[c] = i);
-function encodePts(a) {
+function encodePts(a, q = 4) {
   let s = '', px = 0, py = 0, pp = 0;
   const vi = n => { n = n < 0 ? -n * 2 - 1 : n * 2; let o = ''; do { let b = n % 32; n = Math.floor(n / 32); if (n > 0) b += 32; o += B64[b]; } while (n > 0); return o; };
-  for (let i = 0; i < a.length; i += 3) { const x = Math.round(a[i] * 4), y = Math.round(a[i + 1] * 4), p = Math.round((a[i + 2] ?? .5) * 63); s += vi(x - px) + vi(y - py) + vi(p - pp); px = x; py = y; pp = p; }
+  for (let i = 0; i < a.length; i += 3) { const x = Math.round(a[i] * q), y = Math.round(a[i + 1] * q), p = Math.round((a[i + 2] ?? .5) * 63); s += vi(x - px) + vi(y - py) + vi(p - pp); px = x; py = y; pp = p; }
   return s;
 }
-function decodePts(s) {
+function decodePts(s, q = 4) {
   const out = [], acc = [0, 0, 0]; let i = 0, k = 0;
-  while (i < s.length) { let n = 0, mul = 1, b; do { b = B64I[s[i++]]; n += (b % 32) * mul; mul *= 32; } while (b >= 32 && i <= s.length); const v = n % 2 ? -(n + 1) / 2 : n / 2; acc[k] += v; out.push(k === 2 ? acc[2] / 63 : acc[k] / 4); k = (k + 1) % 3; }
+  while (i < s.length) { let n = 0, mul = 1, b; do { b = B64I[s[i++]]; n += (b % 32) * mul; mul *= 32; } while (b >= 32 && i <= s.length); const v = n % 2 ? -(n + 1) / 2 : n / 2; acc[k] += v; out.push(k === 2 ? acc[2] / 63 : acc[k] / q); k = (k + 1) % 3; }
   return out;
 }
 const PEN_TYPES = [
@@ -3527,12 +3680,28 @@ function polyPath(pts, closed) {
   P.lineTo(pts[(n - 1) * 3], pts[(n - 1) * 3 + 1]);
   return P;
 }
-function capsulePath(s, from = 0, P = new Path2D()) {
-  const p = s.pts, n = p.length / 3, wf = strokeWidthFn(s), TAU = 6.2832;
-  let px = p[from * 3], py = p[from * 3 + 1], pr = wf(from) / 2, pdx = 0, pdy = 0;
-  if (from === 0) { P.moveTo(px + pr, py); P.arc(px, py, pr, 0, TAU); }
+/* 2.9 — เส้นคมและโค้งเนียนแม้ซูมใกล้มาก: แทรกจุดตามเส้นโค้ง Catmull-Rom ระหว่างจุดที่บันทึกไว้ (ไม่เพิ่มขนาดไฟล์) */
+function smoothPts(s, from) {
+  const p = s.pts, n = p.length / 3, wf = strokeWidthFn(s), out = [p[from * 3], p[from * 3 + 1], wf(from) / 2];
   for (let i = from + 1; i < n; i++) {
-    const x = p[i * 3], y = p[i * 3 + 1], r = wf(i) / 2, dx = x - px, dy = y - py, d = Math.hypot(dx, dy);
+    const a = Math.max(0, i - 2) * 3, b = (i - 1) * 3, c = i * 3, e = Math.min(n - 1, i + 1) * 3;
+    const x0 = p[a], y0 = p[a + 1], x1 = p[b], y1 = p[b + 1], x2 = p[c], y2 = p[c + 1], x3 = p[e], y3 = p[e + 1];
+    const r1 = wf(i - 1) / 2, r2 = wf(i) / 2, steps = Math.min(10, Math.floor(Math.hypot(x2 - x1, y2 - y1) / 0.8));
+    for (let k = 1; k < steps; k++) {
+      const t = k / steps, t2 = t * t, t3 = t2 * t;
+      out.push(0.5 * (2 * x1 + (x2 - x0) * t + (2 * x0 - 5 * x1 + 4 * x2 - x3) * t2 + (3 * x1 - x0 - 3 * x2 + x3) * t3),
+        0.5 * (2 * y1 + (y2 - y0) * t + (2 * y0 - 5 * y1 + 4 * y2 - y3) * t2 + (3 * y1 - y0 - 3 * y2 + y3) * t3), r1 + (r2 - r1) * t);
+    }
+    out.push(x2, y2, r2);
+  }
+  return out;
+}
+function capsulePath(s, from = 0, P = new Path2D()) {
+  const p = smoothPts(s, from), n = p.length / 3, TAU = 6.2832;
+  let px = p[0], py = p[1], pr = p[2], pdx = 0, pdy = 0;
+  if (from === 0) { P.moveTo(px + pr, py); P.arc(px, py, pr, 0, TAU); }
+  for (let i = 1; i < n; i++) {
+    const x = p[i * 3], y = p[i * 3 + 1], r = p[i * 3 + 2], dx = x - px, dy = y - py, d = Math.hypot(dx, dy);
     if (d > Math.abs(r - pr) + 0.01) {
       const nx = -dy / d, ny = dx / d;
       const ax = px + nx * pr, ay = py + ny * pr, bx = x + nx * r, by = y + ny * r, cx = x - nx * r, cy = y - ny * r, ex = px - nx * pr, ey = py - ny * pr;
@@ -3584,8 +3753,8 @@ function drawStroke(ctx, s, alphaMul = 1) {
   }
   ctx.globalAlpha = 1;
 }
-function serStroke(s) { const o = { id: s.id, t: s.t, c: s.c, w: +s.w.toFixed(2), P: encodePts(s.pts) }; ['pen', 'a', 'fill', 'fa', 'closed', 'dash', 'flat', 'g'].forEach(k => { if (s[k] != null && s[k] !== false) o[k] = s[k]; }); return o; }
-function deStroke(o) { const s = Object.assign({}, o); s.pts = o.P ? decodePts(o.P) : (o.pts || []); delete s.P; return s; }
+function serStroke(s) { const o = { id: s.id, t: s.t, c: s.c, w: +s.w.toFixed(2), q: 16, P: encodePts(s.pts, 16) }; ['pen', 'a', 'fill', 'fa', 'closed', 'dash', 'flat', 'g'].forEach(k => { if (s[k] != null && s[k] !== false) o[k] = s[k]; }); return o; }
+function deStroke(o) { const s = Object.assign({}, o); s.pts = o.P ? decodePts(o.P, o.q || 4) : (o.pts || []); delete s.P; delete s.q; return s; }
 function bbHit(bb, x0, y0, x1, y1) { return bb[2] >= x0 && bb[0] <= x1 && bb[3] >= y0 && bb[1] <= y1; }
 function distToSeg(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; let t = l ? ((px - ax) * dx + (py - ay) * dy) / l : 0; t = clamp(t, 0, 1); return Math.hypot(px - ax - t * dx, py - ay - t * dy); }
 function strokeHits(s, x, y, r) {
@@ -3711,7 +3880,7 @@ const Editor = {
     document.addEventListener('keydown', e => this.onKey(e)); document.addEventListener('keyup', e => { if (e.code === 'Space') this.spaceDown = false; });
     document.addEventListener('paste', e => this.onPaste(e));
     $('#edBack').onclick = () => this.close();
-    $('#edTitle').onclick = async () => { const n = await promptBox('เปลี่ยนชื่อ', this.doc.name); if (n) { this.doc.name = n; Store.put(this.doc); $('#edTitle').textContent = n; } };
+    $('#edTitle').onclick = async () => { const n = await promptBox('เปลี่ยนชื่อ', this.doc.name); if (n) { this.doc.name = n; Store.put(this.doc); $('#edTitle').textContent = n; Tabs.render(); } };
     $('#edFav').onclick = () => { this.doc.fav = !this.doc.fav; Store.put(this.doc); this.paintFav(); toast(this.doc.fav ? 'เพิ่มในรายการโปรด ⭐' : 'นำออกจากรายการโปรด'); };
     $('#edUndo').onclick = () => this.doUndo(); $('#edRedo').onclick = () => this.doRedo();
     $('#edSync').onclick = () => Sync.run();
@@ -3722,37 +3891,41 @@ const Editor = {
     $('#edRecenter').onclick = () => this.recenter();
     $('#pgAdd').onclick = () => Pages.add();
     $('#pgInd').onclick = () => Pages.toggle(true);
-    Bus.on('remoteContent', m => { if (this.doc && this.doc.id === m.id) { if (!this.dirty && !this.act && !this.editing) this.reload(); else toast('มีการแก้ไขจากอุปกรณ์อื่น — จะบันทึกของคุณเป็นเวอร์ชันล่าสุด'); } });
+    Bus.on('remoteContent', m => { Tabs.drop(m.id); if (this.doc && this.doc.id === m.id) { if (!this.dirty && !this.act && !this.editing) this.reload(); else toast('มีการแก้ไขจากอุปกรณ์อื่น — จะบันทึกของคุณเป็นเวอร์ชันล่าสุด'); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.doc) this.save(); });
     window.addEventListener('pagehide', () => { if (this.doc) this.save(); });
-    this.buildTools();
+    this.buildTools(); this.initExtras();
   },
   /* ---------------- open / close / save ---------------- */
   async open(id) {
     if (Lib.sel) Lib.selectMode(false, true);
     const meta = Store.get(id); if (!meta) return;
     App.loadExtraFonts();
+    const prevId = this.doc ? this.doc.id : Tabs.active;
     if (this.doc) await this.close(true);
-    this.doc = meta; sessionStorage.setItem('lumi.lastDoc', id); ['#authView', '#libView'].forEach(s => $(s).classList.add('hidden')); $('#editorView').classList.remove('hidden');
+    this.doc = meta; sessionStorage.setItem('lumi.lastDoc', id); Tabs.add(id, prevId); ['#authView', '#libView'].forEach(s => $(s).classList.add('hidden')); $('#editorView').classList.remove('hidden');
     $('#edTitle').textContent = meta.name; this.paintFav();
     const ld = h('div', { class: 'loading-ov', html: '<div class="col" style="align-items:center"><div class="spinner"></div><div class="muted small">กำลังเปิดสมุด…</div></div>' }); this.stage.append(ld);
     try {
-      let raw = await Store.getContent(id);
-      if (!raw) raw = meta.type === 'whiteboard' ? { v: 1, wb: true, bg: { tpl: meta.tpl || 'dots', paper: meta.paper || '#ffffff' }, pages: [{ id: uid('p'), w: 0, h: 0, strokes: [], objs: [] }] } : { v: 1, pages: [newPage({ tpl: meta.tpl, paper: meta.paper })] };
-      this.data = this.hydrate(raw);
+      var keep = Tabs.take(id, meta); let raw = keep ? null : await Store.getContent(id);
+      if (!raw && !keep) raw = meta.type === 'whiteboard' ? { v: 1, wb: true, bg: { tpl: meta.tpl || 'dots', paper: meta.paper || '#ffffff' }, pages: [{ id: uid('p'), w: 0, h: 0, strokes: [], objs: [] }] } : { v: 1, pages: [newPage({ tpl: meta.tpl, paper: meta.paper })] };
+      this.data = keep ? keep.data : this.hydrate(raw);
     } catch (e) { ld.remove(); toast('เปิดสมุดไม่ได้: ' + e.message, 'err'); this.doc = null; return Lib.show(); }
     this.isWB = !!this.data.wb; this.stage.classList.toggle('wb', this.isWB); this.world.classList.toggle('wb', this.isWB);
-    this.undo = []; this.redo = []; this.dirty = false; this.sel = null; this.hidden.clear(); this.revealed.clear(); Rulers.reset(); this.worldTop.innerHTML = ''; this.ui.innerHTML = ''; this.ui.classList.remove('r-dim');
-    this.layout(); this.resizeCanvases();
+    this.stopFlip(); this.undo = keep ? keep.undo : []; this.redo = keep ? keep.redo : []; this.dirty = false; this.sel = null; this.hidden.clear(); this.revealed = new Set(keep ? keep.revealed : []); Rulers.reset(); this.worldTop.innerHTML = ''; this.ui.innerHTML = ''; this.ui.classList.remove('r-dim');
     const pos = JSON.parse(localStorage.getItem('lumi.pos.' + id) || 'null');
-    if (pos) { this.view = pos; this.clampView(); } else this.fit();
+    this.vm = this.isWB ? 'one' : (localStorage.getItem('lumi.vm.' + id) || 'one'); this.bookSp = pos && pos.sp || 0;
+    this.layout(); this.resizeCanvases(); this._stTop = this.stage.getBoundingClientRect().top; this.paintViewBtn(); ToolDock.place();
+    if (this.spreads) this.view = this.bookHome();
+    else if (pos) { this.view = { x: pos.x, y: pos.y, z: pos.z }; this.clampView(); } else this.fit();
+    if (keep && keep.dirty) this.markDirty();
     this.buildObjs(); this.applyView(); this.render(); this.updUndo(); this.setTool(this.autoBack || this.tool);
     try { Rulers.restore(); } catch (e) { console.error(e); }
     ld.remove();
     const op = JSON.parse(localStorage.getItem('lumi.opened.' + Auth.session.user) || '{}'); op[id] = now(); localStorage.setItem('lumi.opened.' + Auth.session.user, JSON.stringify(op)); meta.openedAt = op[id];
     const ids = []; this.data.pages.forEach(p => { if (p.bg) ids.push(p.bg); p.objs.forEach(o => o.asset && ids.push(o.asset)); });
     if (ids.length) Store.prefetchAssets(ids).then(() => { ids.forEach(a => this.ensureImg(a)); this.refreshImgs(); }).catch(e => toast('โหลดรูปบางส่วนไม่สำเร็จ: ' + e.message, 'err'));
-    setTimeout(() => this.stage.focus({ preventScroll: true }), 50);
+    setTimeout(() => { this.stage.focus({ preventScroll: true }); this.positionSubbar(); }, 50);
   },
   async reload() { Rulers.persist(); Rulers.reset(); const v = { ...this.view }; const id = this.doc.id; this.doc = null; await this.open(id); this.view = v; this.applyView(); this.render(); },
   hydrate(raw) { const d = JSON.parse(JSON.stringify(raw)); d.pages = (d.pages || []).map(p => Object.assign(p, { strokes: (p.strokes || []).map(deStroke), objs: p.objs || [] })); if (!d.pages.length) d.pages.push(d.wb ? { id: uid('p'), w: 0, h: 0, strokes: [], objs: [] } : newPage()); return d; },
@@ -3769,7 +3942,8 @@ const Editor = {
   },
   async close(silent) {
     this.finishText(); this.clearSel(); Pages.hide();
-    if (this.doc) { localStorage.setItem('lumi.pos.' + this.doc.id, JSON.stringify(this.view)); Rulers.persist(); await this.save(); }
+    this.stopFlip();
+    if (this.doc) { localStorage.setItem('lumi.pos.' + this.doc.id, JSON.stringify(Object.assign({}, this.view, this.spreads ? { sp: this.bookSp } : {}))); Rulers.persist(); await this.save(); Tabs.keep(this); }
     Rulers.reset(); this.ui.classList.remove('r-dim');
     this.doc = null; this.data = null; this.world.innerHTML = ''; this.worldTop.innerHTML = ''; this.ui.innerHTML = ''; this.objEls.clear();
     if (!silent) { sessionStorage.removeItem('lumi.lastDoc'); Lib.show(); Sync.schedule(300); }
@@ -3777,20 +3951,42 @@ const Editor = {
   paintFav() { const b = $('#edFav'); b.innerHTML = icon('star'); b.classList.toggle('on', !!this.doc.fav); },
   /* ---------------- layout & view ---------------- */
   layout() {
+    this.spreads = null; this.cols = 1;
     if (this.isWB) { this.L = [{ p: this.data.pages[0], x: 0, y: 0, i: 0 }]; this.totalH = 0; this.maxW = 0; return; }
-    let y = 0; this.maxW = 0;
-    this.L = this.data.pages.map((p, i) => { const o = { p, x: -p.w / 2, y, i }; y += p.h + 40; this.maxW = Math.max(this.maxW, p.w); return o; });
-    this.totalH = y - 40;
+    const pages = this.data.pages, vm = this.vm || 'one'; this.L = []; this.maxW = 0;
+    if (vm === 'book') {
+      /* แบบหนังสือ: หน้าคู่ (1|2, 3|4 …) สันหนังสืออยู่ที่ x = 0 — ทุกคู่ซ้อนตำแหน่งเดียวกัน แสดงทีละคู่ */
+      this.spreads = []; let th = 0;
+      for (let i = 0; i < pages.length; i += 2) {
+        const a = pages[i], b = pages[i + 1], sp = i / 2, La = { p: a, x: -a.w, y: 0, i, sp }, S = { L: [La], h: Math.max(a.h, b ? b.h : 0), half: Math.max(a.w, b ? b.w : 0) };
+        this.L.push(La); if (b) { const Lb = { p: b, x: 0, y: 0, i: i + 1, sp }; this.L.push(Lb); S.L.push(Lb); }
+        this.spreads.push(S); this.maxW = Math.max(this.maxW, S.half * 2); th = Math.max(th, S.h);
+      }
+      this.bookSp = clamp(this.bookSp || 0, 0, this.spreads.length - 1); this.totalH = th; return;
+    }
+    /* หน้าเดียว / 2 / 3 / 4 หน้าต่อแถว — จัดเป็นตาราง กึ่งกลางที่ x = 0 */
+    const cols = this.cols = { two: 2, three: 3, four: 4 }[vm] || 1, n = Math.min(cols, pages.length), GX = 28, GY = 40;
+    const cw = Math.max(...pages.map(p => p.w)), fullW = n * cw + (n - 1) * GX; let y = 0;
+    for (let i = 0; i < pages.length; i += cols) {
+      let rh = 0; pages.slice(i, i + cols).forEach((p, k) => { this.L.push({ p, x: -fullW / 2 + k * (cw + GX) + (cw - p.w) / 2, y, i: i + k }); rh = Math.max(rh, p.h); });
+      y += rh + GY;
+    }
+    this.maxW = fullW; this.totalH = y - GY;
   },
   resizeCanvases() {
     const r = this.stage.getBoundingClientRect(); this.W = r.width; this.H = r.height; this.dpr = Math.min(window.devicePixelRatio || 1, 3);
     [this.bgC, this.inkC, this.liveC].forEach(c => { c.width = Math.round(this.W * this.dpr); c.height = Math.round(this.H * this.dpr); c.style.width = this.W + 'px'; c.style.height = this.H + 'px'; });
     _patCache.clear();
   },
-  resize() { this.resizeCanvases(); this.clampView(); this.applyView(); this.render(); },
+  resize() {
+    /* หน้ากระดาษไม่กระโดดเมื่อแถบด้านบนหาย/โผล่ (โหมดโฟกัส • แท็บ) */
+    const top = this.stage.getBoundingClientRect().top; if (this._stTop != null && this.data && Math.abs(top - this._stTop) > 0.5) this.view.y += this._stTop - top; this._stTop = top;
+    const fit = this.spreads && this.atBookFit(0.02); this.resizeCanvases(); if (fit) this.view = this.bookHome(); this.clampView(); this.applyView(); this.render(); ToolDock.place(); this.positionSubbar();
+  },
   fit(animate) {
     if (this.isWB) { const b = this.contentBounds(); if (b && animate) { const z = clamp(Math.min((this.W - 80) / (b[2] - b[0]), (this.H - 80) / (b[3] - b[1])), 0.1, 2); this.view = { z, x: this.W / 2 - (b[0] + b[2]) / 2 * z, y: this.H / 2 - (b[1] + b[3]) / 2 * z }; } else this.view = { z: 1, x: this.W / 2, y: this.H / 3 }; }
-    else { const cur = this.curL(); const z = clamp((this.W - 32) / this.maxW, 0.2, 1.6); this.view = { z, x: this.W / 2, y: 20 - (animate && cur ? cur.y * z : 0) }; }
+    else if (this.spreads) this.view = this.bookHome();
+    else { const cur = this.curL(); const z = clamp((this.W - 32) / this.maxW, this.zMin(), 1.6); this.view = { z, x: this.W / 2, y: 20 - (animate && cur ? cur.y * z : 0) }; }
     this.clampView(); if (animate) { this.applyView(); this.render(); }
   },
   contentBounds() {
@@ -3800,7 +3996,7 @@ const Editor = {
     return b;
   },
   clampView() {
-    const v = this.view; v.z = clamp(v.z, this.isWB ? 0.05 : 0.2, this.isWB ? 10 : 8);
+    const v = this.view; v.z = clamp(v.z, this.zMin(), this.isWB ? 10 : 8);
     if (this.isWB || !this.L.length) return;
     // 2.6 — เลื่อนหน้ากระดาษได้อิสระทุกทิศ (สองนิ้ว / แทร็กแพด / ล้อเมาส์) ขอแค่ยังเห็นกระดาษอย่างน้อยหนึ่งแถบ ไม่หลุดหายจากจอ
     const half = this.maxW / 2 * v.z, keep = Math.min(120, this.W * 0.25, this.H * 0.25);
@@ -3809,14 +4005,14 @@ const Editor = {
   },
   /* ตำแหน่งปกติ: สมุด = พอดีความกว้างจอและอยู่กึ่งกลาง (คงส่วนที่กำลังดูไว้) • ไวท์บอร์ด = เห็นงานทั้งหมด */
   homeView() {
-    const v = this.view;
+    const v = this.view; if (this.spreads) return this.bookHome();
     if (this.isWB) { const c = this._cb && performance.now() - this._cb.t < 800 ? this._cb : (this._cb = { t: performance.now(), b: this.contentBounds() }), b = c.b; if (!b) return { z: 1, x: this.W / 2, y: this.H / 3 }; const z = clamp(Math.min((this.W - 80) / Math.max(1, b[2] - b[0]), (this.H - 80) / Math.max(1, b[3] - b[1])), 0.1, 2); return { z, x: this.W / 2 - (b[0] + b[2]) / 2 * z, y: this.H / 2 - (b[1] + b[3]) / 2 * z }; }
-    const z = clamp((this.W - 32) / this.maxW, 0.2, 1.6), wy = (this.H / 2 - v.y) / v.z;
+    const z = clamp((this.W - 32) / this.maxW, this.zMin(), 1.6), wy = (this.H / 2 - v.y) / v.z;
     const t = { z, x: this.W / 2, y: this.H / 2 - wy * z }; t.y = clamp(t.y, Math.min(20, this.H - 60 - this.totalH * z), 20); return t;
   },
   offHome() {
     if (!this.data || !this.L.length) return false; const v = this.view, t = this.homeView();
-    return Math.abs(v.z / t.z - 1) > 0.03 || Math.abs(v.x - t.x) > 12 || (this.isWB && Math.abs(v.y - t.y) > 12);
+    return Math.abs(v.z / t.z - 1) > 0.03 || Math.abs(v.x - t.x) > 12 || ((this.isWB || this.spreads) && Math.abs(v.y - t.y) > 12);
   },
   recenter() {
     const a = { ...this.view }, b = this.homeView(), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320;
@@ -3830,23 +4026,33 @@ const Editor = {
     this._rc = requestAnimationFrame(step);
   },
   setView(x, y, z) { this.view.x = x; this.view.y = y; if (z != null) this.view.z = z; this.clampView(); this.applyView(); this.requestRender(); },
-  zoomAt(sx, sy, k) { const v = this.view, z = clamp(v.z * k, this.isWB ? 0.05 : 0.2, this.isWB ? 10 : 8), wx = (sx - v.x) / v.z, wy = (sy - v.y) / v.z; this.setView(sx - wx * z, sy - wy * z, z); this.gestureTick(); },
+  zoomAt(sx, sy, k) { const v = this.view, z = clamp(v.z * k, this.zMin(), this.isWB ? 10 : 8), wx = (sx - v.x) / v.z, wy = (sy - v.y) / v.z; this.setView(sx - wx * z, sy - wy * z, z); this.gestureTick(); },
   applyView() {
-    const { x, y, z } = this.view, tf = `translate(${x}px,${y}px) scale(${z})`;
+    /* ตำแหน่งลงตัวพอดีพิกเซลจอ + ใช้เลเยอร์ GPU เฉพาะตอนเลื่อน/ซูม → หยุดเมื่อไหร่ ตัวหนังสือวาดใหม่คมกริบตามซูมจริง */
+    const { x, y, z } = this.view, d = this.dpr || 1, tf = `translate(${Math.round(x * d) / d}px,${Math.round(y * d) / d}px) scale(${z})`;
     this.world.style.transform = tf; this.worldTop.style.transform = tf;
+    if (!this._mv) { this._mv = 1; this.stage.classList.add('moving'); }
+    clearTimeout(this._mvT); this._mvT = setTimeout(() => { this._mv = 0; this.stage.classList.remove('moving'); }, 240);
     $('#zVal').textContent = Math.round(z * 100) + '%';
     const rc = $('#edRecenter'), off = this.offHome(); if (rc && rc._off !== off) { rc._off = off; rc.classList.toggle('show', off); rc.tabIndex = off ? 0 : -1; }
-    const cur = this.curL(); $('#pgInd').textContent = this.isWB ? 'ไวท์บอร์ด' : `${cur ? cur.i + 1 : 1} / ${this.L.length}${cur && cur.p.bm ? ' 🔖' : ''}`;
-    if (!this.isWB) this.L.forEach(L => { if (!L.box) return; const sy = y + L.y * z, vis = sy < this.H * 2.5 && sy + L.p.h * z > -this.H * 1.5; if (L._vis !== vis) { L._vis = vis; L.box.style.display = vis ? '' : 'none'; } });
+    const cur = this.curL(); $('#pgInd').textContent = this.pageLabel(cur);
+    if (!this.isWB) { const sp = this.spreads ? this.bookSp : -1; this.L.forEach(L => { if (!L.box) return; const sy = y + L.y * z, sx = x + L.x * z, vis = sp >= 0 ? L.sp === sp : sy < this.H * 2.5 && sy + L.p.h * z > -this.H * 1.5 && sx < this.W * 2.5 && sx + L.p.w * z > -this.W * 1.5; if (L._vis !== vis) { L._vis = vis; L.box.style.display = vis ? '' : 'none'; } }); }
+    if (this.spreads) { $('#bkPrev').disabled = this.bookSp <= 0; $('#bkNext').disabled = this.bookSp >= this.spreads.length - 1; }
     this.positionUI(); Rulers.layoutTools();
   },
   toWorld(sx, sy) { return [(sx - this.view.x) / this.view.z, (sy - this.view.y) / this.view.z]; },
   toScreen(wx, wy) { return [wx * this.view.z + this.view.x, wy * this.view.z + this.view.y]; },
   pt(e) { const r = this.stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; },
-  LAt(wx, wy, pad = 0) { if (this.isWB) return this.L[0]; return this.L.find(L => wx >= L.x - pad && wx <= L.x + L.p.w + pad && wy >= L.y - pad && wy <= L.y + L.p.h + pad) || null; },
-  curL() { if (this.isWB) return this.L[0]; const [, wy] = this.toWorld(this.W / 2, this.H / 2); let best = this.L[0], bd = 1e12; for (const L of this.L) { const d = wy < L.y ? L.y - wy : wy > L.y + L.p.h ? wy - L.y - L.p.h : 0; if (d < bd) { bd = d; best = L; } } return best; },
+  LAt(wx, wy, pad = 0) { if (this.isWB) return this.L[0]; return this.pageLs().find(L => wx >= L.x - pad && wx <= L.x + L.p.w + pad && wy >= L.y - pad && wy <= L.y + L.p.h + pad) || null; },
+  curL() {
+    if (this.isWB) return this.L[0]; const [wx, wy] = this.toWorld(this.W / 2, this.H / 2);
+    if (this.spreads) { const S = this.spreads[this.bookSp]; return S.L.length > 1 && wx >= 0 ? S.L[1] : S.L[0]; }
+    let best = this.L[0], bd = 1e12;
+    for (const L of this.L) { const dy = wy < L.y ? L.y - wy : wy > L.y + L.p.h ? wy - L.y - L.p.h : 0, dx = this.cols > 1 ? (wx < L.x ? L.x - wx : wx > L.x + L.p.w ? wx - L.x - L.p.w : 0) : 0, d = dy * 4 + dx; if (d < bd) { bd = d; best = L; } }
+    return best;
+  },
   Lof(pid) { return this.L.find(L => L.p.id === pid); },
-  goPage(i, keepZ = true) { const L = this.L[clamp(i, 0, this.L.length - 1)]; if (!L) return; this.setView(this.view.x, 20 - L.y * this.view.z); this.render(); },
+  goPage(i) { const L = this.L[clamp(i, 0, this.L.length - 1)]; if (!L) return; if (this.spreads) return this.flipTo(L.sp); this.setView(this.view.x, 20 - L.y * this.view.z); this.render(); },
   /* ---------------- rendering ---------------- */
   requestRender() { if (!this._raf) this._raf = requestAnimationFrame(() => { this._raf = 0; this.render(); }); },
   gestureTick() { this.gesture = true; clearTimeout(this._gt); this._gt = setTimeout(() => { this.gesture = false; this.render(); }, 140); },
@@ -3859,7 +4065,7 @@ const Editor = {
     this.last = { ...this.view }; this.slow = performance.now() - t0 > 20;
   },
   pageScreen(L) { const { x, y, z } = this.view; return [x + L.x * z, y + L.y * z]; },
-  visibleL() { const { y, z } = this.view; return this.isWB ? this.L : this.L.filter(L => { const sy = y + L.y * z; return sy < this.H && sy + L.p.h * z > 0; }); },
+  visibleL() { const { x, y, z } = this.view; if (this.isWB) return this.L; if (this.spreads) return this.pageLs(); return this.L.filter(L => { const sy = y + L.y * z, sx = x + L.x * z; return sy < this.H && sy + L.p.h * z > 0 && sx < this.W && sx + L.p.w * z > 0; }); },
   ensureImg(id) {
     if (!id || this.imgs.has(id)) return this.imgs.get(id);
     this.imgs.set(id, null); Store.image(id).then(img => { if (img) { this.imgs.set(id, img); this.requestRender(); } else this.imgs.delete(id); });
@@ -3868,14 +4074,19 @@ const Editor = {
   renderBg() {
     const c = this.bgX, d = this.dpr, { z } = this.view; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.bgC.width, this.bgC.height);
     if (this.isWB) return this.renderWbBg(c);
-    for (const L of this.visibleL()) {
+    const vis = this.visibleL(), soft = !this.gesture || vis.length <= 4, book = !!this.spreads, nums = this.L.length > 1 && (book || 40 * z > 24);
+    for (const L of vis) {
       const [sx, sy] = this.pageScreen(L), p = L.p, sw = p.w * z, sh = p.h * z;
       c.setTransform(d, 0, 0, d, 0, 0);
-      c.fillStyle = 'rgba(20,30,55,.06)'; c.fillRect(sx - 4, sy - 1, sw + 8, sh + 9); c.fillStyle = 'rgba(20,30,55,.10)'; c.fillRect(sx - 1, sy + 1, sw + 2, sh + 3);
+      /* เงากระดาษนุ่ม ๆ สองชั้น เหมือนกระดาษจริงวางบนโต๊ะ */
+      if (soft) { c.save(); c.fillStyle = p.paper || '#fff'; c.shadowColor = 'rgba(20,30,55,.15)'; c.shadowBlur = 24 * d; c.shadowOffsetY = 7 * d; c.fillRect(sx, sy, sw, sh); c.shadowColor = 'rgba(20,30,55,.14)'; c.shadowBlur = 2.5 * d; c.shadowOffsetY = 0.6 * d; c.fillRect(sx, sy, sw, sh); c.restore(); }
+      else { c.fillStyle = 'rgba(20,30,55,.06)'; c.fillRect(sx - 4, sy - 1, sw + 8, sh + 9); c.fillStyle = 'rgba(20,30,55,.10)'; c.fillRect(sx - 1, sy + 1, sw + 2, sh + 3); }
       c.setTransform(d * z, 0, 0, d * z, d * sx, d * sy);
       c.save(); c.beginPath(); c.rect(0, 0, p.w, p.h); c.clip();
       drawPaper(c, p, d * z, { y0: -sy / z - 2, y1: (this.H - sy) / z + 2 }, p.bg ? this.ensureImg(p.bg) : null);
+      if (book) spineShade(c, L);
       c.restore();
+      if (nums && sh > 150) { c.setTransform(d, 0, 0, d, 0, 0); c.font = '600 11px "IBM Plex Sans Thai",system-ui,sans-serif'; c.textBaseline = 'top'; c.fillStyle = 'rgba(120,130,152,.85)'; c.textAlign = book ? (L.x < 0 ? 'left' : 'right') : 'center'; c.fillText(String(L.i + 1), book ? (L.x < 0 ? sx + 4 : sx + sw - 4) : sx + sw / 2, sy + sh + 10); }
     }
   },
   renderWbBg(c) {
@@ -3979,7 +4190,7 @@ const Editor = {
   /* แตะสองนิ้ว = เลิกทำ, แตะสามนิ้ว = ทำซ้ำ — ติดตามแยกจากการซูม จึงทำงานแม้นิ้วแตะไม่พร้อมกันเป๊ะ */
   tapDown(id, x, y) {
     const t = now(); let g = this.tapG;
-    if (!g || !g.live.size) g = this.tapG = { t0: t, live: new Set(), start: new Map(), n: 0, bad: false };
+    if (!g || !g.live.size) g = this.tapG = { t0: t, live: new Set(), start: new Map(), n: 0, bad: false, u0: this.undo.length, r0: this.redo.slice() };
     if (t - g.t0 > 260) g.bad = true;                                     // นิ้วถัดไปมาช้าเกิน = ไม่ใช่การแตะ
     if (this.lastPen && t - this.lastPen < 700) g.bad = true;             // เพิ่งเขียนด้วยปากกา — กันฝ่ามือ
     g.live.add(id); g.start.set(id, [x, y]); g.n = Math.max(g.n, g.live.size);
@@ -3992,6 +4203,8 @@ const Editor = {
     const g = this.tapG; if (!g || !g.live.has(id)) return;
     g.live.delete(id); if (cancel) g.bad = true; if (g.live.size) return;
     this.tapG = null;
+    if (g.n === 1) return this.oneTap(g, id);
+    this.lastTap = null;
     if (g.bad || g.n < 2 || now() - g.t0 > 450 || Store.settings.tapUndo === false || !this.data) return;
     const pts = [...g.start.values()], cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
     const redo = g.n >= 3, can = redo ? this.redo.length : this.undo.length;
@@ -4006,34 +4219,41 @@ const Editor = {
   },
   startPinch(touches) {
     const [a, b] = touches.map(t => t[1]); const v = this.view, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-    const prev = this.pinch; this.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, w0: this.toWorld(cx, cy), z0: v.z, t0: prev ? prev.t0 : now(), moved: prev ? prev.moved : 0, n: Math.max(touches.length, prev ? prev.n : 0), ids: touches.map(t => t[0]).slice(0, 2) };
+    const prev = this.pinch; this.pinch = { c0: prev && prev.c0 ? prev.c0 : [cx, cy], zs: prev && prev.zs ? prev.zs : v.z, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, w0: this.toWorld(cx, cy), z0: v.z, t0: prev ? prev.t0 : now(), moved: prev ? prev.moved : 0, n: Math.max(touches.length, prev ? prev.n : 0), ids: touches.map(t => t[0]).slice(0, 2) };
     this.gesture = true; this.clearLive();
   },
   movePinch() {
     const P = this.pinch, pts = P.ids.map(id => this.ptrs.get(id)).filter(Boolean); if (pts.length < 2) return;
     const [a, b] = pts, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, d = Math.hypot(a.x - b.x, a.y - b.y);
-    let z = P.z0 * d / P.d0; if (Math.abs(z - 1) < 0.04 && Math.abs(P.z0 - 1) > 0.04) z = 1;
-    z = clamp(z, this.isWB ? 0.05 : 0.2, this.isWB ? 10 : 8);
+    P.c = [cx, cy]; let z = P.z0 * d / P.d0; if (Math.abs(z - 1) < 0.04 && Math.abs(P.z0 - 1) > 0.04) z = 1;
+    z = clamp(z, this.zMin(), this.isWB ? 10 : 8);
     P.moved = Math.max(P.moved, Math.abs(d - P.d0), ...pts.map(p => Math.hypot(p.x - p.sx, p.y - p.sy)));
     this.view.z = z; this.view.x = cx - P.w0[0] * z; this.view.y = cy - P.w0[1] * z; this.clampView(); this.applyView(); this.requestRender();
   },
   endPinch() {
     const P = this.pinch; this.pinch = null;
-    this.gesture = false; this.render();
+    this.gesture = false;
+    if (this.spreads && P && P.c && P.c0 && Math.abs(this.view.z / P.zs - 1) < 0.12 && P.zs <= this.bookHome().z * 1.05) {
+      const dx = P.c[0] - P.c0[0], dy = P.c[1] - P.c0[1];
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.3) { for (const [id, q] of this.ptrs) if (q.type === 'touch') this.ptrs.delete(id); this.view = this.bookHome(); this.applyView(); this.render(); return this.flipTo(this.bookSp + (dx < 0 ? 1 : -1)); }
+    }
+    this.render();
     for (const [id, p] of this.ptrs) if (p.type === 'touch') this.ptrs.delete(id);
   },
   onWheel(e) {
     if (!this.data) return; e.preventDefault();
     const m = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.H : 1, [x, y] = this.pt(e);
+    if (!(e.ctrlKey || e.metaKey) && this.spreads && this.bookWheel(e, m)) return;
     if (e.ctrlKey || e.metaKey) this.zoomAt(x, y, Math.exp(-e.deltaY * m * 0.0105));
     else { const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX, dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY; this.setView(this.view.x - dx * m, this.view.y - dy * m); this.gestureTick(); }
   },
   startPan(e, x, y) {
-    const v0 = { ...this.view }; let lx = x, ly = y, lt = now(), vx = 0, vy = 0; this.gesture = true; cancelAnimationFrame(this._inertia);
+    const v0 = { ...this.view }, ts = now(); let lx = x, ly = y, lt = now(), vx = 0, vy = 0; this.gesture = true; cancelAnimationFrame(this._inertia);
     return {
       move: (ev, nx, ny) => { const t = now(), dt = Math.max(1, t - lt); vx = (nx - lx) / dt; vy = (ny - ly) / dt; lx = nx; ly = ny; lt = t; this.setView(v0.x + nx - x, v0.y + ny - y); },
       end: () => {
         this.gesture = false;
+        if (this.spreads && this.bookSwipe(x, y, lx, ly, now() - ts)) return;
         if (now() - lt < 60 && Math.hypot(vx, vy) > 0.2) { let px = vx * 16, py = vy * 16; this.gesture = true; const step = () => { px *= 0.93; py *= 0.93; this.setView(this.view.x + px, this.view.y + py); if (Math.hypot(px, py) > 0.4) this._inertia = requestAnimationFrame(step); else { this.gesture = false; this.render(); } }; this._inertia = requestAnimationFrame(step); }
         else this.render();
       }
@@ -4128,6 +4348,7 @@ const Editor = {
     at(x, y); this.eraserCursor(x, y);
     return {
       move: (ev, nx, ny) => { const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev]; for (const c of (evs.length ? evs : [ev])) at(...this.pt(c)); this.eraserCursor(nx, ny); },
+      cancel: () => { touched.forEach((before, L) => { L.p.strokes = before; }); this.clearLive(); this.render(); },
       end: () => { if (touched.size) this.pushOp({ ch: [...touched].map(([L, before]) => ({ pid: L.p.id, b: { s: before, o: L.p.objs }, a: { s: L.p.strokes, o: L.p.objs } })) }); this.clearLive(); this.render(); }
     };
   },
@@ -4212,19 +4433,21 @@ const Editor = {
     if (ar && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); Rulers.remove(ar); return; }
     if (ar && (e.key === '[' || e.key === ']') && ar.kind !== 'writing') { e.preventDefault(); Rulers.rotateBy(ar, (e.key === '[' ? -1 : 1) * (e.shiftKey ? 15 : 1)); return; }
     if (ar && e.altKey && e.key.startsWith('Arrow')) { e.preventDefault(); const d = (e.shiftKey ? 10 : 1) * R_MM; ar.x += e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0; ar.y += e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0; Rulers.pose(ar); Rulers.layoutTools(); Rulers.save(); return; }
-    if (e.key === 'Escape') { if (ar) Rulers.activate(null); this.clearSel(); Pages.hide(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); this.escape(); return; }
     if (e.code === 'Space') { this.spaceDown = true; e.preventDefault(); return; }
     const map = { v: 'select', p: 'pen', b: 'pencil', h: 'hl', e: 'eraser', l: 'lasso', s: 'shape', t: 'text', n: 'note', x: 'laser' };
     if (map[k]) return this.setTool(map[k]);
     if (k === 'r') return Rulers.menu($('[data-tool="ruler"]'));
     if (k === 'k') return StickerPicker.open();
     if (k === 'i') return this.insertImagePick();
-    if (k === 'f') return $('#editorView').classList.toggle('focus-mode');
+    if (k === 'f') return this.setFocus();
+    if (!this.isWB && /^[1-4]$/.test(k)) return this.setViewMode(['one', 'two', 'three', 'four'][+k - 1]);
+    if (k === 'o' && !this.isWB) return this.setViewMode(this.vm === 'book' ? 'one' : 'book');
     if (k === '=' || k === '+') return this.zoomAt(this.W / 2, this.H / 2, 1.2);
     if (k === '-') return this.zoomAt(this.W / 2, this.H / 2, 1 / 1.2);
     if (k === '0') return this.fit(true);
-    if (e.key === 'PageDown' || e.key === 'ArrowRight') { const c = this.curL(); if (c) this.goPage(c.i + 1); }
-    if (e.key === 'PageUp' || e.key === 'ArrowLeft') { const c = this.curL(); if (c) this.goPage(c.i - 1); }
+    if (e.key === 'PageDown' || e.key === 'ArrowRight') { e.preventDefault(); this.stepPage(1); }
+    if (e.key === 'PageUp' || e.key === 'ArrowLeft') { e.preventDefault(); this.stepPage(-1); }
   },
   async onPaste(e) {
     if (!this.doc || $('#editorView').classList.contains('hidden')) return;
@@ -5097,7 +5320,7 @@ Object.assign(Editor, {
         if (id === 'ruler') return Rulers.menu(b);
         if (id === 'sticker') return StickerPicker.open();
         if (id === 'image') return this.insertImagePick();
-        if (this.tool === id) { $('#subbar').classList.toggle('hidden'); return; }
+        if (this.tool === id) { $('#subbar').classList.toggle('hidden'); this.positionSubbar(); return; }
         this.setTool(id);
       };
       box.append(b);
@@ -5108,7 +5331,8 @@ Object.assign(Editor, {
     $$('#edTools .tool-btn').forEach(b => { b.classList.toggle('on', b.dataset.tool === this.tool); const dot = $('.tdot', b); if (dot) dot.style.background = this.T[b.dataset.tool].c; });
     /* แถบเครื่องมือเลื่อนได้บนจอแคบ — เลื่อนให้เห็นเครื่องมือที่เลือกอยู่เสมอ */
     const box = $('#edTools'), on = $('#edTools .tool-btn.on');
-    if (on && box.scrollWidth > box.clientWidth + 2) { const l = on.offsetLeft - box.offsetLeft, r = l + on.offsetWidth; if (l < box.scrollLeft || r > box.scrollLeft + box.clientWidth) box.scrollTo({ left: l - box.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' }); }
+    if (on && box.scrollHeight > box.clientHeight + 2) { const t = on.offsetTop - box.offsetTop, b = t + on.offsetHeight; if (t < box.scrollTop || b > box.scrollTop + box.clientHeight) box.scrollTo({ top: t - box.clientHeight / 2 + on.offsetHeight / 2, behavior: 'smooth' }); }
+    else if (on && box.scrollWidth > box.clientWidth + 2) { const l = on.offsetLeft - box.offsetLeft, r = l + on.offsetWidth; if (l < box.scrollLeft || r > box.scrollLeft + box.clientWidth) box.scrollTo({ left: l - box.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' }); }
   },
   setTool(t, keepAuto) {
     if (t !== 'text') this.finishText();
@@ -5174,6 +5398,7 @@ Object.assign(Editor, {
       case 'hand': hint('ลากเพื่อเลื่อน • จีบนิ้วเพื่อซูม • แตะเทปเพื่อเปิดคำตอบ'); break;
     }
     if (t === 'eraser') sb.querySelectorAll('.size-dot i').forEach(i => { i.style.background = 'transparent'; i.style.border = '1.5px solid var(--text)'; });
+    this.positionSubbar();
   },
   clearPage() {
     const L = this.curL(); if (!L) return;
@@ -5197,7 +5422,9 @@ Object.assign(Editor, {
       { icon: 'image', label: wb ? 'ส่งออกเป็นรูป PNG' : 'ส่งออกหน้านี้เป็น PNG', run: () => Exporter.png(L) },
       { icon: 'share', label: 'ส่งออกไฟล์ .lumi (ส่งต่อ/สำรอง)', run: () => Exporter.lumi([this.doc.id]) },
       { icon: 'sparkles', label: 'สรุปเนื้อหาสมุดนี้', run: () => Summarizer.fromDoc(this.doc.id) }, '-',
-      { icon: 'maximize', label: 'โหมดโฟกัส (ซ่อนเครื่องมือ)', hint: 'F', run: () => { $('#editorView').classList.add('focus-mode'); toast('แตะสองครั้งที่มุมบนเพื่อออก หรือกด F'); } },
+      !wb ? { icon: 'book', label: 'มุมมองหน้า (หน้าเดียว / 2 / 3 / 4 / หนังสือ)', run: () => this.viewMenu($('#edView')) } : null,
+      { icon: 'dock', label: 'ตำแหน่งแถบเครื่องมือ (ย้าย / ฝัง / ล็อก)', run: () => ToolDock.menu($('#tdGrip')) },
+      { icon: 'maximize', label: 'โหมดโฟกัสเต็มจอ (ซ่อนเครื่องมือ)', hint: 'F', run: () => this.setFocus(true) },
       { icon: 'hand', label: 'ใช้นิ้ววาด: ' + ({ auto: 'อัตโนมัติ', on: 'เปิด', off: 'ปิด' }[Store.settings.fingerDraw]), run: () => { const n = { auto: 'on', on: 'off', off: 'auto' }[Store.settings.fingerDraw]; Store.saveSettings({ fingerDraw: n }); toast('ใช้นิ้ววาด: ' + { auto: 'อัตโนมัติ (ปิดเมื่อใช้ Apple Pencil)', on: 'เปิด', off: 'ปิด — นิ้วใช้เลื่อน/ซูมเท่านั้น' }[n]); } },
       { icon: 'timer', label: 'จับเวลาอ่านหนังสือ (Pomodoro)', run: () => Pomo.toggleFloat() },
       { icon: 'sun', label: 'โหมดการแสดงผล (ธีม / สี)', run: () => ThemePicker.open(anchor) },
@@ -5222,7 +5449,356 @@ Object.assign(Editor, {
     };
   }
 });
-document.addEventListener('dblclick', e => { if (e.clientY < 60 && $('#editorView').classList.contains('focus-mode')) $('#editorView').classList.remove('focus-mode'); });
+document.addEventListener('dblclick', e => { if (e.clientY < 60 && $('#editorView').classList.contains('focus-mode')) Editor.setFocus(false); });
+
+/* =====================================================================
+   2.9 — มุมมองหน้า (หน้าเดียว / 2 / 3 / 4 หน้า / หนังสือพลิกหน้า) • โฟกัสเต็มจอ • Esc • แตะหนึ่งนิ้วสองครั้ง = เลิกทำ
+   ===================================================================== */
+const PAGE_VIEWS = [['one', 'หน้าเดียว', 'page1', '1'], ['two', '2 หน้า', 'cols2', '2'], ['three', '3 หน้า', 'cols3', '3'], ['four', '4 หน้า', 'cols4', '4'], ['book', 'หนังสือ', 'book', 'O']];
+/* เงาสันหนังสือ (ctx อยู่ในพิกัดหน้ากระดาษแล้ว) */
+function spineShade(c, L) {
+  const p = L.p, left = L.x < 0, w = Math.min(54, p.w * 0.09), x0 = left ? p.w : 0, g = c.createLinearGradient(x0, 0, left ? p.w - w : w, 0);
+  g.addColorStop(0, 'rgba(40,30,15,.17)'); g.addColorStop(0.3, 'rgba(40,30,15,.06)'); g.addColorStop(1, 'rgba(40,30,15,0)');
+  c.fillStyle = g; c.fillRect(left ? p.w - w : 0, 0, w, p.h);
+}
+Object.assign(Editor, {
+  zMin() { return this.isWB ? 0.05 : 0.06; },
+  pageLs() { return this.spreads ? this.spreads[this.bookSp].L : this.L; },
+  pageLabel(cur) {
+    if (this.isWB) return 'ไวท์บอร์ด';
+    if (this.spreads) { const S = this.spreads[this.bookSp], a = S.L[0].i + 1, b = S.L[1] ? S.L[1].i + 1 : 0; return `${b ? a + '–' + b : a} / ${this.L.length}${S.L.some(L => L.p.bm) ? ' 🔖' : ''}`; }
+    return `${cur ? cur.i + 1 : 1} / ${this.L.length}${cur && cur.p.bm ? ' 🔖' : ''}`;
+  },
+  initExtras() {
+    $('#edView').onclick = e => this.viewMenu(e.currentTarget);
+    $('#bkPrev').onclick = () => this.flipTo(this.bookSp - 1);
+    $('#bkNext').onclick = () => this.flipTo(this.bookSp + 1);
+    $('#focusExit').onclick = () => this.setFocus(false);
+    const fsc = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && this._fsMine) { this._fsMine = false; $('#editorView').classList.remove('focus-mode'); } };
+    document.addEventListener('fullscreenchange', fsc); document.addEventListener('webkitfullscreenchange', fsc);
+    ToolDock.init(); Tabs.init();
+  },
+  /* ---------- มุมมองหน้า ---------- */
+  paintViewBtn() {
+    const b = $('#edView'); if (!b) return; b.hidden = !!this.isWB;
+    const m = PAGE_VIEWS.find(v => v[0] === (this.vm || 'one')) || PAGE_VIEWS[0];
+    b.innerHTML = icon(m[2]) + `<span class="vm-t">${m[1]}</span>`;
+    $('#editorView').classList.toggle('book-mode', !!this.spreads);
+  },
+  viewMenu(anchor) {
+    if (this.isWB) return toast('ไวท์บอร์ดเป็นพื้นที่ไม่สิ้นสุด — ไม่มีมุมมองหลายหน้า');
+    const g = h('div', { class: 'vm-menu', role: 'menu', 'aria-label': 'มุมมองหน้า' });
+    PAGE_VIEWS.forEach(([id, n, , k]) => {
+      const pic = id === 'book' ? '<i></i><i></i>' : '<i></i>'.repeat({ one: 1, two: 2, three: 3, four: 4 }[id]);
+      g.append(h('button', { class: 'vm-opt' + ((this.vm || 'one') === id ? ' on' : ''), type: 'button', role: 'menuitemradio', 'aria-checked': (this.vm || 'one') === id ? 'true' : 'false', html: `<span class="vm-pic ${id}">${pic}</span><span>${n}</span><kbd>${k}</kbd>`, onclick: () => { closePop(); this.setViewMode(id); } }));
+    });
+    popover(anchor, g);
+  },
+  setViewMode(vm) {
+    if (this.isWB || !this.data || !PAGE_VIEWS.some(m => m[0] === vm) || vm === (this.vm || 'one')) return;
+    const cur = this.curL(), ci = cur ? cur.i : 0;
+    this.finishText(); this.clearSel(); this.stopFlip();
+    this.vm = vm; try { localStorage.setItem('lumi.vm.' + this.doc.id, vm); } catch (e) {}
+    if (vm === 'book') this.bookSp = Math.floor(ci / 2);
+    this.layout(); this.buildObjs();
+    if (this.spreads) this.view = this.bookHome();
+    else { const L = this.L[ci] || this.L[0], z = clamp((this.W - 32) / this.maxW, this.zMin(), 1.6); this.view = { z, x: this.W / 2, y: 20 - L.y * z }; }
+    this.clampView(); this.applyView(); this.render(); this.paintViewBtn(); Pages.refresh();
+    toast(vm === 'book' ? '📖 แบบหนังสือ — ปัดซ้าย/ขวา (นิ้วเดียวหรือสองนิ้ว) ปุ่ม ‹ › หรือกด ← → เพื่อพลิกหน้า' : 'มุมมอง: ' + PAGE_VIEWS.find(v => v[0] === vm)[1]);
+  },
+  stepPage(dir) { if (this.isWB) return; if (this.spreads) return this.flipTo(this.bookSp + dir); const c = this.curL(); if (c) this.goPage(c.i + dir * (this.cols || 1)); },
+  bookHome() {
+    /* พอดีจอ เว้นที่ให้ปุ่มพลิกหน้าด้านข้าง และแถบย่อยของเครื่องมือด้านบน */
+    const S = this.spreads[this.bookSp], wide = this.W > 700, mx = wide ? 72 : 10, sb = $('#subbar'), top = sb && !sb.classList.contains('hidden') && !sb.classList.contains('sb-free') && !$('#editorView').classList.contains('focus-mode') ? 62 : (wide ? 28 : 14), bot = wide ? 30 : 16;
+    const z = clamp(Math.min((this.W - mx * 2) / (S.half * 2), (this.H - top - bot) / S.h), this.zMin(), 4);
+    return { z, x: this.W / 2, y: top + (this.H - top - bot - S.h * z) / 2 };
+  },
+  atBookFit(tol = 0.05) { return !!this.spreads && this.view.z <= this.bookHome().z * (1 + tol); },
+  /* ปัดนิ้วเดียว (เครื่องมือเลื่อน / นิ้วเมื่อใช้ Apple Pencil) เพื่อพลิกหน้า */
+  bookSwipe(x0, y0, x1, y1, dt) {
+    if (!this.atBookFit()) return false;
+    const dx = x1 - x0, dy = y1 - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3 && dt < 900) { this.view = this.bookHome(); this.applyView(); this.render(); this.flipTo(this.bookSp + (dx < 0 ? 1 : -1)); return true; }
+    if (Math.hypot(this.view.x - this.bookHome().x, this.view.y - this.bookHome().y) > 2) this.recenter();
+    return false;
+  },
+  /* ล้อเมาส์ / แทร็กแพด: เลื่อนหนึ่งครั้ง = พลิกหนึ่งหน้า (รอให้แรงเฉื่อยหมดก่อนพลิกครั้งถัดไป) */
+  bookWheel(e, m) {
+    if (!this.atBookFit()) return false;
+    const t = now(), gap = t - (this._wt || 0), dd = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * m; this._wt = t;
+    if (gap > 280) { this._wacc = 0; this._wlock = false; }
+    if (this._wlock) return true;
+    this._wacc = (this._wacc || 0) + dd;
+    if (Math.abs(this._wacc) > 80) { this._wlock = true; const s = Math.sign(this._wacc); this._wacc = 0; this.flipTo(this.bookSp + s); }
+    return true;
+  },
+  stopFlip() { if (this._flip) { this._flip.remove(); this._flip = null; } this._flipQ = null; },
+  /* พลิกหน้าแบบหนังสือจริง: ใบหน้าเดิมหมุนรอบสัน (3 มิติ) ด้านหลังเป็นหน้าถัดไป มีเงาและแสง */
+  flipTo(sp) {
+    if (!this.spreads) return; sp = clamp(sp, 0, this.spreads.length - 1);
+    if (this._flip) { this._flipQ = sp; return; }
+    if (sp === this.bookSp) { if (this.offHome()) this.recenter(); return; }
+    this.finishText(); this.clearSel(); this.clearLive();
+    const dir = sp > this.bookSp ? 1 : -1, O = this.spreads[this.bookSp], N = this.spreads[sp];
+    const turn = dir > 0 ? O.L[1] : O.L[0], under = dir > 0 ? N.L[0] : N.L[1], still = dir > 0 ? O.L[0] : O.L[1], reveal = dir > 0 ? N.L[1] : N.L[0];
+    if (!turn || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.bookSp = sp; this.afterFlip(); return; }
+    const { x: vx, y: vy, z } = this.view, ov = h('div', { class: 'flip-ov ' + (dir > 0 ? 'fwd' : 'back') });
+    if (still) { const s = this.pageFace(still, 'still'); s.style.left = (vx + still.x * z) + 'px'; s.style.top = vy + 'px'; ov.append(s); }
+    let cast = null;
+    if (reveal) { cast = h('div', { class: 'cast' }); Object.assign(cast.style, { left: (vx + reveal.x * z) + 'px', top: vy + 'px', width: reveal.p.w * z + 'px', height: reveal.p.h * z + 'px', background: `linear-gradient(${dir > 0 ? 90 : 270}deg,rgba(0,0,0,.3),rgba(0,0,0,.08) 40%,rgba(0,0,0,0) 75%)` }); ov.append(cast); }
+    const lw = turn.p.w * z, leaf = h('div', { class: 'leaf' });
+    Object.assign(leaf.style, { left: (vx + turn.x * z) + 'px', top: vy + 'px', width: lw + 'px', height: turn.p.h * z + 'px', transformOrigin: dir > 0 ? '0 50%' : '100% 50%' });
+    const fr = this.pageFace(turn, 'leaf-face front'); leaf.append(fr);
+    let bk = null; if (under) { bk = this.pageFace(under, 'leaf-face back'); bk.style.left = (dir > 0 ? 0 : lw - under.p.w * z) + 'px'; leaf.append(bk); }
+    ov.style.perspectiveOrigin = `${vx}px ${vy + turn.p.h * z / 2}px`;
+    ov.append(leaf); this.stage.append(ov); this._flip = ov;
+    this.bookSp = sp; this.applyView(); this.render();          // ด้านล่างเป็นหน้าคู่ใหม่แล้ว ใบที่กำลังพลิกอยู่บนสุด
+    const dur = 700, opt = { duration: dur, easing: 'cubic-bezier(.42,.05,.28,1)', fill: 'forwards' };
+    let fin = false; const done = () => { if (fin) return; fin = true; if (this._flip === ov) { ov.remove(); this._flip = null; } this.afterFlip(); const q = this._flipQ; this._flipQ = null; if (q != null && q !== this.bookSp) this.flipTo(q); };
+    try {
+      leaf.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${dir > 0 ? -90 : 90}deg) translateZ(0)`, offset: 0.5 }, { transform: `rotateY(${dir > 0 ? -180 : 180}deg)` }], opt).onfinish = done;
+      $('.leaf-shade', fr).animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 1 }], opt);
+      if (bk) $('.leaf-shade', bk).animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], opt);
+      if (cast) cast.animate([{ opacity: 1 }, { opacity: 0.85, offset: 0.45 }, { opacity: 0 }], opt);
+    } catch (e) { done(); }
+    setTimeout(done, dur + 400);
+  },
+  afterFlip() { this.applyView(); this.render(); Pages.refresh(); },
+  /* ภาพของหน้ากระดาษหนึ่งหน้า (กระดาษ + ลายมือ + ข้อความ/รูปจริง) สำหรับแผ่นที่กำลังพลิก */
+  pageFace(L, cls) {
+    const p = L.p, z = this.view.z, d = Math.min(2, this.dpr || 1), w = p.w * z, hh = p.h * z;
+    const f = h('div', { class: cls }); Object.assign(f.style, { width: w + 'px', height: hh + 'px', background: p.paper || '#fff' });
+    const mk = () => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * d)); c.height = Math.max(1, Math.round(hh * d)); Object.assign(c.style, { position: 'absolute', left: '0', top: '0', width: w + 'px', height: hh + 'px' }); const x = c.getContext('2d'); x.setTransform(d * z, 0, 0, d * z, 0, 0); f.append(c); return x; };
+    const bx = mk(); try { drawPaper(bx, p, d * z, null, p.bg ? this.ensureImg(p.bg) : null); } catch (e) {} if (this.spreads) spineShade(bx, L);
+    const objs = L.box && p.objs.length;
+    if (objs) { const ob = L.box.cloneNode(true); ob.className = 'pobjs'; Object.assign(ob.style, { display: '', left: '0px', top: '0px', transform: `scale(${z})`, transformOrigin: '0 0' }); f.append(ob); }
+    if (p.strokes.length) { const ix = objs ? mk() : bx; p.strokes.forEach(s => { if (!this.hidden.has(s.id)) { if (!s._p) buildStroke(s); drawStroke(ix, s); } }); }
+    f.append(h('div', { class: 'leaf-shade' }));
+    return f;
+  },
+  /* ---------- Esc = ออกจากสิ่งที่กำลังทำทีละขั้น ---------- */
+  escape() {
+    if (this.act && this.act.cancel) { const a = this.act; this.act = null; try { a.cancel(); } catch (e) {} return; }
+    if (openPop) { closePop(); return; }
+    if (this.editing) { this.finishText(); return; }
+    if (Rulers.active || this.sel) { if (Rulers.active) Rulers.activate(null); this.clearSel(); return; }
+    if (Pages.el) { Pages.hide(); return; }
+    if ($('#editorView').classList.contains('focus-mode')) { this.setFocus(false); return; }
+    if (this.tool !== 'select' && this.tool !== 'hand') { const d = TOOL_DEFS.find(x => Array.isArray(x) && x[0] === this.tool); this.setTool('select'); toast('เลิกใช้' + (d ? d[2].split(' (')[0].split(' /')[0] : 'เครื่องมือ') + ' → เครื่องมือเลือก (V)'); }
+  },
+  /* ---------- โหมดโฟกัส: ซ่อนแถบทั้งหมด + เต็มจอ (ถ้าเบราว์เซอร์รองรับ) ---------- */
+  setFocus(on) {
+    const ev = $('#editorView'); if (on == null) on = !ev.classList.contains('focus-mode');
+    if (on === ev.classList.contains('focus-mode')) return;
+    ev.classList.toggle('focus-mode', on); closePop();
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement, de = document.documentElement;
+    if (on) {
+      const rq = de.requestFullscreen || de.webkitRequestFullscreen;
+      if (!fsEl && rq && Store.settings.focusFull !== false) { this._fsMine = true; try { const r = rq.call(de); if (r && r.catch) r.catch(() => { this._fsMine = false; }); } catch (e) { this._fsMine = false; } }
+      toast('โหมดโฟกัส — กด Esc หรือแตะ “ออกจากโฟกัส” มุมขวาบนเพื่อออก');
+    } else {
+      if (fsEl && this._fsMine) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const r = ex && ex.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+      this._fsMine = false;
+    }
+    setTimeout(() => this.positionSubbar(), 340);
+  },
+  /* ---------- แตะหนึ่งนิ้วสองครั้ง = เลิกทำ (เมื่อนิ้วใช้เลื่อนหน้า — ไม่ชนกับการเขียนจุดด้วยนิ้ว) ---------- */
+  oneTap(g, id) {
+    const t = now(), p = [...g.start.values()][0], st = Store.settings;
+    const fingerNav = this.tool === 'hand' || (DRAW_TOOLS.has(this.tool) && !this.fingerDraws());
+    if (!p || g.bad || t - g.t0 > 280 || st.tapUndo === false || st.tap1Undo === false || !this.data || !fingerNav || this.editing || this.sel) { this.lastTap = null; return; }
+    const lt = this.lastTap;
+    if (!lt || t - lt.t > 360 || Math.hypot(p[0] - lt.x, p[1] - lt.y) > 50) { this.lastTap = { t, x: p[0], y: p[1], u0: g.u0, r0: g.r0 }; return; }
+    this.lastTap = null;
+    const a = this.act; if (a && a.id === id) { this.act = null; try { a.cancel ? a.cancel() : a.end && a.end(null, true); } catch (e) {} }
+    let rolled = false; while (this.undo.length > lt.u0) { this.applyOp(this.undo.pop(), 'b'); rolled = true; }   // สิ่งที่สองแตะนี้เผลอทำ (ถ้ามี)
+    if (rolled) this.redo = lt.r0;
+    const can = this.undo.length; if (can) this.doUndo(); else { this.updUndo(); this.render(); }
+    this.gestureChip(p[0], p[1], 'undo', can ? 'เลิกทำ' : 'ไม่มีอะไรให้เลิกทำ', !can);
+  },
+  /* ---------- แถบย่อยอยู่ข้าง ๆ แถบเครื่องมือเสมอ ---------- */
+  positionSubbar() {
+    const sb = $('#subbar'), el = $('#toolDock'); if (!sb || !el) return;
+    const m = ToolDock.st.mode; sb.classList.remove('sb-free'); sb.style.left = sb.style.top = '';
+    if (m === 'top' || sb.classList.contains('hidden') || !this.doc) return;
+    const R = $('#editorView').getBoundingClientRect(), r = el.getBoundingClientRect(), W = R.width, H = R.height, sw = sb.offsetWidth, sh = sb.offsetHeight, top0 = ToolDock.topMin() - R.top + 4;
+    if (!r.width || !sw) return;
+    let l, t;
+    if (ToolDock.vert()) {
+      const on = $('#edTools .tool-btn.on'), oc = on ? on.getBoundingClientRect() : r, cy = (oc.top + oc.bottom) / 2 - R.top, right = r.right - R.left + 10, left = r.left - R.left - 10 - sw;
+      if (m !== 'right' && right + sw <= W - 6) l = right; else if (left >= 6) l = left; else if (right + sw <= W - 6) l = right; else return;
+      t = clamp(cy - sh / 2, top0, Math.max(top0, H - sh - 6));
+    } else {
+      const cx = (r.left + r.right) / 2 - R.left, below = r.bottom - R.top + 10, above = r.top - R.top - 10 - sh;
+      l = clamp(cx - sw / 2, 6, Math.max(6, W - sw - 6)); t = (r.top - R.top) > H / 2 && above >= top0 ? above : below;
+    }
+    sb.classList.add('sb-free'); sb.style.left = l + 'px'; sb.style.top = t + 'px';
+  }
+});
+
+/* =====================================================================
+   ToolDock — ลากแถบเครื่องมือไปวางตรงไหนก็ได้ • ฝังด้านบน/ซ้าย/ขวา/ล่าง • ลอยอิสระ (แนวนอน/แนวตั้ง) • ล็อกตำแหน่ง
+   ===================================================================== */
+const ToolDock = {
+  st: { mode: 'top', x: 0.5, y: 0.86, lock: false, vert: false },
+  init() {
+    try { const s = JSON.parse(localStorage.getItem('lumi.toolDock') || 'null'); if (s && ['top', 'left', 'right', 'bottom', 'float'].includes(s.mode)) Object.assign(this.st, s); } catch (e) {}
+    const g = $('#tdGrip');
+    g.addEventListener('pointerdown', e => this.down(e));
+    g.addEventListener('click', () => { if (this._dragged) return; this.menu(g); });
+    window.addEventListener('resize', () => this.place());
+    this.apply();
+  },
+  save() { try { localStorage.setItem('lumi.toolDock', JSON.stringify(this.st)); } catch (e) {} },
+  vert() { const m = this.st.mode; return m === 'left' || m === 'right' || (m === 'float' && !!this.st.vert); },
+  topMin() { const r = $('.ed-top').getBoundingClientRect(); return Math.max(0, r.bottom) + 6; },
+  apply() {
+    const el = $('#toolDock'), ev = $('#editorView'), head = $('.ed-top'), m = this.st.mode;
+    el.className = 'tooldock dock-' + m + (this.vert() ? ' vertical' : '') + (this.st.lock ? ' locked' : '');
+    if (m === 'top') { if (el.parentNode !== head) head.insertBefore(el, $('#edUndo')); }
+    else if (el.parentNode !== ev) ev.append(el);
+    if (m !== 'float') el.style.left = el.style.top = '';
+    ev.dataset.dock = m;
+    const g = $('#tdGrip'); g.innerHTML = this.st.lock ? icon('lock') : '<i></i>';
+    g.title = this.st.lock ? 'ล็อกตำแหน่งอยู่ — แตะเพื่อปลดล็อก / เปลี่ยนตำแหน่ง' : 'ลากเพื่อย้ายแถบเครื่องมือ • แตะเพื่อเลือกตำแหน่ง / ฝัง / ล็อก';
+    this.place();
+    if (Editor.T) { Editor.paintTools(); Editor.positionSubbar(); }
+  },
+  place() {
+    const el = $('#toolDock'); if (!el || this.st.mode !== 'float') return;
+    const ev = $('#editorView'), W = ev.clientWidth, H = ev.clientHeight, w = el.offsetWidth, hh = el.offsetHeight; if (!w || !W) return;
+    const top0 = this.topMin() - ev.getBoundingClientRect().top;
+    el.style.left = clamp(this.st.x * W - w / 2, 6, Math.max(6, W - w - 6)) + 'px';
+    el.style.top = clamp(this.st.y * H - hh / 2, top0, Math.max(top0, H - hh - 6)) + 'px';
+  },
+  down(e) {
+    this._dragged = false;
+    if (e.button > 0 || this.st.lock) return;          // ล็อกอยู่: แตะเพื่อเปิดเมนูเท่านั้น
+    e.preventDefault();
+    const el = $('#toolDock'), ev = $('#editorView'), pid = e.pointerId, r0 = el.getBoundingClientRect(), ox = e.clientX - r0.left, oy = e.clientY - r0.top, sx = e.clientX, sy = e.clientY;
+    const zones = { top: $('.dock-zone.z-top'), left: $('.dock-zone.z-left'), right: $('.dock-zone.z-right'), bottom: $('.dock-zone.z-bottom') };
+    let drag = false, zone = null;
+    const move = m => {
+      if (m.pointerId !== pid) return;
+      if (!drag) { if (Math.hypot(m.clientX - sx, m.clientY - sy) < 6) return; drag = this._dragged = true; closePop(); this.st.vert = this.vert(); this.st.mode = 'float'; this.apply(); el.classList.add('dragging'); }
+      m.preventDefault();
+      const R = ev.getBoundingClientRect(), w = el.offsetWidth, hh = el.offsetHeight;
+      el.style.left = clamp(m.clientX - R.left - Math.min(ox, w - 12), 4, Math.max(4, R.width - w - 4)) + 'px';
+      el.style.top = clamp(m.clientY - R.top - Math.min(oy, hh - 12), 4, Math.max(4, R.height - hh - 4)) + 'px';
+      const x = m.clientX - R.left, y = m.clientY - R.top, hb = this.topMin() - R.top;
+      zone = y < hb + 18 ? 'top' : x < 52 ? 'left' : x > R.width - 52 ? 'right' : y > R.height - 64 ? 'bottom' : null;
+      for (const k in zones) zones[k].classList.toggle('on', k === zone);
+      if (Editor.doc) Editor.positionSubbar();
+    };
+    const up = u => {
+      if (u.pointerId !== pid) return;
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      for (const k in zones) zones[k].classList.remove('on');
+      if (!drag) return;
+      el.classList.remove('dragging');
+      const R = ev.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (zone) this.st.mode = zone;
+      else { this.st.mode = 'float'; this.st.x = (r.left - R.left + r.width / 2) / R.width; this.st.y = (r.top - R.top + r.height / 2) / R.height; }
+      this.save(); this.apply();
+      toast(zone ? { top: 'ฝังแถบเครื่องมือไว้ด้านบนแล้ว', left: 'ฝังแถบเครื่องมือไว้ด้านซ้ายแล้ว', right: 'ฝังแถบเครื่องมือไว้ด้านขวาแล้ว', bottom: 'ฝังแถบเครื่องมือไว้ด้านล่างแล้ว' }[zone] : 'วางแถบเครื่องมือแล้ว — แตะ ⠿ เพื่อล็อกตำแหน่ง หรือเลือกฝังขอบจอ');
+    };
+    addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  },
+  menu(anchor) {
+    const s = this.st, mark = m => s.mode === m ? '  ✓' : '';
+    menu(anchor, [
+      { icon: 'arrowUp', label: 'ฝังด้านบน (ในแถบหัว)' + mark('top'), run: () => this.set('top') },
+      { icon: 'chevL', label: 'ฝังด้านซ้าย (แนวตั้ง)' + mark('left'), run: () => this.set('left') },
+      { icon: 'chevR', label: 'ฝังด้านขวา (แนวตั้ง)' + mark('right'), run: () => this.set('right') },
+      { icon: 'chevD', label: 'ฝังด้านล่าง' + mark('bottom'), run: () => this.set('bottom') },
+      { icon: 'move', label: 'ลอยอิสระ — ลาก ⠿ ไปวางตรงไหนก็ได้' + mark('float'), run: () => this.set('float') },
+      s.mode === 'float' ? { icon: 'rotate', label: s.vert ? 'เปลี่ยนเป็นแนวนอน' : 'เปลี่ยนเป็นแนวตั้ง', run: () => { s.vert = !s.vert; this.save(); this.apply(); } } : null, '-',
+      { icon: s.lock ? 'unlock' : 'lock', label: s.lock ? 'ปลดล็อกตำแหน่ง' : 'ล็อกตำแหน่ง (กันเผลอลาก)', run: () => { s.lock = !s.lock; this.save(); this.apply(); toast(s.lock ? 'ล็อกตำแหน่งแถบเครื่องมือแล้ว 🔒' : 'ปลดล็อกแล้ว — ลาก ⠿ เพื่อย้าย'); } },
+      s.mode !== 'top' || s.lock || s.vert ? { icon: 'restore', label: 'คืนค่าเริ่มต้น', run: () => { this.st = { mode: 'top', x: 0.5, y: 0.86, lock: false, vert: false }; this.save(); this.apply(); } } : null
+    ]);
+  },
+  set(m) { this.st.mode = m; this.save(); this.apply(); }
+};
+
+/* =====================================================================
+   Tabs — เปิดหลายเอกสารพร้อมกัน แถบแท็บด้านบนเหมือนเบราว์เซอร์ (จำประวัติเลิกทำของแต่ละแท็บไว้)
+   ===================================================================== */
+const Tabs = {
+  ids: [], user: undefined, active: null, stash: new Map(),
+  key() { return 'lumi.tabs.' + (Auth.session ? Auth.session.user : '-'); },
+  ensure() {
+    const u = Auth.session ? Auth.session.user : null; if (u === this.user) return;
+    this.user = u; this.stash.clear(); this.active = null;
+    try { const a = JSON.parse(localStorage.getItem(this.key()) || '[]'); this.ids = Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { this.ids = []; }
+  },
+  ok(id) { const m = Store.get(id); return !!(m && m.kind === 'doc' && !m.trashed); },
+  save() { try { localStorage.setItem(this.key(), JSON.stringify(this.ids)); } catch (e) {} },
+  init() {
+    const bar = $('#edTabs');
+    bar.addEventListener('click', e => {
+      if (e.target.closest('.tb-add')) return this.more();
+      const t = e.target.closest('.ed-tab'); if (!t) return;
+      if (e.target.closest('.tb-x')) { e.stopPropagation(); return this.close(t.dataset.id); }
+      if (!Editor.doc || t.dataset.id !== Editor.doc.id) Editor.open(t.dataset.id);
+    });
+    bar.addEventListener('auxclick', e => { const t = e.target.closest('.ed-tab'); if (t && e.button === 1) { e.preventDefault(); this.close(t.dataset.id); } });
+    bar.addEventListener('keydown', e => { const t = e.target.closest('.ed-tab'); if (t && e.target === t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.click(); } });
+    bar.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) bar.scrollLeft += e.deltaY; }, { passive: true });
+    /* Ctrl/⌘ + Alt + ← → สลับแท็บ */
+    document.addEventListener('keydown', e => {
+      if (!Editor.doc || !(e.ctrlKey || e.metaKey) || !e.altKey || !/^Arrow(Left|Right)$/.test(e.key) || this.ids.length < 2) return;
+      e.preventDefault(); const i = this.ids.indexOf(Editor.doc.id), n = this.ids[(i + (e.key === 'ArrowRight' ? 1 : -1) + this.ids.length) % this.ids.length]; if (n) Editor.open(n);
+    });
+  },
+  add(id, after) {
+    this.ensure(); this.active = id;
+    if (!this.ids.includes(id)) {
+      const i = after ? this.ids.indexOf(after) : -1; this.ids.splice(i >= 0 ? i + 1 : this.ids.length, 0, id);
+      while (this.ids.length > 16) { const drop = this.ids.find(x => x !== id); this.ids.splice(this.ids.indexOf(drop), 1); this.stash.delete(drop); }
+      this.save();
+    }
+    this.render();
+  },
+  async close(id) {
+    this.ensure(); const i = this.ids.indexOf(id); if (i < 0) return;
+    this.ids.splice(i, 1); this.stash.delete(id); this.save();
+    if (Editor.doc && Editor.doc.id === id) {
+      const next = this.ids.slice(i).concat(this.ids.slice(0, i).reverse()).find(x => this.ok(x));
+      if (next) await Editor.open(next); else { this.active = null; await Editor.close(); }
+    }
+    this.render();
+  },
+  /* ปุ่ม + : เลือกสมุดเล่มอื่นมาเปิดเป็นแท็บใหม่ */
+  more() {
+    const op = JSON.parse(localStorage.getItem('lumi.opened.' + (Auth.session ? Auth.session.user : '')) || '{}');
+    const docs = Store.docs().filter(d => !d.trashed && !this.ids.includes(d.id)).sort((a, b) => (op[b.id] || b.updatedAt || 0) - (op[a.id] || a.updatedAt || 0)).slice(0, 9);
+    const items = docs.map(d => ({ icon: d.type === 'whiteboard' ? 'board' : 'note', label: d.name || 'ไม่มีชื่อ', run: () => Editor.open(d.id) }));
+    menu($('#edTabs .tb-add'), items.concat(items.length ? ['-'] : [], [{ icon: 'search', label: 'ค้นหาสมุดเล่มอื่น…', hint: '⌘K', run: () => Palette.open() }, { icon: 'home', label: 'กลับไปที่คลัง (แท็บยังเปิดอยู่)', run: () => Editor.close() }]), { alignRight: false });
+  },
+  keep(E) {
+    this.ensure(); const id = E.doc && E.doc.id; if (!id || !E.data || !this.ids.includes(id)) return;
+    const m = Store.get(id); this.stash.set(id, { data: E.data, undo: E.undo, redo: E.redo, revealed: [...E.revealed], dirty: E.dirty, rev: m ? m.contentRev || 0 : 0 });
+    while (this.stash.size > 6) this.stash.delete(this.stash.keys().next().value);
+  },
+  take(id, meta) { this.ensure(); const s = this.stash.get(id); this.stash.delete(id); if (!s || (meta.contentRev || 0) !== s.rev) return null; return s; },
+  drop(id) { this.stash.delete(id); },
+  reset() { this.stash.clear(); this.user = undefined; this.active = null; this.ids = []; const b = $('#edTabs'); if (b) b.innerHTML = ''; $('#editorView').classList.remove('has-tabs'); },
+  render() {
+    this.ensure(); const bar = $('#edTabs'), ev = $('#editorView'); if (!bar) return;
+    const n0 = this.ids.length; this.ids = this.ids.filter(id => this.ok(id)); if (this.ids.length !== n0) this.save();
+    const show = this.ids.length > 1; ev.classList.toggle('has-tabs', show); bar.innerHTML = ''; if (!show) return;
+    this.ids.forEach(id => {
+      const m = Store.get(id), on = !!Editor.doc && Editor.doc.id === id, cols = (m.cover && m.cover.colors) || [];
+      const t = h('div', { class: 'ed-tab' + (on ? ' on' : ''), role: 'tab', tabindex: '0', 'aria-selected': on ? 'true' : 'false', 'data-id': id, title: m.name || '' });
+      const ic = h('span', { class: 'tb-ic', html: icon(m.type === 'whiteboard' ? 'board' : 'note') });
+      ic.style.background = cols.length ? `linear-gradient(160deg,${cols[0]},${cols[1] || cols[0]})` : 'var(--accent)';
+      t.append(ic, h('span', { class: 'tb-n' }, m.name || 'ไม่มีชื่อ'), h('button', { class: 'tb-x', type: 'button', title: 'ปิดแท็บ', 'aria-label': 'ปิดแท็บ ' + (m.name || ''), html: icon('x') }));
+      bar.append(t);
+    });
+    bar.append(h('button', { class: 'tb-add', type: 'button', title: 'เปิดสมุดเล่มอื่นในแท็บใหม่', 'aria-label': 'เปิดแท็บใหม่', html: icon('plus') }));
+    const on = $('.ed-tab.on', bar); if (on) { const l = on.offsetLeft, rr = l + on.offsetWidth; if (l < bar.scrollLeft || rr > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = l - 40; }
+  }
+};
 
 /* Sticker picker */
 const StickerPicker = {
@@ -5972,7 +6548,13 @@ const Palette = {
       { ic: 'folderPlus', t: 'สร้างโฟลเดอร์ใหม่', kw: 'new folder', run: () => this.toLib(() => Lib.newFolder()) },
       { ic: 'upload', t: 'นำเข้าไฟล์', d: 'PDF • Word • Excel • PowerPoint • รูป • .lumi', kw: 'import upload pdf word excel', run: () => Importer.pick() },
       { ic: 'sparkles', t: 'สรุปเนื้อหาด้วย AI', d: inEd ? 'สรุปสมุดเล่มนี้' : 'จากไฟล์ หรือวางข้อความ', kw: 'summary summarize ai สรุป', run: () => inEd ? Summarizer.fromDoc(Editor.doc.id) : Summarizer.open() },
-      inEd && { ic: 'maximize', t: 'โหมดโฟกัส (ซ่อนแถบเครื่องมือ)', k: 'F', kw: 'focus zen fullscreen', run: () => $('#editorView').classList.toggle('focus-mode') },
+      inEd && { ic: 'maximize', t: 'โหมดโฟกัสเต็มจอ (ซ่อนแถบเครื่องมือ)', d: 'กด Esc เพื่อออก', k: 'F', kw: 'focus zen fullscreen เต็มจอ', run: () => Editor.setFocus(true) },
+      inEd && !Editor.isWB && { ic: 'book', t: 'เปิดอ่านแบบหนังสือ (พลิกหน้า)', d: 'ปัดซ้าย/ขวา หรือ ← → เพื่อพลิก', k: 'O', kw: 'book flip spread reader หนังสือ พลิก อ่าน', run: () => Editor.setViewMode('book') },
+      inEd && !Editor.isWB && { ic: 'page1', t: 'ดูหน้าเดียว (เลื่อนต่อเนื่อง)', k: '1', kw: 'single page view หน้าเดียว', run: () => Editor.setViewMode('one') },
+      inEd && !Editor.isWB && { ic: 'cols2', t: 'ดูทีละ 2 หน้า', k: '2', kw: 'two pages view สองหน้า', run: () => Editor.setViewMode('two') },
+      inEd && !Editor.isWB && { ic: 'cols3', t: 'ดูทีละ 3 หน้า', k: '3', kw: 'three pages view สามหน้า', run: () => Editor.setViewMode('three') },
+      inEd && !Editor.isWB && { ic: 'cols4', t: 'ดูทีละ 4 หน้า', k: '4', kw: 'four pages view สี่หน้า', run: () => Editor.setViewMode('four') },
+      inEd && { ic: 'dock', t: 'ตำแหน่งแถบเครื่องมือ', d: 'ฝังบน/ซ้าย/ขวา/ล่าง • ลอยอิสระ • ล็อก', kw: 'toolbar dock move pin lock แถบเครื่องมือ ย้าย ฝัง ล็อก', run: () => ToolDock.menu($('#tdGrip')) },
       inEd && { ic: 'download', t: 'ส่งออกสมุดนี้เป็น PDF', kw: 'export pdf print พิมพ์', run: () => Exporter.pdf(Editor.doc.id) },
       inEd && { ic: 'pages', t: 'แผงหน้ากระดาษ', d: 'เพิ่ม ลบ เรียง และบุ๊กมาร์กหน้า', kw: 'pages thumbnails หน้า', run: () => Pages.toggle(true) },
       { ic: 'home', t: 'ไปหน้าหลัก', k: 'G', kw: 'home dashboard หน้าแรก', run: go('home') },
@@ -6155,7 +6737,8 @@ const SettingsDialog = {
         const sm = h('input', { type: 'range', min: 0, max: 0.9, step: 0.05, value: st.smoothing, title: 'ความนุ่มนวลของเส้น', style: { width: '160px' }, onchange: e => Store.saveSettings({ smoothing: +e.target.value }) });
         pane.append(sec('Apple Pencil & นิ้ว',
           row('เขียนด้วยนิ้ว', 'อัตโนมัติ = เมื่อตรวจพบ Apple Pencil นิ้วจะใช้เลื่อน/ซูมเท่านั้น (กันฝ่ามือ)', fd),
-          row('แตะสองนิ้วเพื่อเลิกทำ', 'แตะจอพร้อมกันสองนิ้ว = เลิกทำ • สามนิ้ว = ทำซ้ำ', sw(st.tapUndo !== false, v => Store.saveSettings({ tapUndo: v }))),
+          row('แตะเพื่อเลิกทำ / ทำซ้ำ', 'แตะจอพร้อมกันสองนิ้ว = เลิกทำ • สามนิ้ว = ทำซ้ำ', sw(st.tapUndo !== false, v => Store.saveSettings({ tapUndo: v }))),
+          row('แตะหนึ่งนิ้วสองครั้ง = เลิกทำ', 'ใช้ได้เมื่อนิ้วใช้เลื่อนหน้า (เช่น เขียนด้วย Apple Pencil หรือเลือกเครื่องมือเลื่อน) — ไม่ชนกับการจุดด้วยนิ้ว', sw(st.tap1Undo !== false, v => Store.saveSettings({ tap1Undo: v }))),
           row('น้ำหนักตามแรงกด', 'เส้นหนาบางตามแรงกดปากกา', sw(st.pressure, v => Store.saveSettings({ pressure: v ? 1 : 0 }))),
           row('ความนุ่มนวลของเส้น', 'มาก = เส้นเรียบ, น้อย = ตอบสนองไว', sm)),
           sec('ผู้ช่วยวาด',
@@ -6873,15 +7456,17 @@ async function squareImage(src, size, q = 0.84) {
    WhatsNew — “มีอะไรใหม่” ของเวอร์ชันนี้ แสดงครั้งเดียวหลังอัปเดต (และดูซ้ำได้ใน ตั้งค่า → เกี่ยวกับ)
    ===================================================================== */
 const WhatsNew = {
-  title: 'บัตรโปรไฟล์ของฉัน — แต่งได้ทุกอย่าง',
+  title: 'คมชัดเหมือน Word • แท็บเอกสาร • ดูหลายหน้า & แบบหนังสือ',
   items: [
-    ['🪪', 'บัตรโปรไฟล์ของแต่ละบัญชี', 'แตะการ์ดชื่อมุมซ้ายล่าง (หรือ ตั้งค่า → บัญชี → แต่งบัตร) — มีรูปโปรไฟล์ สถานะ แนะนำตัว โรงเรียน ชั้นปี เป้าหมาย วิชาที่ชอบ คำคม สถิติ และป้ายความสำเร็จ ซิงค์ตามบัญชีไปทุกเครื่อง'],
-    ['✏️', 'แก้บนบัตรได้เลย', 'แตะชื่อ สถานะ หรือข้อความไหนบนบัตรก็พิมพ์แก้ตรงนั้น กด Enter บันทึกทันที • เปลี่ยนชื่อที่แสดงในหน้าตั้งค่าก็พิมพ์ในช่องได้เลย ไม่ต้องเปิดหน้าต่างใหม่'],
-    ['🎨', 'แต่งได้เยอะมาก', 'สีบัตร 18 แบบ + ไล่สีเอง + รูปพื้นหลัง • ลวดลาย 10 แบบ • เลย์เอาต์ 4 แบบ (รวมบัตรนักเรียน) • ฟอนต์ 11 แบบ • ขอบบัตร • รูปโปรไฟล์ทรงวงกลม/หัวใจ/ดาว/หกเหลี่ยม พร้อมกรอบทอง/รุ้ง/เรืองแสง'],
-    ['✨', 'ลูกเล่น', 'เอียง 3D ตามเมาส์ • โฮโลแกรม • แสงวาบ • ประกายระยิบ • สีเคลื่อนไหว • แปะสติกเกอร์ลากวางได้ • ลุคสำเร็จรูป 8 แบบ และปุ่ม 🎲 สุ่มลุค • ย้อนกลับ/ทำซ้ำได้'],
-    ['🔕', 'ไม่ต้องแสดงรายละเอียดอัปเดตอีก', 'กดปุ่มนี้ในหน้าต่าง “มีอะไรใหม่” หรือแถบแจ้งเวอร์ชันใหม่ ครั้งต่อไปแอพจะอัปเดตเงียบ ๆ ไม่ขึ้นรายการของใหม่ (เปิดกลับได้ที่ ตั้งค่า → เกี่ยวกับ)'],
+    ['✒️', 'ตัวหนังสือคมชัดสุด ๆ', 'ตัวพิมพ์วาดใหม่ตามระดับซูมจริงทุกครั้งที่หยุดเลื่อน คมเหมือนพิมพ์ใน Word • ลายมือเก็บละเอียดขึ้น 4 เท่า และโค้งเนียนแม้ซูมใกล้มาก'],
+    ['🗂️', 'แท็บเอกสาร', 'เปิดหลายสมุดพร้อมกัน สลับได้จากแถบแท็บด้านบนเหมือนเบราว์เซอร์ • แต่ละแท็บจำประวัติเลิกทำไว้ • ปุ่ม + เปิดเล่มอื่น • Ctrl/⌘+Alt+← → สลับแท็บ'],
+    ['📖', 'ดูหลายหน้า & แบบหนังสือ', 'หน้าเดียว / 2 / 3 / 4 หน้า (กด 1–4) • แบบหนังสือพลิกหน้าเนียนสมจริง (กด O) — ปัดซ้าย/ขวา ปุ่ม ‹ › หรือ ← →'],
+    ['🧰', 'ย้าย & ฝังแถบเครื่องมือ', 'ลาก ⠿ ไปวางตรงไหนก็ได้ • ฝังด้านบน/ซ้าย/ขวา/ล่าง • ลอยแนวนอน/แนวตั้ง • ล็อกตำแหน่งกันเผลอลาก'],
+    ['⎋', 'กด Esc เพื่อออก', 'ออกจากโหมดโฟกัสเต็มจอ เลิกใช้ปากกา ปิดเมนู ยกเลิกการเลือก/การพิมพ์ — ทีละขั้น • โหมดโฟกัสมีปุ่ม “ออกจากโฟกัส” ด้วย'],
+    ['👆', 'แตะหนึ่งนิ้วสองครั้ง = เลิกทำ', 'เมื่อนิ้วใช้เลื่อนหน้า (เช่น เขียนด้วย Apple Pencil) • สองนิ้ว = เลิกทำ • สามนิ้ว = ทำซ้ำ เหมือนเดิม'],
+    ['🎨', 'หน้าตาใหม่', 'แถบเครื่องมือและแถบย่อยสวยขึ้น • กระดาษมีเงานุ่มเหมือนวางบนโต๊ะ มีเลขหน้า • กล่องข้อความตอนพิมพ์สะอาดตา']
   ],
-  prev: ['2.7 — คลังเป็นระเบียบ • เลือกหลายรายการ • ปุ่มรีเฟรช • พอดีทุกจอ', ['เลือกหลายรายการ: ติดดาว ย้าย ส่งออก ลบได้ทีเดียว', 'ปุ่มรีเฟรชทุกจอ + ดึงลงเพื่อรีเฟรชบนมือถือ/iPad', 'คลังแยกแถวโฟลเดอร์/สมุด “ทำต่อจากล่าสุด” เลื่อนแนวนอน', 'หน้าหลักกะทัดรัด วิดเจ็ตเรียงเท่ากัน', 'แก้หัวข้อตกบรรทัดบนมือถือ • ในสมุดแถบเครื่องมือไม่ถูกตัด']],
+  prev: ['2.8 — บัตรโปรไฟล์ของฉัน • แก้ไขง่าย', ['บัตรโปรไฟล์ของแต่ละบัญชี แต่งได้ทุกอย่าง (รูปโปรไฟล์ สถานะ สีบัตร ลวดลาย ฟอนต์)', 'แตะข้อความบนบัตรเพื่อแก้ไขได้เลย', 'ลูกเล่นโฮโลแกรม/3D สติกเกอร์ ลุคสำเร็จรูป', 'ปุ่ม “ไม่ต้องแสดงรายละเอียดการอัปเดตอีก”']],
   /* “ไม่ต้องแสดงรายละเอียดการอัปเดตอีก” — จำทั้งในเครื่อง และในการตั้งค่าของบัญชี (ซิงค์ไปเครื่องอื่น) */
   off() { return localStorage.getItem('lumi.updQuiet') === '1' || !!(Auth.session && IDB.db && Store.settings.updQuiet); },
   setOff(v) {
@@ -7207,7 +7792,7 @@ const App = {
       if (Sync.hasDirty() && !await confirmBox('ยังซิงค์ไม่ครบ', 'มีข้อมูลบางส่วนยังไม่ได้ซิงค์ขึ้น Google Sheets — ข้อมูลจะยังอยู่ในเครื่องนี้และซิงค์ให้เมื่อเข้าสู่ระบบครั้งหน้า ต้องการออกจากระบบหรือไม่?', 'ออกจากระบบ')) return;
     }
     clearTimeout(this.syncTimer); clearTimeout(Sync.timer); Store.persistDirty.flush && Store.persistDirty.flush();
-    sessionStorage.removeItem('lumi.lastDoc'); Auth.logout(); IDB.close(); Store.items.clear(); $('#pomoFloat').classList.add('hidden');
+    sessionStorage.removeItem('lumi.lastDoc'); Auth.logout(); Tabs.reset(); IDB.close(); Store.items.clear(); $('#pomoFloat').classList.add('hidden');
     $('#authPass').value = ''; $('#authPass2').value = ''; AuthView.tab = 'login'; AuthView.show(); Theme.apply(); this.net(); Palette.close();
   }
 };
