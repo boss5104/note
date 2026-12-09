@@ -8,9 +8,18 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f4f6fa">
 <title>สมุดโน้ตของฉัน</title>
+<meta name="application-name" content="สมุดโน้ต">
+<meta name="apple-mobile-web-app-title" content="สมุดโน้ต">
+<meta name="description" content="สมุดโน้ตเลคเชอร์สำหรับการเรียน — จดด้วย Apple Pencil, นำเข้า PDF/Word/Excel, ใช้ออฟไลน์ได้ และซิงค์ไว้ใน Google Sheets ของคุณเอง">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<script>/* เก็บคำขอติดตั้งแอพของเบราว์เซอร์ไว้ตั้งแต่ต้น (อาจมาก่อนสคริปต์หลักโหลดเสร็จ) */
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__lumiBIP=e;document.dispatchEvent(new Event('lumi:installable'));});</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link crossorigin href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <!-- ฟอนต์ตกแต่ง/ลายมือสำหรับกล่องข้อความ — โหลดเบื้องหลังหลังแอพเปิดแล้ว (ไม่บล็อกการแสดงผล) -->
 <meta name="lumi-extra-fonts" content="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,400;0,700;1,400&family=Prompt:wght@400;600&family=Kanit:wght@400;600&family=Mitr:wght@400;500&family=Itim&family=Mali:ital,wght@0,400;0,600;1,400&family=Sriracha&family=Charm:wght@400;700&family=Charmonman:wght@400;700&family=Srisakdi:wght@400;700&family=Kodchasan:wght@400;600&family=Pattaya&family=Chonburi&family=Thasadith:wght@400;700&family=Caveat:wght@400;700&family=Patrick+Hand&family=Indie+Flower&family=Kalam:wght@400;700&family=Gaegu:wght@400;700&family=Shadows+Into+Light&display=swap">
 <style>
@@ -910,6 +919,52 @@ html[data-dark="1"] .main::before,html[data-dark="1"] .main::after{opacity:.42}
 }
 @media (max-width:600px){.sync-btn .stxt{display:none}.widgets{grid-template-columns:1fr}.hide-xs{display:none!important}.topbar{padding-left:10px;padding-right:10px;gap:5px}.search{min-width:0;flex-basis:60px}.topbar .btn{padding:0 10px}.topbar .sync-btn{padding:0 10px}}
 @media print{body *{visibility:hidden}}
+
+/* ===== 2.4 — มาสคอตสมุดโน้ต + ปุ่มติดตั้งแอพ ===== */
+:root{--mascot:url("data:image/webp;base64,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")}
+.brand-mark{background:var(--mascot) center 55%/80% no-repeat,linear-gradient(160deg,#fffaf0,#e3f1ec)!important;color:transparent!important;box-shadow:0 6px 16px -6px rgba(40,80,90,.45),inset 0 0 0 1px rgba(255,255,255,.7)!important}
+.brand-mark>svg{display:none}
+.auth-mascot{width:92px;height:92px;margin:-4px auto 2px;background:var(--mascot) center/contain no-repeat;filter:drop-shadow(0 12px 14px rgba(40,80,90,.22));animation:mascotBob 4.2s ease-in-out infinite;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.auth-mascot.wiggle{animation:mascotWiggle .7s ease-in-out}
+@keyframes mascotBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes mascotWiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.06)}45%{transform:rotate(10deg) scale(1.06)}70%{transform:rotate(-6deg)}}
+.auth-card>.brand.only-mobile{display:none!important}
+.install-cta{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface2));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));text-align:left;width:100%;color:var(--text);transition:transform .15s var(--ease),box-shadow .2s}
+.install-cta:hover{box-shadow:var(--shadow)}.install-cta:active{transform:scale(.985)}
+.install-cta .ic-art{width:46px;height:46px;border-radius:13px;flex:none;background:var(--mascot) center 55%/80% no-repeat,linear-gradient(160deg,#fffaf0,#e3f1ec);box-shadow:0 4px 12px -4px rgba(40,80,90,.4),inset 0 0 0 1px rgba(255,255,255,.7)}
+.install-cta .ic-txt{flex:1;min-width:0;line-height:1.3}.install-cta .ic-txt b{display:block;font-size:15px}.install-cta .ic-txt span{font-size:12px;color:var(--text2)}
+.install-cta .ic-go{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
+.install-cta .ic-go svg{width:18px;height:18px}
+.install-cta.busy .ic-go{opacity:.7}
+.install-cta.done .ic-go{background:#2fb36d}
+.ins-steps{display:flex;flex-direction:column;gap:10px;margin:4px 0 0;padding:0;list-style:none;counter-reset:st}
+.ins-steps li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);counter-increment:st;font-size:14px}
+.ins-steps li::before{content:counter(st);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:700;font-size:13px}
+.ins-steps .k{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line2);font-weight:600;white-space:nowrap}
+.ins-steps .k svg{width:16px;height:16px;color:#2f7bf6}
+.ins-hero{display:flex;gap:14px;align-items:center;margin-bottom:6px}.ins-hero .ic-art{width:64px;height:64px;border-radius:17px;flex:none;background:var(--mascot) center 55%/80% no-repeat,linear-gradient(160deg,#fffaf0,#e3f1ec);box-shadow:var(--shadow)}
+.ins-pointer{position:fixed;z-index:9999;left:50%;bottom:calc(8px + var(--safe-b));transform:translateX(-50%);pointer-events:none;font-size:34px;animation:insPoint 1.1s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.ins-pointer.top{bottom:auto;top:calc(6px + var(--safe-t));left:auto;right:84px;transform:none;animation-name:insPointUp}
+@keyframes insPoint{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,10px)}}
+@keyframes insPointUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+/* ตัวเลือกธีมหน้าเข้าสู่ระบบ — จัดกลุ่มเป็นแถว เรียบร้อย */
+.theme-pick{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.tp-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--text3);font-weight:600;letter-spacing:.02em}
+.tp-head .tp-name{font-size:12px;color:var(--text2);font-weight:600}
+.tp-row{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:8px}
+.tp-lbl{font-size:12px;color:var(--text3)}
+.tp-sw{display:grid;grid-template-columns:repeat(8,minmax(0,32px));gap:8px;justify-content:start}
+.tp-btn{position:relative;aspect-ratio:1;width:100%;border-radius:10px;background:var(--sw-bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);cursor:pointer;transition:transform .15s var(--ease),box-shadow .15s;overflow:hidden}
+.tp-btn i{position:absolute;left:22%;right:22%;top:30%;bottom:22%;border-radius:4px;background:var(--sw-sf);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.tp-btn i::before{content:"";position:absolute;left:18%;top:30%;width:64%;height:2px;border-radius:2px;background:var(--sw-tx);opacity:.75;box-shadow:0 4px 0 var(--sw-tx)}
+.tp-btn.auto i{background:linear-gradient(90deg,#fff 50%,#1b212b 50%)}.tp-btn.auto i::before{background:linear-gradient(90deg,#1c2638 50%,#e7ecf4 50%);box-shadow:none}
+.tp-btn:hover{transform:translateY(-1px)}
+.tp-btn:focus-visible{outline:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),0 0 0 2px var(--surface),0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent)}
+.tp-btn.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.tp-btn.on::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center/7px no-repeat;box-shadow:0 0 0 1.5px var(--surface)}
+@media (max-width:380px){.tp-row{grid-template-columns:1fr;gap:4px}}
+@media (prefers-reduced-motion:reduce){.auth-mascot,.ins-pointer{animation:none}}
+@media (max-width:460px){.auth-mascot{width:74px;height:74px}.install-cta{gap:10px;padding:9px}.install-cta .ic-art{width:40px;height:40px;border-radius:11px}.install-cta .ic-txt b{font-size:14px;white-space:nowrap}.install-cta .ic-txt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.install-cta .ic-go{padding:0 12px}}
 </style>
 </head>
 <body>
@@ -934,7 +989,8 @@ html[data-dark="1"] .main::before,html[data-dark="1"] .main::after{opacity:.42}
   <div class="auth-panel">
     <form class="auth-card col" id="authForm" autocomplete="on" style="gap:14px">
       <div class="brand only-mobile" style="color:var(--text);margin-bottom:4px;font-size:24px"><div class="brand-mark" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff" data-icon="logo"></div>สมุดโน้ตของฉัน</div>
-      <div><h2 id="authTitle">ยินดีต้อนรับกลับ 👋</h2><div class="muted small" id="authSub">เข้าสู่ระบบเพื่อเปิดสมุดโน้ตของคุณ</div></div>
+      <div class="auth-mascot" id="authMascot" role="img" aria-label="สมุดโน้ตของฉัน"></div>
+      <div style="text-align:center"><h2 id="authTitle">ยินดีต้อนรับกลับ 👋</h2><div class="muted small" id="authSub">เข้าสู่ระบบเพื่อเปิดสมุดโน้ตของคุณ</div></div>
       <div class="auth-tabs" id="authTabs"><button type="button" data-t="login" class="on"><span data-icon="user"></span>เข้าสู่ระบบ</button><button type="button" data-t="register"><span data-icon="plus"></span>ลงทะเบียน</button></div>
       <div id="knownWrap" class="col hidden" style="gap:6px"><span class="label">บัญชีที่เคยเข้าใช้ในเครื่องนี้</span><div class="known" id="knownList"></div></div>
       <label class="field reg-only hidden"><span>ชื่อที่แสดง</span><input id="authDisplay" name="name" autocomplete="name" placeholder="เช่น บอส" maxlength="40"></label>
@@ -950,7 +1006,8 @@ html[data-dark="1"] .main::before,html[data-dark="1"] .main::after{opacity:.42}
         <span id="authBackend"></span>
         <a href="#" id="authServer" style="color:var(--accent)">ตั้งค่าเซิร์ฟเวอร์</a>
       </div>
-      <div class="theme-dots" id="authTheme"></div>
+      <button type="button" class="install-cta hidden" id="installCta" aria-describedby="installCtaSub"><span class="ic-art" aria-hidden="true"></span><span class="ic-txt"><b id="installCtaTitle">ติดตั้งแอพลงเครื่อง</b><span id="installCtaSub">เปิดเร็ว เต็มจอ ใช้ออฟไลน์ได้ มีไอคอนบนหน้าจอ</span></span><span class="ic-go"><span data-icon="download"></span><span id="installCtaBtn">ติดตั้งแอพ</span></span></button>
+      <div class="theme-pick" id="authTheme" role="group" aria-label="เลือกธีม"></div>
     </form>
   </div>
 </section>
@@ -1023,7 +1080,7 @@ html[data-dark="1"] .main::before,html[data-dark="1"] .main::after{opacity:.42}
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.3.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', APP_VERSION: '2.4.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -1242,7 +1299,14 @@ const Backend = {
   mode() { if (window.google && google.script && google.script.run) return 'gas'; return this.url() ? 'url' : 'local'; },
   url() { return (localStorage.getItem('lumi.api') || CONFIG.API_URL || '').trim(); },
   label() { return { gas: 'เชื่อมต่อ Google Sheets (Apps Script)', url: 'เชื่อมต่อ Google Sheets', local: 'โหมดออฟไลน์ (เก็บในเครื่อง)' }[this.mode()]; },
+  /* เซิร์ฟเวอร์ไม่ว่าง (มีคนใช้งานพร้อมกันมาก) → รอสุ่มสั้น ๆ แล้วลองใหม่เอง ไม่ต้องให้ผู้ใช้กดซ้ำ */
   async call(action, data = {}, timeout = 120000) {
+    for (let i = 0; ; i++) {
+      try { return await this.call1(action, data, timeout); }
+      catch (e) { if (e.code !== 'BUSY' || i >= 3) throw e; await sleep(500 * (i + 1) + Math.random() * 900); }
+    }
+  },
+  async call1(action, data = {}, timeout = 120000) {
     const req = JSON.stringify(Object.assign({ action, token: Auth.session && Auth.session.token }, data));
     const m = this.mode();
     let res;
@@ -1509,7 +1573,7 @@ const Sync = {
     } catch (e) {
       console.warn('sync', e); this.fails++;
       this.setState(navigator.onLine ? 'error' : 'offline', e.message);
-      if (e.code !== 'AUTH') { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), Math.min(60000, 3000 * 2 ** this.fails)); }
+      if (e.code !== 'AUTH') { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), Math.min(60000, 3000 * 2 ** this.fails) * (0.75 + Math.random() * 0.5)); }
     } finally {
       this.running = false;
       if (this.again) { this.again = false; this.schedule(400); }
@@ -1949,7 +2013,20 @@ const AuthView = {
   },
   paintThemes() {
     const tw = $('#authTheme'); if (!tw) return; tw.innerHTML = ''; const cur = Theme.current();
-    THEMES.forEach(([id, n, , bg]) => tw.append(h('button', { class: 'theme-dot' + (cur === id ? ' on' : ''), type: 'button', title: n, style: { background: bg }, onclick: () => Theme.set({ theme: id }) })));
+    const curName = (THEMES.find(t => t[0] === cur) || THEMES[0])[1];
+    const name = h('b', { class: 'tp-name' }, curName);
+    tw.append(h('div', { class: 'tp-head' }, h('span', {}, 'ธีมสี'), name));
+    // จัดกลุ่ม สว่าง / มืด เรียงเป็นแถวเท่ากัน — แตะเพื่อเปลี่ยน ชี้/โฟกัสเพื่อดูชื่อ
+    [['สว่าง', THEMES.filter(t => !t[6])], ['มืด', THEMES.filter(t => t[6])]].forEach(([g, list]) => {
+      const row = h('div', { class: 'tp-sw' });
+      list.forEach(([id, n, , bg, sf, tx]) => {
+        const b = h('button', { class: 'tp-btn' + (id === 'auto' ? ' auto' : '') + (cur === id ? ' on' : ''), type: 'button', title: n, 'aria-label': 'ธีม ' + n, 'aria-pressed': String(cur === id), style: { '--sw-bg': bg, '--sw-sf': sf, '--sw-tx': tx }, onclick: () => Theme.set({ theme: id }) }, h('i'));
+        const peek = () => { name.textContent = n; }, back = () => { name.textContent = curName; };
+        b.addEventListener('pointerenter', peek); b.addEventListener('pointerleave', back); b.addEventListener('focus', peek); b.addEventListener('blur', back);
+        row.append(b);
+      });
+      tw.append(h('div', { class: 'tp-row' }, h('span', { class: 'tp-lbl' }, g), row));
+    });
   },
   show() {
     ['#libView', '#editorView'].forEach(s => $(s).classList.add('hidden')); $('#authView').classList.remove('hidden');
@@ -1971,8 +2048,8 @@ function confetti(n = 90) {
   }
 }
 const ServerDialog = {
-  open() {
-    const inp = h('input', { value: localStorage.getItem('lumi.api') || CONFIG.API_URL, placeholder: 'https://script.google.com/macros/s/XXXX/exec', style: { width: '100%' } });
+  open(prefill) {
+    const inp = h('input', { value: prefill || localStorage.getItem('lumi.api') || CONFIG.API_URL, placeholder: 'https://script.google.com/macros/s/XXXX/exec', style: { width: '100%' } });
     const st = h('div', { class: 'small muted', style: { minHeight: '20px' } });
     const body = h('div', { class: 'col' },
       h('div', { class: 'small muted', html: 'ใส่ URL ของ <b>Google Apps Script Web App</b> ที่ deploy จากไฟล์ <code>Code.gs</code> (ดูขั้นตอนใน README) — ข้อมูลทั้งหมดจะถูกเก็บใน Google Sheets ของคุณ และจะไม่ถูกลบจนกว่าคุณจะกดลบเอง<br>ถ้าเปิดแอพผ่านลิงก์ Apps Script โดยตรง ไม่ต้องตั้งค่านี้' }),
@@ -4920,6 +4997,7 @@ const Palette = {
       { ic: 'settings', t: 'ตั้งค่า', kw: 'settings preferences options', run: () => SettingsDialog.open() },
       { ic: 'key', t: 'คีย์ลัดทั้งหมด', k: '?', kw: 'keyboard shortcuts hotkeys ทางลัด', run: () => SettingsDialog.open('keys') },
       Auth.isAdmin() && { ic: 'key', t: 'จัดการบัญชีผู้ใช้', d: 'สำหรับผู้ดูแลระบบ', kw: 'admin users accounts', run: () => AdminDialog.open() },
+      !Install.standalone() && { ic: 'download', t: 'ติดตั้งแอพลงเครื่อง', d: 'เปิดเร็ว เต็มจอ ใช้ออฟไลน์ได้', kw: 'install app pwa home screen ติดตั้ง แอป หน้าจอโฮม', run: () => Install.run() },
       { ic: 'refresh', t: 'ตรวจหาอัปเดต', d: 'เวอร์ชันที่ใช้อยู่ ' + CONFIG.APP_VERSION, kw: 'update version', run: () => Updater.check(true) },
       { ic: 'logout', t: 'ออกจากระบบ', kw: 'logout sign out', run: () => App.confirmLogout() }
     ].filter(Boolean);
@@ -5122,9 +5200,10 @@ const SettingsDialog = {
       }
       if (tab === 'about') pane.append(sec('อัปเดต',
         row('เวอร์ชันที่ใช้อยู่', CONFIG.APP_VERSION + (Updater.pending ? ` • มีเวอร์ชันใหม่ ${esc(Updater.pending.v.version)}` : ''), h('button', { class: 'btn sm', html: icon('refresh', 'sm') + 'ตรวจหาอัปเดต', onclick: () => Updater.check(true) })),
+        row('ติดตั้งแอพ', Install.standalone() ? 'กำลังใช้งานแบบแอพที่ติดตั้งแล้ว ✨' : 'ติดตั้งลงหน้าจอโฮม/เดสก์ท็อป — เปิดเร็ว เต็มจอ ใช้ออฟไลน์ได้', Install.standalone() ? '' : h('button', { class: 'btn sm', html: icon('download', 'sm') + 'ติดตั้งแอพ', onclick: () => Install.run() })),
         row('อัปเดตอัตโนมัติ', 'รีเฟรชเป็นเวอร์ชันใหม่ให้เองตอนที่ไม่ได้เขียนอยู่ (อัปเดตที่จำเป็นจะรีเฟรชทันทีหลังบันทึกงาน)', sw(Updater.auto(), v => v ? localStorage.removeItem('lumi.autoUpdate') : localStorage.setItem('lumi.autoUpdate', '0'))),
         row('ข้อมูลวินิจฉัย', Diag.log.length ? `บันทึกข้อผิดพลาดไว้ ${Diag.log.length} รายการ (เก็บในเครื่องนี้เท่านั้น)` : 'ไม่พบข้อผิดพลาด 🎉 — ใช้ส่งให้ผู้ดูแลเมื่อพบปัญหา', h('div', { class: 'row', style: { gap: '6px' } }, h('button', { class: 'btn sm', html: icon('copy', 'sm') + 'คัดลอก', onclick: () => Diag.copy() }), Diag.log.length ? h('button', { class: 'btn sm ghost', onclick: () => { Diag.clear(); draw(); } }, 'ล้าง') : ''))));
-      if (tab === 'about') pane.append(h('div', { class: 'col', html: `<div style="display:flex;gap:14px;align-items:center"><div class="brand-mark" style="width:54px;height:54px">${icon('logo')}</div><div><b style="font-size:20px;font-family:var(--font-display)">${esc(Lib.appName())}</b><div class="small muted">เวอร์ชัน ${CONFIG.APP_VERSION} • สมุดโน้ตเลคเชอร์สำหรับนักเรียน (Lumi Note)</div></div></div><div class="small"><b>มีอะไรใหม่ในเวอร์ชัน 2.2 — Luxe: หรู เรียบ เร็วกว่าเดิม</b><ul style="margin:6px 0 12px;padding-left:20px"><li>ค้นหาด่วน ${esc(Palette.keyLabel())}: เปิดสมุด โฟลเดอร์ และสั่งงานทุกอย่างได้จากคีย์บอร์ด (หรือแตะปุ่ม ${esc(Palette.keyLabel())} ในช่องค้นหา)</li><li>หน้าตาใหม่: พื้นผิวและเงานุ่มขึ้น ปกสมุดมีหน้ากระดาษซ้อนและแสงวาบ ไล่ลำดับการปรากฏ ระลอกแสงตอนแตะปุ่ม</li><li>แก้ปัญหาสีปกสมุดและสีโฟลเดอร์ไม่แสดงบนการ์ด — ตอนนี้แสดงตามที่เลือกแล้ว</li><li>ย้ายสมุดไปถังขยะแล้วกด “เลิกทำ” ได้ทันที • ไฮไลต์คำที่ค้นหา • วงแหวนความคืบหน้าสิ่งที่ต้องทำ • ปุ่มกลับขึ้นบน</li><li>คีย์ลัดใหม่ N / B / G • แจ้งเตือนออฟไลน์/ออนไลน์ • หน้ากู้คืนเมื่อเปิดแอพไม่สำเร็จ • ข้อมูลวินิจฉัย</li><li>เร็วขึ้น: โหลดฟอนต์ลายมือเบื้องหลัง หน้าแรกเปิดไวขึ้น • ขอพื้นที่จัดเก็บถาวรอัตโนมัติ • รองรับโหมดลดการเคลื่อนไหว</li></ul><b>เวอร์ชัน 2.1 — ไม้บรรทัดโฉมใหม่</b><ul style="margin:6px 0 12px;padding-left:20px"><li>สเกลจริงบนจอ: 1 ซม. บนไม้บรรทัด = 1 ซม. จริง ไม่เปลี่ยนตามการซูม (สลับเป็นสเกลตามกระดาษได้) + ปรับเทียบด้วยบัตร ATM/บัตรประชาชน หรือขนาดจอ</li><li>ลากปลายเพื่อย่อ/ขยายความยาว ปรับขนาดไม้สามเหลี่ยม/โปรแทรกเตอร์/สเตนซิลได้</li><li>บอกความยาวเส้นสด ๆ ขณะลากตามไม้บรรทัด, หน่วย ซม./นิ้ว/ทั้งสอง, แสดงมุมบนตัวไม้บรรทัด แตะเพื่อพิมพ์มุมเอง</li><li>ใหม่: วงเวียน (วาดวงกลมตามรัศมี) และแขนวัดมุมบนโปรแทรกเตอร์</li><li>ล็อกตำแหน่ง ทำสำเนา ย้ายมากลางจอ และจำไม้บรรทัดของแต่ละสมุดไว้ให้</li></ul><b>เวอร์ชัน 2.0</b><ul style="margin:6px 0;padding-left:20px"><li>ลงทะเบียน/เข้าสู่ระบบแยกกัน จดจำบัญชีในเครื่อง และผู้ดูแลระบบจัดการบัญชีได้</li><li>ธีม 13 แบบ + สีหลัก 12 สี + มุมมองคลัง 4 แบบ</li><li>ตั้งชื่อสมุดโน้ตเองได้ ปุ่มออกจากระบบชัดเจน</li><li>กระดาษบรรทัด/ตารางแบบถี่ และปรับระยะห่างเส้นได้</li><li>ปรับระยะบรรทัดตัวพิมพ์ ทั้งตอนนำเข้าเอกสารและในสมุด</li><li>รายการสิ่งที่ต้องทำ สถิติ และสุ่มปกสมุด</li><li>2.0.1 — รีเฟรชเป็นเวอร์ชันใหม่อัตโนมัติ (อัปเดตที่จำเป็นจะบังคับรีเฟรชหลังบันทึกงาน)</li></ul></div><p class="small muted">ทำงานแบบ local-first: บันทึกลงเครื่องทันทีแล้วซิงค์ขึ้น Google Sheets เฉพาะส่วนที่เปลี่ยน — เปิดเร็ว ใช้ออฟไลน์ได้ รองรับ Apple Pencil แรงกด และการกันฝ่ามือ</p>` }));
+      if (tab === 'about') pane.append(h('div', { class: 'col', html: `<div style="display:flex;gap:14px;align-items:center"><div class="brand-mark" style="width:54px;height:54px">${icon('logo')}</div><div><b style="font-size:20px;font-family:var(--font-display)">${esc(Lib.appName())}</b><div class="small muted">เวอร์ชัน ${CONFIG.APP_VERSION} • สมุดโน้ตเลคเชอร์สำหรับนักเรียน (Lumi Note)</div></div></div><div class="small"><b>มีอะไรใหม่ในเวอร์ชัน 2.4 — ติดตั้งเป็นแอพ</b><ul style="margin:6px 0 12px;padding-left:20px"><li>ปุ่ม “ติดตั้งแอพ” ที่หน้าเข้าสู่ระบบ: แตะครั้งเดียวติดตั้งลงหน้าจอ (Chrome / Edge / Android) — iPhone/iPad มีขั้นตอนพร้อมลูกศรชี้ปุ่มแชร์</li><li>ไอคอนแอพใหม่ สมุดเลคเชอร์หน้ายิ้ม + ดินสอ ใช้ทั้งหน้าจอโฮม แท็บเบราว์เซอร์ และในแอพ</li><li>เปิดเร็วขึ้นและเปิดได้แม้ออฟไลน์ (เก็บแอพ ฟอนต์ และไลบรารีนำเข้าเอกสารไว้ในเครื่อง)</li><li>ใช้งานพร้อมกันหลายคน/หลายบัญชีลื่นขึ้น: เซิร์ฟเวอร์ล็อกแยกรายบัญชี ลองใหม่อัตโนมัติเมื่อเซิร์ฟเวอร์ไม่ว่าง และอ่านข้อมูลถูกต้องแม้อีกเครื่องกำลังบันทึก</li><li>ตัวเลือกธีมหน้าเข้าสู่ระบบจัดเป็นกลุ่ม สว่าง/มืด พร้อมภาพตัวอย่าง</li></ul><b>เวอร์ชัน 2.2 — Luxe: หรู เรียบ เร็วกว่าเดิม</b><ul style="margin:6px 0 12px;padding-left:20px"><li>ค้นหาด่วน ${esc(Palette.keyLabel())}: เปิดสมุด โฟลเดอร์ และสั่งงานทุกอย่างได้จากคีย์บอร์ด (หรือแตะปุ่ม ${esc(Palette.keyLabel())} ในช่องค้นหา)</li><li>หน้าตาใหม่: พื้นผิวและเงานุ่มขึ้น ปกสมุดมีหน้ากระดาษซ้อนและแสงวาบ ไล่ลำดับการปรากฏ ระลอกแสงตอนแตะปุ่ม</li><li>แก้ปัญหาสีปกสมุดและสีโฟลเดอร์ไม่แสดงบนการ์ด — ตอนนี้แสดงตามที่เลือกแล้ว</li><li>ย้ายสมุดไปถังขยะแล้วกด “เลิกทำ” ได้ทันที • ไฮไลต์คำที่ค้นหา • วงแหวนความคืบหน้าสิ่งที่ต้องทำ • ปุ่มกลับขึ้นบน</li><li>คีย์ลัดใหม่ N / B / G • แจ้งเตือนออฟไลน์/ออนไลน์ • หน้ากู้คืนเมื่อเปิดแอพไม่สำเร็จ • ข้อมูลวินิจฉัย</li><li>เร็วขึ้น: โหลดฟอนต์ลายมือเบื้องหลัง หน้าแรกเปิดไวขึ้น • ขอพื้นที่จัดเก็บถาวรอัตโนมัติ • รองรับโหมดลดการเคลื่อนไหว</li></ul><b>เวอร์ชัน 2.1 — ไม้บรรทัดโฉมใหม่</b><ul style="margin:6px 0 12px;padding-left:20px"><li>สเกลจริงบนจอ: 1 ซม. บนไม้บรรทัด = 1 ซม. จริง ไม่เปลี่ยนตามการซูม (สลับเป็นสเกลตามกระดาษได้) + ปรับเทียบด้วยบัตร ATM/บัตรประชาชน หรือขนาดจอ</li><li>ลากปลายเพื่อย่อ/ขยายความยาว ปรับขนาดไม้สามเหลี่ยม/โปรแทรกเตอร์/สเตนซิลได้</li><li>บอกความยาวเส้นสด ๆ ขณะลากตามไม้บรรทัด, หน่วย ซม./นิ้ว/ทั้งสอง, แสดงมุมบนตัวไม้บรรทัด แตะเพื่อพิมพ์มุมเอง</li><li>ใหม่: วงเวียน (วาดวงกลมตามรัศมี) และแขนวัดมุมบนโปรแทรกเตอร์</li><li>ล็อกตำแหน่ง ทำสำเนา ย้ายมากลางจอ และจำไม้บรรทัดของแต่ละสมุดไว้ให้</li></ul><b>เวอร์ชัน 2.0</b><ul style="margin:6px 0;padding-left:20px"><li>ลงทะเบียน/เข้าสู่ระบบแยกกัน จดจำบัญชีในเครื่อง และผู้ดูแลระบบจัดการบัญชีได้</li><li>ธีม 13 แบบ + สีหลัก 12 สี + มุมมองคลัง 4 แบบ</li><li>ตั้งชื่อสมุดโน้ตเองได้ ปุ่มออกจากระบบชัดเจน</li><li>กระดาษบรรทัด/ตารางแบบถี่ และปรับระยะห่างเส้นได้</li><li>ปรับระยะบรรทัดตัวพิมพ์ ทั้งตอนนำเข้าเอกสารและในสมุด</li><li>รายการสิ่งที่ต้องทำ สถิติ และสุ่มปกสมุด</li><li>2.0.1 — รีเฟรชเป็นเวอร์ชันใหม่อัตโนมัติ (อัปเดตที่จำเป็นจะบังคับรีเฟรชหลังบันทึกงาน)</li></ul></div><p class="small muted">ทำงานแบบ local-first: บันทึกลงเครื่องทันทีแล้วซิงค์ขึ้น Google Sheets เฉพาะส่วนที่เปลี่ยน — เปิดเร็ว ใช้ออฟไลน์ได้ รองรับ Apple Pencil แรงกด และการกันฝ่ามือ</p>` }));
       hydrateIcons(pane);
     };
     body.append(tabs, pane); draw();
@@ -5257,14 +5336,120 @@ const Updater = {
 };
 
 /* =====================================================================
+   Install — ติดตั้งแอพลงเครื่อง (PWA)
+   Chrome / Edge / Android / Samsung: แตะครั้งเดียว → หน้าต่างยืนยันของเบราว์เซอร์ (ข้ามไม่ได้ เป็นกฎความปลอดภัยของเบราว์เซอร์)
+   iPhone / iPad / Safari: เบราว์เซอร์ไม่อนุญาตให้เว็บติดตั้งเอง → แสดงขั้นตอนพร้อมลูกศรชี้ปุ่มแชร์
+   ===================================================================== */
+const Install = {
+  PAGES: 'https://boss5104.github.io/note/',
+  installedNow: false,
+  ua: navigator.userAgent,
+  evt() { return window.__lumiBIP || null; },
+  standalone() { try { return navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(m => matchMedia(`(display-mode: ${m})`).matches); } catch (e) { return false; } },
+  ios() { return /iP(hone|od|ad)/.test(this.ua) || (/Macintosh/.test(this.ua) && navigator.maxTouchPoints > 1); },
+  android() { return /Android/i.test(this.ua); },
+  inApp() { return /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|TikTok|; wv\)/i.test(this.ua) ? (/\bLine\//.test(this.ua) ? 'line' : 'other') : ''; },
+  macSafari() { return !this.ios() && /Macintosh/.test(this.ua) && /Safari\//.test(this.ua) && !/Chrome|Chromium|Edg\/|Firefox/.test(this.ua); },
+  firefox() { return /Firefox\//.test(this.ua) && !/Seamonkey/.test(this.ua); },
+  hosted() { return Backend.mode() === 'gas' || /googleusercontent\.com$/.test(location.hostname); },   // เปิดผ่าน Apps Script — ติดตั้งจากที่นี่ไม่ได้
+  init() {
+    const cta = $('#installCta'); if (!cta) return;
+    cta.onclick = () => this.run();
+    document.addEventListener('lumi:installable', () => this.paint());
+    window.addEventListener('appinstalled', () => {
+      window.__lumiBIP = null; this.installedNow = true; this.paint();
+      $$('.scrim.ins-scrim').forEach(s => s.querySelector('.modal-h .ibtn')?.click());
+      toast('ติดตั้งแอพเรียบร้อย 🎉 เปิดจากไอคอน “สมุดโน้ต” บนหน้าจอหรือเมนูแอพได้เลย', 'ok', 5000); confetti(60);
+    });
+    try { matchMedia('(display-mode: standalone)').addEventListener('change', () => this.paint()); } catch (e) {}
+    const m = $('#authMascot'); if (m) m.onclick = () => { m.classList.remove('wiggle'); void m.offsetWidth; m.classList.add('wiggle'); setTimeout(() => m.classList.remove('wiggle'), 750); };
+    this.fromLink(); this.paint();
+  },
+  /* ลิงก์จากหน้า Apps Script: #api=… → เสนอเชื่อมต่อเซิร์ฟเวอร์เดิมให้ (ผู้ใช้กดยืนยันเอง) */
+  fromLink() {
+    const m = /[#&]api=([^&]+)/.exec(location.hash); if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    let u = ''; try { u = decodeURIComponent(m[1]); } catch (e) { return; }
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) || localStorage.getItem('lumi.api') === u) return;
+    setTimeout(() => ServerDialog.open(u), 400);
+  },
+  paint() {
+    const cta = $('#installCta'); if (!cta) return;
+    const show = !this.standalone();
+    cta.classList.toggle('hidden', !show); if (!show) return;
+    hydrateIcons(cta);
+    cta.classList.toggle('done', this.installedNow);
+    $('#installCtaTitle').textContent = this.installedNow ? 'ติดตั้งแอพแล้ว' : 'ติดตั้งแอพลงเครื่อง';
+    $('#installCtaSub').textContent = this.installedNow ? 'เปิดจากไอคอน “สมุดโน้ต” บนหน้าจอได้เลย' : this.hosted() ? 'เปิดลิงก์หลักแล้วติดตั้ง — เร็วกว่า ใช้ออฟไลน์ได้' : 'เปิดเร็ว เต็มจอ ใช้ออฟไลน์ได้ มีไอคอนบนหน้าจอ';
+    $('#installCtaBtn').textContent = this.installedNow ? 'เรียบร้อย' : 'ติดตั้งแอพ';
+  },
+  /* รอคำขอติดตั้งจากเบราว์เซอร์สักครู่ เผื่อผู้ใช้แตะเร็วกว่าที่เบราว์เซอร์พร้อม */
+  waitEvt(ms) { return this.evt() ? Promise.resolve(this.evt()) : new Promise(res => { const f = () => res(this.evt()); document.addEventListener('lumi:installable', f, { once: true }); setTimeout(f, ms); }); },
+  async run() {
+    const cta = $('#installCta');
+    if (this.standalone()) return toast('กำลังใช้งานแอพที่ติดตั้งแล้วอยู่ ✨');
+    if (this.installedNow) return toast('ติดตั้งแล้ว — เปิดจากไอคอน “สมุดโน้ต” บนหน้าจอหรือเมนูแอพได้เลย');
+    if (this.hosted()) return this.guide('hosted');
+    if (location.protocol === 'file:') return this.guide('file');
+    const inApp = this.inApp();
+    if (inApp === 'line') { location.href = location.href.split('#')[0] + (location.search ? '&' : '?') + 'openExternalBrowser=1'; return; }
+    if (inApp) return this.guide('inapp');
+    if (this.ios()) return this.guide('ios');
+    cta && cta.classList.add('busy');
+    try {
+      const e = await this.waitEvt(1500);
+      if (e) {
+        window.__lumiBIP = null;                                   // ใช้ได้ครั้งเดียว
+        await e.prompt();
+        const c = await e.userChoice.catch(() => ({}));
+        if (c.outcome === 'accepted') { this.installedNow = true; this.paint(); toast('กำลังติดตั้งแอพ… ✨'); }
+        else toast('ยกเลิกการติดตั้ง — แตะ “ติดตั้งแอพ” ได้ใหม่ทุกเมื่อ');
+        return;
+      }
+      if ('install' in navigator && typeof navigator.install === 'function') {   // Web Install API (เบราว์เซอร์ใหม่)
+        try { await navigator.install(); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+      }
+      this.guide(this.macSafari() ? 'macsafari' : this.firefox() ? 'firefox' : this.android() ? 'android' : 'desktop');
+    } finally { cta && cta.classList.remove('busy'); }
+  },
+  guide(kind) {
+    const k = (ic, t) => `<span class="k">${ic ? icon(ic) : ''}${t}</span>`;
+    const ipad = this.ios() && !/iPhone|iPod/.test(this.ua);
+    const G = {
+      ios: { t: 'เพิ่มลงหน้าจอโฮม', d: 'iPhone / iPad ให้ติดตั้งผ่านเมนูแชร์ของ Safari (Apple ไม่อนุญาตให้เว็บติดตั้งเอง) — ใช้เวลาไม่ถึง 10 วินาที', s: [
+        `แตะปุ่มแชร์ ${k('share', 'แชร์')} ${ipad ? 'มุมขวาบน' : 'ด้านล่างของจอ'} (ลูกศรชี้ให้แล้ว)`, `เลื่อนลงแล้วแตะ ${k('plus', 'เพิ่มไปยังหน้าจอโฮม')}`, `แตะ ${k('', 'เพิ่ม')} มุมขวาบน — ไอคอนสมุดโน้ตจะอยู่บนหน้าจอทันที`],
+        pointer: ipad ? 'top' : 'bottom' },
+      android: { t: 'ติดตั้งแอพ', d: 'เบราว์เซอร์ยังไม่พร้อมติดตั้งอัตโนมัติ — ทำตามนี้ได้เลย', s: [`แตะเมนู ${k('moreV', '')} มุมขวาบนของเบราว์เซอร์`, `เลือก ${k('download', 'ติดตั้งแอป')} หรือ ${k('plus', 'เพิ่มลงในหน้าจอหลัก')}`, `แตะ ${k('', 'ติดตั้ง')} เพื่อยืนยัน`] },
+      desktop: { t: 'ติดตั้งแอพ', d: 'ถ้ายังไม่มีหน้าต่างติดตั้งขึ้นมา ทำตามนี้ได้เลย', s: [`คลิกไอคอน ${k('download', 'ติดตั้ง')} ท้ายช่องที่อยู่เว็บ (Chrome / Edge)`, `หรือเปิดเมนู ${k('more', '')} → ${k('', 'บันทึกและแชร์ / แอป')} → ${k('', 'ติดตั้ง “สมุดโน้ต”')}`, `กด ${k('', 'ติดตั้ง')} — แอพจะเปิดในหน้าต่างของตัวเองและมีไอคอนบนเดสก์ท็อป`] },
+      macsafari: { t: 'เพิ่มลง Dock', d: 'Safari บน Mac ติดตั้งเป็นแอพได้จากเมนู', s: [`เปิดเมนู ${k('', 'ไฟล์ (File)')} บนแถบเมนูด้านบน`, `เลือก ${k('plus', 'เพิ่มไปที่ Dock (Add to Dock)')}`, `กด ${k('', 'เพิ่ม')} — ไอคอนสมุดโน้ตจะอยู่ใน Dock และ Launchpad`] },
+      firefox: { t: 'ติดตั้งแอพ', d: 'Firefox บนคอมพิวเตอร์ยังติดตั้งเว็บแอพไม่ได้', s: [`คัดลอกลิงก์ ${k('', this.PAGES.replace(/^https:\/\//, ''))}`, `เปิดด้วย ${k('', 'Chrome')} หรือ ${k('', 'Edge')} หรือ ${k('', 'Safari')}`, `แตะ ${k('download', 'ติดตั้งแอพ')} ที่หน้านี้อีกครั้ง`], copy: true },
+      inapp: { t: 'เปิดในเบราว์เซอร์ก่อน', d: 'เบราว์เซอร์ในแอพแชต/โซเชียลติดตั้งแอพไม่ได้', s: [`แตะเมนู ${k('more', '')} หรือ ${k('share', '')} ของหน้านี้`, `เลือก ${k('', this.ios() ? 'เปิดใน Safari' : 'เปิดในเบราว์เซอร์')}`, `แตะ ${k('download', 'ติดตั้งแอพ')} อีกครั้ง`], copy: true },
+      hosted: { t: 'ติดตั้งจากลิงก์หลัก', d: 'หน้านี้เปิดผ่าน Google Apps Script ซึ่งติดตั้งเป็นแอพไม่ได้ — เปิดลิงก์หลักแล้วติดตั้งจากที่นั่น (ข้อมูลซิงค์ผ่าน Google Sheets เหมือนเดิม)', s: [`แตะ ${k('arrowRight', 'เปิดลิงก์หลัก')} ด้านล่าง`, `ยืนยันการเชื่อมต่อเซิร์ฟเวอร์ (ครั้งเดียว) แล้วเข้าสู่ระบบ`, `แตะ ${k('download', 'ติดตั้งแอพ')} ที่หน้าเข้าสู่ระบบ`], open: true },
+      file: { t: 'ติดตั้งแอพ', d: 'ไฟล์ที่เปิดจากเครื่องติดตั้งเป็นแอพไม่ได้ — ใช้ลิงก์ออนไลน์แทน', s: [`แตะ ${k('arrowRight', 'เปิดลิงก์หลัก')} ด้านล่าง`, `แตะ ${k('download', 'ติดตั้งแอพ')} ที่หน้าเข้าสู่ระบบ`], open: true }
+    }[kind];
+    const foot = [];
+    if (G.copy) foot.push(h('button', { class: 'btn', html: icon('copy') + 'คัดลอกลิงก์', onclick: () => { navigator.clipboard && navigator.clipboard.writeText(this.PAGES).then(() => toast('คัดลอกลิงก์แล้ว'), () => toast(this.PAGES)); } }));
+    if (G.open) {
+      let api = ''; try { api = Backend.mode() === 'gas' ? Updater.execUrl() : ''; } catch (e) {}
+      foot.push(h('a', { class: 'btn primary', href: this.PAGES + (api ? '#api=' + encodeURIComponent(api) : ''), target: '_blank', rel: 'noopener', html: icon('arrowRight') + 'เปิดลิงก์หลัก' }));
+    } else foot.push(h('button', { class: 'btn primary', onclick: () => md.close() }, 'เข้าใจแล้ว'));
+    const body = h('div', { class: 'col', html: `<div class="ins-hero"><span class="ic-art"></span><div class="small muted">${esc(G.d)}</div></div><ol class="ins-steps">${G.s.map(x => `<li><div>${x}</div></li>`).join('')}</ol>` });
+    let ptr = null;
+    const md = modal({ title: G.t, icon: 'download', body, foot, cls: 'ins-modal', onClose: () => ptr && ptr.remove() });
+    md.el.parentElement.classList.add('ins-scrim');
+    if (G.pointer) { ptr = h('div', { class: 'ins-pointer' + (G.pointer === 'top' ? ' top' : ''), 'aria-hidden': 'true' }, G.pointer === 'top' ? '👆' : '👇'); document.body.append(ptr); }
+  }
+};
+
+/* =====================================================================
    App — boot, sign-in, background sync
    ===================================================================== */
 const App = {
   syncTimer: null,
   async boot() {
     hydrateIcons(); Theme.apply();
-    if ('serviceWorker' in navigator && false) navigator.serviceWorker.register('sw.js');
-    AuthView.init(); Lib.init(); Editor.init(); GlobalDrop.init(); Updater.init(); Palette.init(); A11y.init(); this.ripples();
+    this.registerSW();
+    AuthView.init(); Install.init(); Lib.init(); Editor.init(); GlobalDrop.init(); Updater.init(); Palette.init(); A11y.init(); this.ripples();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => this.loadExtraFonts(), { timeout: 4000 });
     Bus.on('authExpired', () => { if (!Auth.session || Auth.session.mode === 'local') return; toast('เซสชันหมดอายุ — กรุณาเข้าสู่ระบบอีกครั้ง', 'err', 4000); this.logout(true); });
     document.addEventListener('visibilitychange', () => { if (!Auth.session) return; if (document.hidden) { Editor.doc && Editor.save(); Store.persistDirty.flush && Store.persistDirty.flush(); if (Sync.hasDirty()) Sync.run({ pull: false }); } else Sync.run(); });
@@ -5286,15 +5471,25 @@ const App = {
     // ขอพื้นที่จัดเก็บถาวร กันเบราว์เซอร์ล้าง IndexedDB เอง (Firefox จะถามผู้ใช้ จึงข้าม — เปิดเองได้ในตั้งค่า → ข้อมูล)
     if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
     if (Backend.mode() !== 'local') { const first = !Store.items.size || !(await IDB.get('kv', 'lastPull')); Sync.run().then(() => first && Lib.render()); }
-    clearInterval(this.syncTimer); this.syncTimer = setInterval(() => { if (Auth.session && !document.hidden && Backend.mode() !== 'local' && !Sync.running) Sync.run(); }, 45000);
+    clearTimeout(this.syncTimer);
+    // ซิงค์เป็นระยะแบบสุ่มเหลื่อมเวลา (40–55 วิ) — หลายคน/หลายเครื่องจะไม่ยิงเข้าเซิร์ฟเวอร์พร้อมกัน
+    const tick = () => { this.syncTimer = setTimeout(() => { if (Auth.session && !document.hidden && Backend.mode() !== 'local' && !Sync.running) Sync.run(); if (Auth.session) tick(); }, 40000 + Math.random() * 15000); };
+    tick();
     if (localStorage.getItem('lumi.pomoFloat')) Pomo.toggleFloat(true);
     const last = sessionStorage.getItem('lumi.lastDoc'); if (last && Store.get(last) && !Store.get(last).trashed) Editor.open(last);
+    if (/[?&]go=search\b/.test(location.search)) { history.replaceState(null, '', location.pathname); setTimeout(() => Palette.open(), 350); }   // ทางลัดจากไอคอนแอพ
   },
   /* ฟอนต์ลายมือ/ตกแต่งสำหรับกล่องข้อความ — โหลดเบื้องหลัง ไม่ให้หน้าแรกช้า */
+  /* Service worker: เปิดแอพเร็วขึ้น + ใช้ออฟไลน์ได้ + ทำให้ติดตั้งเป็นแอพได้ (เฉพาะเว็บหลัก ไม่ใช่ Apps Script) */
+  registerSW() {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext || Install.hosted()) return;
+    const go = () => navigator.serviceWorker.register('sw.js', { scope: './' }).catch(e => console.warn('sw', e));
+    document.readyState === 'complete' ? setTimeout(go, 800) : window.addEventListener('load', () => setTimeout(go, 800), { once: true });
+  },
   loadExtraFonts() {
     if (this._xf) return this._xf;
     const m = $('meta[name="lumi-extra-fonts"]'); if (!m) return (this._xf = Promise.resolve());
-    return (this._xf = new Promise(res => { const l = h('link', { rel: 'stylesheet', href: m.content }); l.onload = l.onerror = () => res(); document.head.append(l); setTimeout(res, 6000); }));
+    return (this._xf = new Promise(res => { const l = h('link', { rel: 'stylesheet', href: m.content, crossorigin: '' }); l.onload = l.onerror = () => res(); document.head.append(l); setTimeout(res, 6000); }));
   },
   /* ระลอกแสงตอนแตะปุ่ม (ไม่ทำในพื้นที่เขียน เพื่อให้ปากกาตอบสนองไวที่สุด) */
   ripples() {
@@ -5336,7 +5531,7 @@ const App = {
       await Sync.run();
       if (Sync.hasDirty() && !await confirmBox('ยังซิงค์ไม่ครบ', 'มีข้อมูลบางส่วนยังไม่ได้ซิงค์ขึ้น Google Sheets — ข้อมูลจะยังอยู่ในเครื่องนี้และซิงค์ให้เมื่อเข้าสู่ระบบครั้งหน้า ต้องการออกจากระบบหรือไม่?', 'ออกจากระบบ')) return;
     }
-    clearInterval(this.syncTimer); clearTimeout(Sync.timer); Store.persistDirty.flush && Store.persistDirty.flush();
+    clearTimeout(this.syncTimer); clearTimeout(Sync.timer); Store.persistDirty.flush && Store.persistDirty.flush();
     sessionStorage.removeItem('lumi.lastDoc'); Auth.logout(); IDB.close(); Store.items.clear(); $('#pomoFloat').classList.add('hidden');
     $('#authPass').value = ''; $('#authPass2').value = ''; AuthView.tab = 'login'; AuthView.show(); Theme.apply(); this.net(); Palette.close();
   }
