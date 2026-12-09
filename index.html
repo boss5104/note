@@ -32,7 +32,8 @@ addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__l
   --radius:16px; --radius-sm:10px; --radius-lg:24px;
   --ease:cubic-bezier(.2,.8,.2,1);
   --top-h:58px;
-  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  /* 2.10.1 — iPadOS/iOS 26 วาดเบลอนุ่ม ๆ ใต้แถบสถานะเลยลงมาเล็กน้อย → เว้นที่เพิ่ม (สูงสุด 16px เฉพาะเมื่อมีแถบสถานะ) ให้แถบเครื่องมือพ้นเขตเบลอ คมชัดเต็มที่ */
+  --safe-t0:env(safe-area-inset-top,0px); --safe-t:calc(var(--safe-t0) + min(var(--safe-t0), 16px)); --safe-b:env(safe-area-inset-bottom,0px);
 }
 html[data-theme="light"]{
   --bg:#f4f6fa; --bg2:#eceff6; --surface:#ffffff; --surface2:#f7f9fc; --surface3:#eef2f8;
@@ -1714,7 +1715,7 @@ body.bulk-on #toasts{bottom:calc(92px + var(--safe-b))}
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.10.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', APP_VERSION: '2.10.1', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -3944,9 +3945,10 @@ const Editor = {
     st.addEventListener('pointercancel', e => this.pUp(e, true));
     st.addEventListener('lostpointercapture', e => { if (this.act && this.act.id === e.pointerId) this.pUp(e, true); });
     const noTouchDefault = e => { if (!e.target.closest('.editing, input, select, textarea, .selbar, .textbar, .ruler-tools, button')) e.preventDefault(); };
+    this.initTouch();
     st.addEventListener('touchstart', noTouchDefault, { passive: false }); st.addEventListener('touchmove', noTouchDefault, { passive: false });
     st.addEventListener('wheel', e => this.onWheel(e), { passive: false });
-    ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => st.addEventListener(n, e => { e.preventDefault(); if (n === 'gesturestart') this._gs = { z: this.view.z }; else if (n === 'gesturechange' && this._gs && !this.pinch) { const r = st.getBoundingClientRect(); this.zoomAt(e.clientX - r.left, e.clientY - r.top, this._gs.z * e.scale / this.view.z); } }, { passive: false }));
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => st.addEventListener(n, e => this.onGesture(n, e), { passive: false }));
     st.addEventListener('contextmenu', e => e.preventDefault());
     st.addEventListener('dblclick', e => { const o = e.target.closest('.obj.text'); if (o) { const f = this.findObj(o.dataset.id); if (f) this.editText(f.L, f.o); } });
     new ResizeObserver(() => { if (this.doc) this.resize(); }).observe(st);
@@ -4215,14 +4217,16 @@ const Editor = {
       if ((e.width > 50 && e.height > 50) && this.penSeen) return; // palm
     }
     if (this._inertia) { cancelAnimationFrame(this._inertia); this._inertia = 0; if (this.gesture && !this.pinch) { this.gesture = false; this.render(); } }
-    if (type === 'pen') this.lastPen = now(); else if (type === 'touch') this.tapDown(e.pointerId, x, y);
+    if (type === 'pen') this.lastPen = now(); else if (type === 'touch' && !this.touchEv) this.tapDown(e.pointerId, x, y);
     this.ptrs.set(e.pointerId, { x, y, sx: x, sy: y, type, t: now() });
+    if (type === 'touch' && this.pinch && this.pinch.src === 'touch') return;   // สองนิ้วกำลังทำงานผ่าน touch events
     const touches = [...this.ptrs.entries()].filter(([, p]) => p.type === 'touch');
     if (type === 'touch' && touches.length >= 2) {
       if (this.act) { if (this.act.cancel && now() - this.act.t0 < 400) this.act.cancel(); else this.act.end && this.act.end(); this.act = null; }
       if (Rulers.touchRotate(touches)) return;
       return this.startPinch(touches);
     }
+    if (type === 'touch' && this._gs && this._gs.moved) return;
     if (this.act) return;
     if (this.editing) this.finishText();
     let tool = this.tool;
@@ -4252,14 +4256,15 @@ const Editor = {
     const p = this.ptrs.get(e.pointerId);
     if (!p) { if (this.tool === 'eraser' && e.pointerType !== 'touch' && !this.act) this.eraserCursor(...this.pt(e)); return; }
     [p.x, p.y] = this.pt(e);
-    if (p.type === 'touch') this.tapMove(e.pointerId, p.x, p.y);
+    if (p.type === 'touch' && !this.touchEv) this.tapMove(e.pointerId, p.x, p.y);
     /* รวมการขยับของทั้งสองนิ้วในเฟรมเดียวกันก่อนคำนวณ (นิ้วหนึ่งขยับก่อนอีกนิ้ว ≠ การกางนิ้วซูม) */
-    if (this.pinch && p.type === 'touch') { e.preventDefault(); if (!this._pinRaf) this._pinRaf = requestAnimationFrame(() => { this._pinRaf = 0; if (this.pinch) this.pinch.rot ? Rulers.touchRotateMove() : this.movePinch(); }); return; }
-    if (this.act && this.act.id === e.pointerId && this.act.move) { e.preventDefault(); this.act.move(e, p.x, p.y); }
+    if (this.pinch && p.type === 'touch') { e.preventDefault(); if (this.pinch.src === 'touch') return; if (!this._pinRaf) this._pinRaf = requestAnimationFrame(() => { this._pinRaf = 0; if (this.pinch) this.pinch.rot ? Rulers.touchRotateMove() : this.movePinch(); }); return; }
+    if (this.act && this.act.id === e.pointerId && this.act.move) { e.preventDefault(); if (p.type === 'touch' && this._gs && this._gs.moved && !this.pinch) return; this.act.move(e, p.x, p.y); }
   },
   pUp(e, cancel) {
     const p = this.ptrs.get(e.pointerId); this.ptrs.delete(e.pointerId);
-    if (e.pointerType === 'touch') this.tapUp(e.pointerId, cancel);
+    if (e.pointerType === 'touch' && !this.touchEv) this.tapUp(e.pointerId, cancel);
+    if (this.pinch && p && p.type === 'touch' && this.pinch.src === 'touch') return;
     if (this.pinch && p && p.type === 'touch') { const left = [...this.ptrs.values()].filter(q => q.type === 'touch').length; if (left < 2) this.endPinch(); return; }
     if (this.act && this.act.id === e.pointerId) { const a = this.act; this.act = null; try { a.end && a.end(e, cancel); } catch (err) { console.error(err); } }
     if (this.tool === 'eraser' && e.pointerType !== 'touch') this.clearLive();
@@ -4307,7 +4312,7 @@ const Editor = {
     cancelAnimationFrame(this._inertia); this.gesture = true; this.clearLive();
   },
   movePinch() {
-    const P = this.pinch, pts = P.ids.map(id => this.ptrs.get(id)).filter(Boolean); if (pts.length < 2) return;
+    const P = this.pinch, pts = P.ids.map(id => P.src === 'touch' ? this._tpm.get(id) : this.ptrs.get(id)).filter(Boolean); if (pts.length < 2) return;
     const [a, b] = pts, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, d = Math.hypot(a.x - b.x, a.y - b.y);
     P.c = [cx, cy];
     /* 2.10 — สองนิ้วลากกระดาษได้อิสระ: ล็อกการซูมไว้จนกว่าจะกาง/หุบนิ้วชัด ๆ (ลากเฉย ๆ ไม่ซูมเพี้ยน) + จำความเร็วไว้ไถต่อ */
@@ -4329,6 +4334,78 @@ const Editor = {
     /* ไถต่อเนื่องหลังปล่อยนิ้ว (เหมือนเลื่อนกระดาษจริง) */
     if (P && P.c && !this.spreads && now() - P.lt < 80 && Math.hypot(P.vx, P.vy) > 0.25) {
       let px = P.vx * 16, py = P.vy * 16; this.gesture = true;
+      const step = () => { px *= 0.94; py *= 0.94; this.setView(this.view.x + px, this.view.y + py); if (Math.hypot(px, py) > 0.35) this._inertia = requestAnimationFrame(step); else { this.gesture = false; this.render(); } };
+      this._inertia = requestAnimationFrame(step); return;
+    }
+    this.render();
+  },
+  /* 2.10.1 — สองนิ้วบน iPad: ใช้ touch events เป็นหลัก (ได้ตำแหน่งทั้งสองนิ้วพร้อมกันในเหตุการณ์เดียว เชื่อถือได้ที่สุดบน Safari)
+     ลากสองนิ้ว = เลื่อนกระดาษอิสระทุกทิศ (ขึ้น/ลง/ซ้าย/ขวา) • กาง/หุบนิ้ว = ย่อ/ขยาย • เคาะสองนิ้วสองครั้ง = เลิกทำ */
+  initTouch() {
+    const st = this.stage; if (!('ontouchstart' in window) || !window.TouchEvent) return;
+    this.touchEv = true; this._tpm = new Map();
+    const skip = e => e.target && e.target.closest && e.target.closest('.editing, input, select, textarea, .selbar, .textbar, .ruler-tools, .pop');
+    const fingers = list => [...list].filter(t => t.touchType !== 'stylus');
+    const upd = e => { const r = st.getBoundingClientRect(); this._tpm.clear(); fingers(e.touches).forEach(t => this._tpm.set('t' + t.identifier, { x: t.clientX - r.left, y: t.clientY - r.top })); return r; };
+    const engage = () => {
+      const F = [...this._tpm.entries()], P = this.pinch;
+      if (F.length < 2 || (P && P.rot) || (this.act && this.act.pen) || !this.data) return false;
+      if (P && P.src === 'touch' && P.ids.every(id => this._tpm.has(id))) return true;
+      const a = this.act; if (a && !a.pen) { this.act = null; try { if (a.cancel && now() - a.t0 < 400) a.cancel(); else a.end && a.end(null, true); } catch (err) {} }
+      cancelAnimationFrame(this._inertia); if (this._pinRaf) { cancelAnimationFrame(this._pinRaf); this._pinRaf = 0; }
+      this.startPinch(F.slice(0, 2)); this.pinch.src = 'touch'; return true;
+    };
+    st.addEventListener('touchstart', e => {
+      if (skip(e)) return; const r = upd(e);
+      fingers(e.changedTouches).forEach(t => this.tapDown('t' + t.identifier, t.clientX - r.left, t.clientY - r.top));
+      engage();
+    }, { passive: false });
+    st.addEventListener('touchmove', e => {
+      if (skip(e)) return; const r = upd(e);
+      fingers(e.changedTouches).forEach(t => this.tapMove('t' + t.identifier, t.clientX - r.left, t.clientY - r.top));
+      if (engage() && this.pinch && this.pinch.src === 'touch') { e.preventDefault(); if (!this._pinRaf) this._pinRaf = requestAnimationFrame(() => { this._pinRaf = 0; if (this.pinch && this.pinch.src === 'touch') this.movePinch(); }); }
+    }, { passive: false });
+    const end = cancel => e => {
+      upd(e);
+      fingers(e.changedTouches).forEach(t => this.tapUp('t' + t.identifier, cancel));
+      const P = this.pinch; if (!P || P.src !== 'touch') return;
+      if (this._tpm.size >= 2) { if (!P.ids.every(id => this._tpm.has(id))) { this.startPinch([...this._tpm.entries()].slice(0, 2)); this.pinch.src = 'touch'; } return; }
+      if (this._pinRaf) { cancelAnimationFrame(this._pinRaf); this._pinRaf = 0; }
+      this.endPinch();
+    };
+    st.addEventListener('touchend', end(false), { passive: false }); st.addEventListener('touchcancel', end(true), { passive: false });
+  },
+  /* 2.10.1 — iPad/iPhone (Safari): ท่าสองนิ้วของระบบ (gesture*) — เดิมใช้ซูมอย่างเดียว ตอนนี้ลากเลื่อนกระดาษได้ด้วย
+     ใช้เมื่อเส้นทาง pointer สองนิ้วไม่ทำงาน (Safari ยกเลิก pointer ของนิ้ว / นิ้วถูกมองว่าเป็นฝ่ามือ) */
+  onGesture(n, e) {
+    e.preventDefault(); if (!this.data) return;
+    const r = this.stage.getBoundingClientRect(), cx = (e.clientX || 0) - r.left, cy = (e.clientY || 0) - r.top;
+    if (n === 'gesturestart') {
+      this._gs = { z0: this.view.z, s0: e.scale || 1, w0: this.toWorld(cx, cy), c0: [cx, cy], c: [cx, cy], lc: [cx, cy], lt: now(), vx: 0, vy: 0, zoomOn: false, moved: false };
+      cancelAnimationFrame(this._inertia);
+      return;
+    }
+    const G = this._gs; if (!G) return;
+    if (n === 'gesturechange') {
+      if (this.pinch) return;                                   // เส้นทาง touch / pointer ทำงานอยู่แล้ว
+      if (!G.moved) {                                           // ครั้งแรก: หยุดการลาก/เขียนด้วยนิ้วเดียวที่ค้างอยู่ ไม่ให้ชนกัน
+        const a = this.act; if (a && !a.pen) { this.act = null; try { if (a.cancel && now() - a.t0 < 400) a.cancel(); else a.end && a.end(null, true); } catch (err) {} }
+        this.clearLive(); G.moved = true;
+      }
+      this.gesture = true;
+      const t = now(), dt = Math.max(1, t - G.lt); G.vx = G.vx * 0.3 + (cx - G.lc[0]) / dt * 0.7; G.vy = G.vy * 0.3 + (cy - G.lc[1]) / dt * 0.7; G.lc = [cx, cy]; G.lt = t; G.c = [cx, cy];
+      const sc = e.scale || 1;
+      if (!G.zoomOn && Math.abs(sc / G.s0 - 1) > 0.1) { G.zoomOn = true; G.s0 = sc; G.z0 = this.view.z; G.w0 = this.toWorld(cx, cy); }
+      const z = clamp(G.zoomOn ? G.z0 * sc / G.s0 : G.z0, this.zMin(), this.isWB ? 10 : 8);
+      this.view.z = z; this.view.x = cx - G.w0[0] * z; this.view.y = cy - G.w0[1] * z; this.clampView(); this.applyView(); this.requestRender();
+      return;
+    }
+    /* gestureend */
+    this._gs = null; if (this.pinch || !G.moved) return;
+    this.gesture = false;
+    if (this.spreads && !G.zoomOn) { const dx = G.c[0] - G.c0[0], dy = G.c[1] - G.c0[1]; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.3) { this.view = this.bookHome(); this.applyView(); this.render(); return this.flipTo(this.bookSp + (dx < 0 ? 1 : -1)); } }
+    if (!this.spreads && now() - G.lt < 80 && Math.hypot(G.vx, G.vy) > 0.25) {
+      let px = G.vx * 16, py = G.vy * 16; this.gesture = true;
       const step = () => { px *= 0.94; py *= 0.94; this.setView(this.view.x + px, this.view.y + py); if (Math.hypot(px, py) > 0.35) this._inertia = requestAnimationFrame(step); else { this.gesture = false; this.render(); } };
       this._inertia = requestAnimationFrame(step); return;
     }
@@ -7653,11 +7730,11 @@ const WhatsNew = {
   title: 'ขีดฆ่าเพื่อลบ • สองนิ้วลากอิสระ • เลือกได้หลายแบบ • เมนูใหม่',
   items: [
     ['✍️', 'ขีดฆ่า = ลบ', 'เขียนเส้นซิกแซกกลับไปกลับมาทับคำที่เขียนผิด (ปากกา/ดินสอ) คำนั้นจะจางหายไปเอง • เลิกทำได้ • ปิดได้ใน ตั้งค่า → การเขียน'],
-    ['🖐️', 'สองนิ้วลากกระดาษได้อิสระ', 'ลากสองนิ้วเลื่อนได้ทุกทิศ ไม่ซูมเพี้ยนตอนลาก (ซูมเมื่อกาง/หุบนิ้วชัด ๆ) • ปล่อยนิ้วแล้วไถต่อนุ่ม ๆ • เลื่อนไปขอบได้ไกลขึ้น'],
+    ['🖐️', 'สองนิ้วบน iPad: ย่อ/ขยาย + ลากอิสระ', 'ลากสองนิ้วเลื่อนกระดาษขึ้น/ลง/ซ้าย/ขวาได้อิสระ (2.10.1 แก้ให้ใช้ได้จริงบน iPad) • กาง/หุบนิ้ว = ย่อ/ขยาย • ปล่อยนิ้วแล้วไถต่อนุ่ม ๆ'],
     ['👆', 'เคาะสองนิ้วสองครั้ง = เลิกทำ', 'กันเผลอแตะครั้งเดียวตอนวางมือหรือเลื่อนหน้า • แตะสามนิ้ว = ทำซ้ำ เหมือนเดิม'],
     ['⬚', 'เลือกได้หลายรูปแบบ', 'เครื่องมือเลือกและบ่วงเลือก: สี่เหลี่ยม / วงกลม / อิสระตามปากกา (Shift = จัตุรัส/วงกลมพอดี) • แตะลายมือเพื่อเลือกเส้นนั้น'],
     ['🖋️', 'ลายเส้นคมที่สุด', 'ตอนเขียนเส้นไม่แตกเป็นท่อน ๆ อีก • โค้งละเอียดขึ้น 2 เท่า • บิตแมปตรงพิกเซลจอแบบ 1:1'],
-    ['🔍', 'ด้านบนคมชัด', 'แถบย่อยด้านบนไม่เบลอแล้ว (ตัวหนังสือตรงพิกเซลพอดี พื้นทึบ ไม่มีหมอกทับหัวกระดาษ)'],
+    ['🔍', 'ด้านบนคมชัด', 'แถบเครื่องมือขยับลงพ้นเขตเบลอใต้แถบสถานะของ iPad • แถบย่อยตัวหนังสือตรงพิกเซล พื้นทึบ ไม่มีหมอกทับหัวกระดาษ'],
     ['✨', 'เมนูแบบใหม่', 'ปุ่มลัดแบบไทล์ หัวข้อหมวด ไอคอนในกล่องสี คำอธิบายสั้น ๆ ป้ายคีย์ลัด • ใช้ลูกศรขึ้น/ลงเลือกได้']
   ],
   prev: ['2.9 — คมชัดเหมือน Word • แท็บเอกสาร • ดูหลายหน้า', ['ตัวพิมพ์คมเหมือน Word และลายมือละเอียดขึ้น 4 เท่า', 'แท็บเอกสารสลับได้เหมือนเบราว์เซอร์', 'ดูหน้าเดียว / 2 / 3 / 4 หน้า และแบบหนังสือพลิกหน้า', 'ย้าย / ฝัง / ล็อกแถบเครื่องมือ • Esc เพื่อออก']],
