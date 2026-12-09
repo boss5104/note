@@ -207,6 +207,20 @@ svg.i.sm{width:16px;height:16px} svg.i.lg{width:24px;height:24px}
 .auth-hero h1{font-family:var(--font-display);font-size:clamp(38px,5vw,64px);line-height:1.12;margin:0 0 16px;font-weight:700}
 .auth-hero h1 em{font-style:italic;color:#bfe0ff}
 .auth-hero p{opacity:.86;font-size:17px;max-width:520px;margin:0}
+.hero-typer{position:relative;font-size:clamp(19px,1.9vw,24px);line-height:1.5;max-width:560px;min-height:2.2em;padding:4px 0 8px;font-weight:500}
+.hero-typer::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:2px dashed rgba(191,224,255,.4)}
+.hero-typer .ht-lead{opacity:.82}
+.ht-ink{position:relative;display:inline-block;isolation:isolate;white-space:nowrap;font-family:var(--font-display);font-weight:700;color:#fff;padding:0 4px}
+.ht-ink::before{content:"";position:absolute;left:-2px;right:-2px;bottom:.1em;height:.45em;border-radius:4px 10px 6px 12px;background:linear-gradient(100deg,rgba(255,206,64,.92),rgba(255,138,101,.85));transform:scaleX(0) skewX(-8deg);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:-1}
+.ht-ink.done::before{transform:scaleX(1) skewX(-8deg)}
+.ht-caret{position:relative;display:inline-block;width:2px;height:1.05em;margin-left:3px;vertical-align:-.15em;background:#bfe0ff;border-radius:2px;animation:htBlink 1s steps(1) infinite}
+.ht-caret::before{content:"✏️";position:absolute;left:-2px;top:-1.1em;font-style:normal;font-size:.72em;transform:rotate(8deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.ht-ink.typing .ht-caret{animation:none}
+@keyframes htBlink{50%{opacity:0}}
+.hero-book{cursor:pointer}
+.hero-book span{transition:box-shadow .2s}
+.hero-book.picked span{box-shadow:0 0 0 2px #ffe066}
+@media (prefers-reduced-motion:reduce){.ht-caret{animation:none}.ht-ink::before{transition:none}}
 .auth-feats{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .auth-feats span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);padding:6px 12px;border-radius:999px;font-size:13px}
 .hero-books{position:relative;height:260px;z-index:1}
@@ -991,7 +1005,7 @@ html[data-dark="1"] .main::before,html[data-dark="1"] .main::after{opacity:.42}
     <div class="brand"><div class="brand-mark" data-icon="logo"></div>สมุดโน้ตของฉัน</div>
     <div style="position:relative;z-index:1">
       <h1>สมุดโน้ต<em>ของฉัน</em></h1>
-      <p>จดเลคเชอร์ให้สวย อ่านแล้วอยากเรียน — รองรับ Apple Pencil, เอกสาร PDF / Word / Excel, ไวท์บอร์ดไม่สิ้นสุด และซิงค์ข้อมูลไว้ใน Google Sheets ของคุณเอง</p>
+      <div class="hero-typer" id="heroTyper" aria-hidden="true"><span class="ht-lead">วันนี้จะจด</span> <span class="ht-ink"><span class="ht-word" id="heroWord">สรุปชีววิทยา 🌿</span><i class="ht-caret"></i></span></div>
       <div class="auth-feats"><span>✍️ Apple Pencil</span><span>📄 PDF / Word / Excel</span><span>🎨 ธีม 13 แบบ</span><span>☁️ ซิงค์อัตโนมัติ</span><span>🔒 แยกข้อมูลรายบัญชี</span></div>
     </div>
     <div class="hero-books">
@@ -1102,7 +1116,7 @@ html[data-dark="1"] .main::before,html[data-dark="1"] .main::after{opacity:.42}
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.5.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', APP_VERSION: '2.5.1', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -1994,6 +2008,35 @@ function stickerDef(key) {
 /* =====================================================================
    Auth view
    ===================================================================== */
+/* หน้าเข้าสู่ระบบ: ข้อความพิมพ์เองทีละตัว + ไฮไลต์ปากกาเน้นข้อความ (แตะสมุดด้านล่างเพื่อเปลี่ยนวิชา) */
+const HeroTyper = {
+  words: ['สรุปชีววิทยา 🌿', 'สูตรแคลคูลัส ∫', 'ไทม์ไลน์ประวัติศาสตร์ 📜', 'ศัพท์ English ✨', 'ไอเดียบนไวท์บอร์ด 💡', 'โน้ตบน PDF ของอาจารย์ 📄', 'Mind map ก่อนสอบ 🧠', 'ด้วย Apple Pencil ✍️'],
+  i: 0, t: 0,
+  init() {
+    this.ink = $('#heroTyper .ht-ink'); this.el = $('#heroWord'); if (!this.ink || !this.el) return;
+    this.rm = matchMedia('(prefers-reduced-motion: reduce)');
+    this.seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+    const books = $$('#authView .hero-book');
+    books.forEach(b => b.onclick = () => { books.forEach(x => x.classList.toggle('picked', x === b)); this.play(b.textContent.trim()); });
+    this.ink.classList.add('done'); this.schedule(2600);
+  },
+  chars(s) { return this.seg ? Array.from(this.seg.segment(s), x => x.segment) : Array.from(s); },
+  live() { return !document.hidden && !$('#authView').classList.contains('hidden') && !!$('#heroTyper').offsetParent; },
+  schedule(ms) { clearTimeout(this.t); this.t = setTimeout(() => this.live() ? this.play(this.words[this.i = (this.i + 1) % this.words.length]) : this.schedule(1500), ms); },
+  play(word) {
+    clearTimeout(this.t); const ink = this.ink, el = this.el;
+    if (this.rm.matches) { el.textContent = word; ink.classList.add('done'); return this.schedule(3200); }
+    ink.classList.remove('done'); ink.classList.add('typing');
+    const cur = this.chars(el.textContent), target = this.chars(word);
+    const type = n => {
+      el.textContent = target.slice(0, n).join('');
+      if (n < target.length) this.t = setTimeout(() => type(n + 1), 55 + Math.random() * 70);
+      else { ink.classList.remove('typing'); ink.classList.add('done'); this.schedule(2800); }
+    };
+    const erase = () => { if (cur.length) { cur.pop(); el.textContent = cur.join(''); this.t = setTimeout(erase, 26); } else type(1); };
+    this.t = setTimeout(erase, 260);
+  }
+};
 const AuthView = {
   tab: 'login',
   init() {
@@ -5701,7 +5744,7 @@ const App = {
   async boot() {
     hydrateIcons(); Theme.apply();
     this.registerSW();
-    AuthView.init(); Install.init(); Lib.init(); Editor.init(); GlobalDrop.init(); Updater.init(); Palette.init(); A11y.init(); AutoBackup.init(); this.ripples();
+    AuthView.init(); HeroTyper.init(); Install.init(); Lib.init(); Editor.init(); GlobalDrop.init(); Updater.init(); Palette.init(); A11y.init(); AutoBackup.init(); this.ripples();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => this.loadExtraFonts(), { timeout: 4000 });
     Bus.on('authExpired', () => { if (!Auth.session || Auth.session.mode === 'local') return; toast('เซสชันหมดอายุ — กรุณาเข้าสู่ระบบอีกครั้ง', 'err', 4000); this.logout(true); });
     document.addEventListener('visibilitychange', () => { if (!Auth.session) return; if (document.hidden) { Editor.doc && Editor.save(); Store.persistDirty.flush && Store.persistDirty.flush(); if (Sync.hasDirty()) Sync.run({ pull: false }); } else Sync.run(); });
