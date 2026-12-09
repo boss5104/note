@@ -9,6 +9,9 @@
  *   5) (ไม่บังคับ) Project Settings → Script properties → ANTHROPIC_API_KEY เพื่อใช้ AI สรุปเนื้อหา
  *
  * เวอร์ชัน 2.0.0 — ลงทะเบียน/เข้าสู่ระบบแยกกัน, เก็บประวัติการเข้าระบบ, ผู้ดูแลระบบจัดการบัญชีได้ทั้งหมด
+ * เวอร์ชัน 2.4.0 — ใช้งานหลายบัญชีพร้อมกันได้ลื่น: ล็อกแยกรายบัญชี (บัญชีหนึ่งซิงค์อยู่ไม่ทำให้บัญชีอื่นรอ),
+ *   ตรวจรหัสผ่านนอกล็อก, เขียนข้อมูลเป็นชุดเดียว, เช็ก “ไม่มีอะไรเปลี่ยน” จากแคชโดยไม่ต้องเปิดชีต,
+ *   อ่านเนื้อหาระหว่างที่อุปกรณ์อื่นกำลังบันทึกได้ถูกต้องเสมอ
  *   ผู้ดูแลระบบเริ่มต้น: ชื่อผู้ใช้ boss54 (ดู README) — เข้าสู่ระบบครั้งแรกแล้วควรเปลี่ยนรหัสผ่านทันที
  *
  * โครงสร้างชีต:
@@ -23,7 +26,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.0.1';
+var SERVER_VERSION = '2.4.0';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -37,11 +40,13 @@ var INDEX_CACHE_SEC = 300;   // ใช้เมื่อเช็ก commit ล�
 
 function doGet(e) {
   var html = loadIndex_(e && e.parameter && e.parameter.refresh);
-  return HtmlService.createHtmlOutput(html)
+  var out = HtmlService.createHtmlOutput(html)
     .setTitle(APP_TITLE)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover')
     .addMetaTag('apple-mobile-web-app-capable', 'yes')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  try { out.setFaviconUrl('https://raw.githubusercontent.com/' + GH_REPO + '/' + GH_BRANCH + '/icons/favicon-64.png'); } catch (err) {}
+  return out;
 }
 
 /**
@@ -137,10 +142,10 @@ function route_(req) {
   switch (a) {
     case 'me': var me = findUser_(user); return { user: user, display: me ? me.display : user, role: me ? roleOf_(me) : 'user', url: webAppUrl_() };
     case 'pull': return pull_(user, +req.since || 0);
-    case 'push': return withLock_(function () { return push_(user, req); });
+    case 'push': return withUserLock_(user, function () { return push_(user, req); });
     case 'getContent': return { contents: getContent_(user, req.ids || []) };
     case 'getAssets': return { assets: getAssets_(user, req.ids || []) };
-    case 'purge': return withLock_(function () { return purge_(user, req.ids || []); });
+    case 'purge': return withUserLock_(user, function () { return purge_(user, req.ids || []); });
     case 'changePassword': return withLock_(function () { return changePassword_(user, req.oldHash, req.newHash); });
     case 'summarize': return summarize_(req);
   }
@@ -162,7 +167,8 @@ function ss_() {
 function sheet_(name, headers) {
   var ss = ss_(), sh = ss.getSheetByName(name);
   if (!sh) {
-    sh = ss.insertSheet(name);
+    try { sh = ss.insertSheet(name); }
+    catch (err) { SpreadsheetApp.flush(); sh = ss.getSheetByName(name); if (sh) return sh; throw err; }   // อีกคำขอสร้างไปพร้อมกันแล้ว
     sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
     sh.setFrozenRows(1);
     sh.getRange(1, 1, sh.getMaxRows(), headers.length).setNumberFormat('@');
@@ -173,11 +179,31 @@ function enc_(s) { return '~' + s; }                          // กันไม
 function dec_(v) { v = String(v == null ? '' : v); return v.charAt(0) === '~' ? v.slice(1) : v; }
 function hex_(bytes) { return bytes.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
 function sha_(s) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)); }
+/* ล็อกรวม — ใช้เฉพาะงานสั้น ๆ ที่แตะชีต Users (ลงทะเบียน/บันทึกการเข้าใช้/ผู้ดูแลระบบ) */
 function withLock_(fn) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) fail_('เซิร์ฟเวอร์ไม่ว่าง ลองใหม่อีกครั้ง', 'BUSY');
   try { return fn(); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
 }
+/* ล็อกรายบัญชี — บัญชีหนึ่งกำลังบันทึกงาน ไม่ทำให้บัญชีอื่นต้องรอ (แต่ละบัญชีมีชีตของตัวเอง)
+   จองสิทธิ์ใน CacheService ภายใต้ล็อกรวมเพียงเสี้ยววินาที; ถ้าคำขอค้าง สิทธิ์หมดอายุเองใน 5 นาที */
+var USER_LOCK_SEC = 300;
+function withUserLock_(user, fn) {
+  var cache = CacheService.getScriptCache(), key = 'lk_' + sheetKey_(user), token = Utilities.getUuid(), until = Date.now() + 45000, got = false;
+  while (!got) {
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(10000)) fail_('เซิร์ฟเวอร์ไม่ว่าง ลองใหม่อีกครั้ง', 'BUSY');
+    try { if (!cache.get(key)) { cache.put(key, token, USER_LOCK_SEC); got = true; } } finally { lock.releaseLock(); }
+    if (got) break;
+    if (Date.now() > until) fail_('อุปกรณ์อื่นของบัญชีนี้กำลังบันทึกอยู่ ลองใหม่อีกครั้ง', 'BUSY');
+    Utilities.sleep(120 + Math.floor(Math.random() * 180));
+  }
+  try { return fn(); }
+  finally { SpreadsheetApp.flush(); try { if (cache.get(key) === token) cache.remove(key); } catch (err) {} }
+}
+/* เวลาที่ข้อมูลของบัญชีเปลี่ยนล่าสุด — ให้ pull ตอบ “ไม่มีอะไรใหม่” ได้ทันทีโดยไม่ต้องเปิดชีต */
+function markChanged_(user) { try { CacheService.getScriptCache().put('chg_' + sheetKey_(user), String(Date.now()), 21600); } catch (err) {} }
+function lastChanged_(user) { try { var v = CacheService.getScriptCache().get('chg_' + sheetKey_(user)); return v ? +v : 0; } catch (err) { return 0; } }
 function sheetKey_(user) { return user.replace(/[^a-zA-Z0-9_-]/g, function (c) { return 'u' + c.charCodeAt(0).toString(16); }).slice(0, 90); }
 function rowsById_(sh, ids) {
   // ค้นหาแถวด้วย TextFinder (ไม่ต้องอ่านทั้งชีต) → { id: [rowNumbers] }
@@ -235,7 +261,6 @@ function appendUser_(u) {
   var sh = users_();
   sh.appendRow([enc_(u.user), enc_(u.display), enc_(u.salt), enc_(u.hash), enc_(String(u.created)), enc_(String(u.ver)), enc_(u.role || ''), enc_(u.status || 'active'), enc_(String(u.lastLogin || '')), enc_(String(u.logins || 0))]);
   u.row = sh.getLastRow();
-  itemsSheet_(u.user);
   return u;
 }
 function roleOf_(u) { return u && (u.user === ADMIN_USER || u.role === 'admin') ? 'admin' : 'user'; }
@@ -258,30 +283,39 @@ function touchLogin_(u) { u.prevLogin = u.lastLogin; u.lastLogin = Date.now(); u
 function login_(username, passHash) {
   username = checkInput_(username, passHash);
   var key = username.toLowerCase();
+  // ตรวจรหัสผ่าน (งานหนัก) และหน่วงเวลาเมื่อผิด นอกล็อก → คนอื่นเข้าสู่ระบบพร้อมกันได้ไม่ต้องรอ
+  var u = findUser_(key);
+  if (!u) {
+    if (key === ADMIN_USER && passHash === ADMIN_DEFAULT_HASH) return register_(username, username, passHash);
+    Utilities.sleep(400); fail_('ไม่พบบัญชี “' + username + '” — กด “ลงทะเบียน” เพื่อสร้างบัญชีใหม่', 'NOUSER');
+  }
+  if (stretch_(u.salt, passHash) !== u.hash) { Utilities.sleep(600); fail_('รหัสผ่านไม่ถูกต้อง', 'PASSWORD'); }
+  if (u.status === 'disabled') fail_('บัญชีนี้ถูกระงับการใช้งาน — ติดต่อผู้ดูแลระบบ', 'DISABLED');
   return withLock_(function () {
-    var u = findUser_(key), created = false;
-    if (!u) {
-      if (key === ADMIN_USER && passHash === ADMIN_DEFAULT_HASH) { u = appendUser_(newUser_(key, username, passHash, 'admin')); created = true; }
-      else { Utilities.sleep(400); fail_('ไม่พบบัญชี “' + username + '” — กด “ลงทะเบียน” เพื่อสร้างบัญชีใหม่', 'NOUSER'); }
-    } else if (stretch_(u.salt, passHash) !== u.hash) { Utilities.sleep(600); fail_('รหัสผ่านไม่ถูกต้อง', 'PASSWORD'); }
-    if (u.status === 'disabled') fail_('บัญชีนี้ถูกระงับการใช้งาน — ติดต่อผู้ดูแลระบบ', 'DISABLED');
-    touchLogin_(u);
-    return session_(u, created);
+    var cur = findUser_(key);                                  // อ่านใหม่ในล็อก (แถวอาจเลื่อน/ข้อมูลอาจเปลี่ยน)
+    if (!cur || cur.hash !== u.hash) fail_('บัญชีมีการเปลี่ยนแปลง กรุณาเข้าสู่ระบบใหม่', 'PASSWORD');
+    if (cur.status === 'disabled') fail_('บัญชีนี้ถูกระงับการใช้งาน — ติดต่อผู้ดูแลระบบ', 'DISABLED');
+    touchLogin_(cur);
+    return session_(cur, false);
   });
 }
 function register_(username, display, passHash) {
   username = checkInput_(username, passHash);
   var key = username.toLowerCase();
   display = String(display || '').trim().slice(0, 40) || username;
-  return withLock_(function () {
+  var isAdmin = key === ADMIN_USER;
+  if (isAdmin && passHash !== ADMIN_DEFAULT_HASH) fail_('ชื่อผู้ใช้นี้สงวนไว้สำหรับผู้ดูแลระบบ', 'RESERVED');
+  if (!isAdmin && !registerOpen_()) fail_('ผู้ดูแลระบบปิดการลงทะเบียนชั่วคราว', 'CLOSED');
+  if (findUser_(key)) fail_('ชื่อผู้ใช้ “' + username + '” ถูกใช้แล้ว — ลองชื่ออื่น หรือเข้าสู่ระบบแทน', 'EXISTS');
+  var fresh = newUser_(key, display, passHash, isAdmin ? 'admin' : '');   // hash รหัสผ่านนอกล็อก
+  var s = withLock_(function () {
     if (findUser_(key)) fail_('ชื่อผู้ใช้ “' + username + '” ถูกใช้แล้ว — ลองชื่ออื่น หรือเข้าสู่ระบบแทน', 'EXISTS');
-    var isAdmin = key === ADMIN_USER;
-    if (isAdmin && passHash !== ADMIN_DEFAULT_HASH) fail_('ชื่อผู้ใช้นี้สงวนไว้สำหรับผู้ดูแลระบบ', 'RESERVED');
-    if (!isAdmin && !registerOpen_()) fail_('ผู้ดูแลระบบปิดการลงทะเบียนชั่วคราว', 'CLOSED');
-    var u = appendUser_(newUser_(key, display, passHash, isAdmin ? 'admin' : ''));
+    var u = appendUser_(fresh);
     touchLogin_(u);
     return session_(u, true);
   });
+  try { itemsSheet_(key); } catch (err) {}                   // สร้างชีตข้อมูลนอกล็อก (สร้างเองภายหลังได้ถ้าพลาด)
+  return s;
 }
 /* แอพรุ่นเก่า: ถ้ายังไม่มีบัญชีจะลงทะเบียนให้อัตโนมัติ */
 function auth_(username, passHash) {
@@ -309,6 +343,7 @@ function admin_(user, a, req) {
       var name = checkInput_(req.username, req.passHash), key = name.toLowerCase();
       if (findUser_(key)) fail_('ชื่อผู้ใช้นี้ถูกใช้แล้ว', 'EXISTS');
       var nu = appendUser_(newUser_(key, String(req.display || '').trim().slice(0, 40) || name, req.passHash, req.role === 'admin' ? 'admin' : ''));
+      itemsSheet_(key);
       return { user: publicUser_(nu) };
     }
     var t = findUser_(String(req.target || '').toLowerCase());
@@ -381,36 +416,50 @@ function assetSheet_(user) { return sheet_('a_' + sheetKey_(user), ['id', 'idx',
 function readItems_(sh) {
   var last = sh.getLastRow(); if (last < 2) return [];
   return sh.getRange(2, 1, last - 1, 7).getValues().map(function (v, i) {
-    return { row: i + 2, id: dec_(v[0]), kind: dec_(v[1]), updatedAt: +dec_(v[2]) || 0, srvAt: +dec_(v[3]) || 0, deleted: dec_(v[4]), contentRev: +dec_(v[5]) || 0, meta: dec_(v[6]) };
+    return { row: i + 2, raw: v, id: dec_(v[0]), kind: dec_(v[1]), updatedAt: +dec_(v[2]) || 0, srvAt: +dec_(v[3]) || 0, deleted: dec_(v[4]), contentRev: +dec_(v[5]) || 0, meta: dec_(v[6]) };
   });
 }
+var PULL_OVERLAP = 10000;   // ms — ซ้อนช่วงเวลาไว้ กันพลาดรายการที่อุปกรณ์อื่นบันทึกพร้อมกันพอดี (รายการซ้ำไม่เป็นปัญหา)
 function pull_(user, since) {
-  var sh = itemsSheet_(user), serverTime = Date.now(), items = [];
+  var serverTime = Date.now(), chg = lastChanged_(user);
+  if (since && chg && chg + PULL_OVERLAP < since) return { items: [], serverTime: since, quick: true };   // ไม่มีอะไรเปลี่ยน — ไม่ต้องเปิดชีต
+  var sh = itemsSheet_(user), items = [];
   readItems_(sh).forEach(function (r) {
     if (r.srvAt <= since) return;
     if (r.deleted === 'purged') { items.push({ id: r.id, purged: true }); return; }
     try { items.push(JSON.parse(r.meta)); } catch (e) {}
   });
-  return { items: items, serverTime: serverTime - 2000 };   // เผื่อเวลาซ้อนกันเล็กน้อย
+  return { items: items, serverTime: serverTime - PULL_OVERLAP };
 }
 function push_(user, req) {
   var res = { rejected: [] }, now = Date.now();
   if (req.assets && req.assets.length) pushAssets_(user, req.assets);
   if (req.contents && req.contents.length) res.rejectedContents = pushContents_(user, req.contents);
   if (req.items && req.items.length) {
-    var sh = itemsSheet_(user), rows = readItems_(sh), byId = {};
+    var sh = itemsSheet_(user), rows = readItems_(sh), byId = {}, appends = [], touched = [];
     rows.forEach(function (r) { byId[r.id] = r; });
-    var appends = [];
+    now = Date.now();                                         // เวลาเซิร์ฟเวอร์ ณ ตอนเขียนจริง (หลังอัปโหลดเนื้อหา)
     req.items.forEach(function (m) {
       if (!m || !m.id) return;
       var cur = byId[m.id];
       var row = [enc_(m.id), enc_(m.kind || ''), enc_(String(m.updatedAt || 0)), enc_(String(now)), enc_(m.trashed ? 'trash' : ''), enc_(String(m.contentRev || 0)), enc_(JSON.stringify(m))];
-      if (!cur) { appends.push(row); byId[m.id] = { id: m.id }; return; }
-      if (cur.deleted === 'purged') { res.rejected.push(m.id); sh.getRange(cur.row, 4).setValue(enc_(String(now))); return; }
-      if (cur.updatedAt > (m.updatedAt || 0)) { res.rejected.push(m.id); return; }   // last-writer-wins
-      sh.getRange(cur.row, 1, 1, 7).setValues([row]);
+      if (!cur) { appends.push(row); byId[m.id] = { id: m.id, appended: row, updatedAt: m.updatedAt || 0 }; return; }
+      if (cur.appended) { if ((m.updatedAt || 0) >= cur.updatedAt) { for (var k = 0; k < 7; k++) cur.appended[k] = row[k]; cur.updatedAt = m.updatedAt || 0; } return; }
+      if (cur.deleted === 'purged') { res.rejected.push(m.id); cur.raw[3] = enc_(String(now)); }
+      else if (cur.updatedAt > (m.updatedAt || 0)) { res.rejected.push(m.id); return; }   // last-writer-wins
+      else { cur.raw = row; cur.updatedAt = m.updatedAt || 0; }
+      rows[cur.row - 2].raw = cur.raw; if (touched.indexOf(cur.row) < 0) touched.push(cur.row);
     });
+    // เขียนเป็นช่วงต่อเนื่อง (รวมแถวที่ห่างกันไม่เกิน 25 แถว) แทนการเขียนทีละแถว → เร็วขึ้นหลายเท่า
+    touched.sort(function (a, b) { return a - b; });
+    for (var i = 0; i < touched.length;) {
+      var lo = touched[i], hi = lo;
+      while (i + 1 < touched.length && touched[i + 1] - hi <= 25) hi = touched[++i];
+      i++;
+      sh.getRange(lo, 1, hi - lo + 1, 7).setValues(rows.slice(lo - 2, hi - 1).map(function (r) { return r.raw; }));
+    }
     if (appends.length) sh.getRange(sh.getLastRow() + 1, 1, appends.length, 7).setValues(appends);
+    if (touched.length || appends.length) markChanged_(user);
   }
   return res;
 }
@@ -426,6 +475,7 @@ function purge_(user, ids) {
   var cs = contentSheet_(user), found = rowsById_(cs, ids), all = [];
   ids.forEach(function (id) { all = all.concat(found[id] || []); });
   if (all.length) deleteRows_(cs, all);
+  markChanged_(user);
   return { purged: ids.length };
 }
 
@@ -448,15 +498,19 @@ function pushContents_(user, list) {
   if (appends.length) sh.getRange(sh.getLastRow() + 1, 1, appends.length, 5).setValues(appends);
   return rejected;
 }
-function getContent_(user, ids) {
-  var sh = contentSheet_(user), found = rowsById_(sh, ids), out = {};
+function getContent_(user, ids, locked) {
+  var sh = contentSheet_(user), found = rowsById_(sh, ids), out = {}, torn = false;
   ids.forEach(function (id) {
     var rows = found[id] || []; if (!rows.length) return;
-    var vals = rows.map(function (r) { return sh.getRange(r, 1, 1, 5).getValues()[0]; });
-    if (rows[rows.length - 1] - rows[0] === rows.length - 1) vals = sh.getRange(rows[0], 1, rows.length, 5).getValues();
+    var vals = rows[rows.length - 1] - rows[0] === rows.length - 1 ? sh.getRange(rows[0], 1, rows.length, 5).getValues() : rows.map(function (r) { return sh.getRange(r, 1, 1, 5).getValues()[0]; });
+    vals = vals.filter(function (v) { return dec_(v[0]) === id; });   // แถวอาจเลื่อนระหว่างอ่าน
     vals.sort(function (a, b) { return (+dec_(a[2])) - (+dec_(b[2])); });
+    // ตรวจว่าครบทุกชิ้นและเป็นรุ่นเดียวกัน — ถ้าอุปกรณ์อื่นกำลังบันทึกอยู่พอดี ให้อ่านใหม่หลังบันทึกเสร็จ
+    var ok = vals.length && vals.length === +dec_(vals[0][3]) && vals.every(function (v, i) { return +dec_(v[2]) === i && dec_(v[1]) === dec_(vals[0][1]); });
+    if (!ok) { torn = true; return; }
     out[id] = { rev: +dec_(vals[0][1]), data: vals.map(function (v) { return dec_(v[4]); }).join('') };
   });
+  if (torn && !locked) return withUserLock_(user, function () { return getContent_(user, ids, true); });
   return out;
 }
 
@@ -476,6 +530,7 @@ function getAssets_(user, ids) {
     var rows = found[id]; if (!rows.length) return;
     var vals = (rows[rows.length - 1] - rows[0] === rows.length - 1) ? sh.getRange(rows[0], 1, rows.length, 4).getValues() : rows.map(function (r) { return sh.getRange(r, 1, 1, 4).getValues()[0]; });
     vals.sort(function (a, b) { return (+dec_(a[1])) - (+dec_(b[1])); });
+    if (vals.length !== +dec_(vals[0][2])) return;           // ยังอัปโหลดไม่ครบ — ข้ามไว้ อุปกรณ์จะขอใหม่ภายหลัง
     out[id] = vals.map(function (v) { return dec_(v[3]); }).join('');
   });
   return out;
