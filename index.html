@@ -222,7 +222,7 @@ svg.i.sm{width:16px;height:16px} svg.i.lg{width:24px;height:24px}
 .auth-card input:not([type=checkbox]){height:46px;font-size:16px;width:100%}
 .auth-card .btn.primary{height:48px;font-size:16px;width:100%}
 .pw-meter{height:5px;border-radius:5px;background:var(--surface3);overflow:hidden}.pw-meter i{display:block;height:100%;width:0;transition:width .25s,background .25s}
-.err{color:#d64545;font-size:13px;min-height:18px}
+.err{color:#d64545;font-size:13px;min-height:18px}.auth-card .err:empty{min-height:0;margin-top:-14px}
 .theme-dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .theme-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line2);cursor:pointer;transition:transform .15s}
 .theme-dot:hover{transform:scale(1.12)}.theme-dot.on{box-shadow:0 0 0 2.5px var(--accent)}
@@ -248,7 +248,7 @@ svg.i.sm{width:16px;height:16px} svg.i.lg{width:24px;height:24px}
 .user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .logout-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:12px;font-weight:600;color:#d64545;background:rgba(214,69,69,.08);border:1px solid rgba(214,69,69,.25);transition:background .15s,transform .12s}
 .logout-btn:hover{background:rgba(214,69,69,.15)}.logout-btn:active{transform:scale(.97)}
-.btn.out{color:#d64545;border-color:rgba(214,69,69,.3);background:rgba(214,69,69,.06)}.btn.out:hover{background:rgba(214,69,69,.14);border-color:rgba(214,69,69,.45)}
+.btn.out{color:color-mix(in srgb,#d64545 78%,var(--text));border-color:rgba(214,69,69,.3);background:rgba(214,69,69,.06)}.btn.out:hover{background:rgba(214,69,69,.14);border-color:rgba(214,69,69,.45)}
 .brand-edit{cursor:pointer;border-radius:12px;transition:background .15s;min-width:0}
 .brand-edit:hover{background:var(--accent-soft)}
 .brand-edit .bname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -652,7 +652,7 @@ input:hover:not(:focus),select:hover:not(:focus),textarea:hover:not(:focus){bord
 .topbar{transition:box-shadow .25s,border-color .25s}
 .main.scrolled .topbar{box-shadow:0 10px 30px -18px rgba(10,20,40,.35);border-bottom-color:transparent}
 .search input{box-shadow:var(--shadow-sm);padding-right:62px}
-.search-k{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 7px;border-radius:8px;border:1px solid var(--line2);background:var(--surface2);color:var(--text3);font:600 11px 'JetBrains Mono',monospace;cursor:pointer;transition:color .15s,border-color .15s}
+.search-k{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 7px;border-radius:8px;border:1px solid var(--line2);background:var(--surface2);color:var(--text2);font:600 11px 'JetBrains Mono',monospace;cursor:pointer;transition:color .15s,border-color .15s}
 .search-k:hover{color:var(--accent);border-color:var(--accent)}
 .sync-btn{box-shadow:var(--shadow-sm);transition:border-color .2s,box-shadow .2s}
 .sync-btn:hover{border-color:var(--line2)}
@@ -834,7 +834,7 @@ mark.hl{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inheri
       <div id="knownWrap" class="col hidden" style="gap:6px"><span class="label">บัญชีที่เคยเข้าใช้ในเครื่องนี้</span><div class="known" id="knownList"></div></div>
       <label class="field reg-only hidden"><span>ชื่อที่แสดง</span><input id="authDisplay" name="name" autocomplete="name" placeholder="เช่น บอส" maxlength="40"></label>
       <label class="field"><span>ชื่อผู้ใช้</span><input id="authUser" name="username" autocomplete="username" placeholder="เช่น boss_note" required minlength="3" maxlength="32" autocapitalize="off" spellcheck="false"></label>
-      <label class="field"><span>รหัสผ่าน</span><div class="pw-wrap"><input id="authPass" name="password" type="password" autocomplete="current-password" placeholder="อย่างน้อย 4 ตัวอักษร" required minlength="4"><button type="button" class="ibtn sm" id="pwToggle" data-icon="eye"></button></div></label>
+      <label class="field"><span>รหัสผ่าน</span><div class="pw-wrap"><input id="authPass" name="password" type="password" autocomplete="current-password" placeholder="อย่างน้อย 4 ตัวอักษร" required minlength="4"><button type="button" class="ibtn sm" id="pwToggle" data-icon="eye" title="แสดงรหัสผ่าน" aria-pressed="false" aria-controls="authPass"></button></div></label>
       <div class="pw-meter reg-only hidden"><i id="pwMeter"></i></div>
       <label class="field reg-only hidden"><span>ยืนยันรหัสผ่าน</span><input id="authPass2" type="password" autocomplete="new-password" placeholder="พิมพ์รหัสผ่านอีกครั้ง"></label>
       <label class="row small muted"><input type="checkbox" id="authRemember" checked> จดจำบัญชีและเข้าสู่ระบบอัตโนมัติในครั้งต่อไป</label>
@@ -864,8 +864,8 @@ mark.hl{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inheri
   </aside>
   <main class="main">
     <header class="topbar">
-      <button class="ibtn only-mobile" id="btnMenu" data-icon="menu"></button>
-      <div class="search"><span data-icon="search"></span><input id="searchIn" placeholder="ค้นหาสมุด เนื้อหา ข้อความในเอกสาร…" autocomplete="off" enterkeyhint="search"><button class="search-k" id="btnCmdk" type="button" title="ค้นหาด่วน & คำสั่งทั้งหมด">⌘K</button></div>
+      <button class="ibtn only-mobile" id="btnMenu" data-icon="menu" title="เมนู" aria-controls="sidebar"></button>
+      <div class="search"><span data-icon="search"></span><input id="searchIn" aria-label="ค้นหาสมุด เนื้อหา และข้อความในเอกสาร" placeholder="ค้นหาสมุดและเนื้อหา…" autocomplete="off" enterkeyhint="search"><button class="search-k" id="btnCmdk" type="button" title="ค้นหาด่วน & คำสั่งทั้งหมด">⌘K</button></div>
       <div class="grow"></div>
       <button class="sync-btn" id="syncBtn" data-s="local" title="สถานะการซิงค์ — แตะเพื่อซิงค์ทันที"><span class="sync-dot"></span><span class="spin" data-icon="sync"></span><span class="stxt">ออฟไลน์</span></button>
       <button class="ibtn hide-xs" id="btnRefresh" title="รีเฟรชข้อมูลจากเซิร์ฟเวอร์" data-icon="refresh"></button>
@@ -903,12 +903,12 @@ mark.hl{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inheri
   </div>
   <div class="ed-bottom">
     <div class="pillbox"><span class="pg-ind" id="pgInd">1 / 1</span><button class="ibtn sm" id="pgAdd" title="เพิ่มหน้า" data-icon="plus"></button></div>
-    <div class="pillbox"><button class="ibtn sm" id="zOut" data-icon="minus"></button><span class="zv" id="zVal" title="พอดีหน้าจอ">100%</span><button class="ibtn sm" id="zIn" data-icon="plus"></button></div>
+    <div class="pillbox"><button class="ibtn sm" id="zOut" data-icon="minus" title="ซูมออก"></button><span class="zv" id="zVal" title="พอดีหน้าจอ" role="button" tabindex="0">100%</span><button class="ibtn sm" id="zIn" data-icon="plus" title="ซูมเข้า"></button></div>
   </div>
   <div class="pomo-float hidden" id="pomoFloat"></div>
 </section>
 
-<div id="toasts"></div>
+<div id="toasts" aria-live="polite" aria-relevant="additions"></div>
 <input type="file" id="filePick" class="hidden" multiple>
 
 <script>
@@ -918,7 +918,7 @@ mark.hl{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inheri
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.2.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', APP_VERSION: '2.2.1', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -1073,6 +1073,29 @@ const ICONS = {
   restore:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
 };
 const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+/* การเข้าถึง (a11y): ปุ่มไอคอนมีชื่อให้โปรแกรมอ่านหน้าจอ และการ์ด/เมนูที่เป็น div ใช้คีย์บอร์ดได้ (Tab + Enter/Space, ปุ่ม Menu/⇧F10 = เมนูคลิกขวา) */
+const A11y = {
+  CLICKABLE: '.card,.nav-item,.ed-title,.brand-edit,.zv[role="button"]',
+  fix(root) {
+    if (!root || root.nodeType !== 1) return;
+    const q = sel => root.matches(sel) ? [root, ...root.querySelectorAll(sel)] : [...root.querySelectorAll(sel)];
+    q(this.CLICKABLE).forEach(el => { if (!el.hasAttribute('tabindex')) el.tabIndex = 0; if (!el.hasAttribute('role') && !el.classList.contains('card')) el.setAttribute('role', 'button'); });   // การ์ดมีปุ่มดาว/เมนูอยู่ข้างใน จึงไม่ตั้งเป็น role=button (ห้ามซ้อนปุ่ม)
+    q('button:not([aria-label]),select:not([aria-label]),input[type="range"]:not([aria-label])').forEach(el => { if (el.title && (el.tagName !== 'BUTTON' || !el.textContent.trim())) el.setAttribute('aria-label', el.title); });
+  },
+  init() {
+    this.fix(document.body);
+    let pend = new Set(), raf = 0;
+    new MutationObserver(ms => {
+      for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) pend.add(n);
+      if (pend.size && !raf) raf = requestAnimationFrame(() => { raf = 0; const list = pend; pend = new Set(); list.forEach(n => n.isConnected && this.fix(n)); });
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('keydown', e => {
+      const el = e.target; if (!el || !el.matches || !el.matches(this.CLICKABLE) || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); el.click(); }
+      else if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { e.preventDefault(); e.stopPropagation(); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + Math.min(r.width / 2, 120), clientY: r.top + Math.min(r.height / 2, 80) })); }
+    }, true);
+  }
+};
 function hydrateIcons(root = document) { $$('[data-icon]', root).forEach(el => { if (!el.dataset.iconDone) { el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)); el.dataset.iconDone = 1; } }); }
 
 /* =====================================================================
@@ -1440,7 +1463,7 @@ const Sync = {
    UI helpers — toast, modal, menus, prompts
    ===================================================================== */
 function toast(msg, type = 'ok', ms = 2600, opt = {}) {
-  const box = $('#toasts'), t = h('div', { class: 'toast ' + type, role: 'status', html: icon(type === 'err' ? 'info' : 'check') + '<span></span>' }); $('span', t).textContent = msg;
+  const box = $('#toasts'), t = h('div', { class: 'toast ' + type, role: type === 'err' ? 'alert' : 'status', html: icon(type === 'err' ? 'info' : 'check') + '<span></span>' }); $('span', t).textContent = msg;
   let gone = false;
   const hide = () => { if (gone) return; gone = true; t.style.transition = 'opacity .3s,transform .3s'; t.style.opacity = 0; t.style.transform = 'translateY(8px)'; setTimeout(() => t.remove(), 320); };
   if (opt.action) {                                                     // ปุ่มในแจ้งเตือน เช่น “เลิกทำ”
@@ -1585,7 +1608,7 @@ const ThemePicker = {
         LIB_BGS.forEach(([v, l]) => bg.append(h('button', { class: 'chip' + ((st.libBg || 'mesh') === v ? ' on' : ''), onclick: () => { Store.saveSettings({ libBg: v }); draw(); } }, l)));
         box.append(h('span', { class: 'label' }, 'มุมมองคลังสมุด'), vs, h('span', { class: 'label', style: { marginTop: '14px' } }, 'พื้นหลังคลัง'), bg);
       }
-      const eye = h('input', { type: 'range', min: 0, max: 100, value: +(localStorage.getItem('lumi.eye') || 0), style: { width: '100%' } });
+      const eye = h('input', { type: 'range', min: 0, max: 100, value: +(localStorage.getItem('lumi.eye') || 0), title: 'ความเข้มโหมดถนอมสายตา', style: { width: '100%' } });
       eye.oninput = () => Theme.apply(null, null, +eye.value); eye.onchange = () => Theme.set({ eyecare: +eye.value });
       box.append(h('span', { class: 'label', style: { marginTop: '14px' } }, 'ฟิลเตอร์แสงสีฟ้า (ถนอมสายตา)'), eye);
     };
@@ -1768,7 +1791,7 @@ const AuthView = {
   tab: 'login',
   init() {
     const f = $('#authForm');
-    $('#pwToggle').onclick = () => { const p = $('#authPass'); p.type = p.type === 'password' ? 'text' : 'password'; $('#pwToggle').innerHTML = icon(p.type === 'password' ? 'eye' : 'eyeOff'); };
+    $('#pwToggle').onclick = () => { const p = $('#authPass'), b = $('#pwToggle'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; b.innerHTML = icon(show ? 'eyeOff' : 'eye'); b.title = show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'; b.setAttribute('aria-pressed', show); };
     $$('#authTabs button').forEach(b => b.onclick = () => this.setTab(b.dataset.t));
     $('#authPass').oninput = () => this.meter();
     f.onsubmit = async e => {
@@ -1983,7 +2006,7 @@ const Lib = {
     const el = h('div', { class: 'sec-head' }, h('h3', {}, title), sub ? h('span', { class: 'muted small' }, sub) : '', h('div', { class: 'grow' }));
     if (tools) {
       const s = Store.settings;
-      const sortSel = h('select', { class: 'small', style: { height: '34px', padding: '0 10px' }, html: [['manual', 'เรียงเอง (ลากวาง)'], ['updated', 'แก้ไขล่าสุด'], ['created', 'สร้างล่าสุด'], ['name', 'ชื่อ ก-ฮ']].map(([v, l]) => `<option value="${v}" ${s.sort === v ? 'selected' : ''}>${l}</option>`).join('') });
+      const sortSel = h('select', { class: 'small', title: 'เรียงลำดับ', style: { height: '34px', padding: '0 10px' }, html: [['manual', 'เรียงเอง (ลากวาง)'], ['updated', 'แก้ไขล่าสุด'], ['created', 'สร้างล่าสุด'], ['name', 'ชื่อ ก-ฮ']].map(([v, l]) => `<option value="${v}" ${s.sort === v ? 'selected' : ''}>${l}</option>`).join('') });
       sortSel.onchange = () => { Store.saveSettings({ sort: sortSel.value }); };
       const seg = h('div', { class: 'seg viewseg' });
       VIEW_MODES.forEach(([v, ic, l]) => { const b = h('button', { class: s.view === v ? 'on' : '', title: 'มุมมอง: ' + l, html: icon(ic, 'sm') + `<span class="hide-sm">${l}</span>` }); b.onclick = () => Store.saveSettings({ view: v }); seg.append(b); });
@@ -2043,7 +2066,7 @@ const Lib = {
       const inp = h('input', { placeholder: 'เพิ่มรายการ แล้วกด Enter', maxlength: 120 });
       const add = () => { const v = inp.value.trim(); if (!v) return; Store.saveSettings({ todos: (Store.settings.todos || []).concat([{ id: uid('t'), t: v, done: false }]).slice(-30) }); };
       inp.onkeydown = e => { if (e.key === 'Enter') add(); };
-      const row = h('div', { class: 'todo-add' }, inp, h('button', { class: 'btn sm', html: icon('plus', 'sm'), onclick: add }));
+      const row = h('div', { class: 'todo-add' }, inp, h('button', { class: 'btn sm', html: icon('plus', 'sm'), title: 'เพิ่มรายการ', onclick: add }));
       if (done) row.append(h('button', { class: 'btn sm ghost', title: 'ล้างรายการที่เสร็จแล้ว', onclick: () => Store.saveSettings({ todos: Store.settings.todos.filter(x => !x.done) }) }, 'ล้างที่เสร็จ'));
       box.append(ul, row);
     };
@@ -2075,7 +2098,7 @@ const Lib = {
     const shape = h('div', { class: 'folder-shape', style: { '--fc': f.color || '#5476b8' }, html: `<div class="peek"></div><span class="femoji">${esc(f.icon || '')}</span><span class="fcount">${n}</span>` });
     const star = h('button', { class: 'star' + (f.fav ? ' on' : ''), html: icon('star', 'sm'), title: 'รายการโปรด' });
     star.onclick = e => { e.stopPropagation(); f.fav = !f.fav; Store.put(f); };
-    const more = h('button', { class: 'ibtn sm more', html: icon('moreV', 'sm') }); more.onclick = e => { e.stopPropagation(); opt.trash ? this.trashMenu(f, more) : this.folderMenu(f, more); };
+    const more = h('button', { class: 'ibtn sm more', html: icon('moreV', 'sm'), title: 'ตัวเลือกเพิ่มเติม', 'aria-haspopup': 'menu' }); more.onclick = e => { e.stopPropagation(); opt.trash ? this.trashMenu(f, more) : this.folderMenu(f, more); };
     card.append(shape, star, h('div', { class: 'meta' }, h('div', { class: 'grow' }, h('div', { class: 'name' }, f.name), h('div', { class: 'sub' }, `โฟลเดอร์ • ${n} รายการ`)), more));
     card.onclick = () => { if (card._dragged) return; opt.trash ? this.trashMenu(f, card) : this.go('folder', f.id); };
     card.oncontextmenu = e => { e.preventDefault(); opt.trash ? this.trashMenu(f, { x: e.clientX, y: e.clientY }) : this.folderMenu(f, { x: e.clientX, y: e.clientY }); };
@@ -2086,7 +2109,7 @@ const Lib = {
     const cov = coverEl(d);
     const star = h('button', { class: 'star' + (d.fav ? ' on' : ''), html: icon('star', 'sm'), title: 'รายการโปรด' });
     star.onclick = e => { e.stopPropagation(); d.fav = !d.fav; Store.put(d); toast(d.fav ? 'เพิ่มในรายการโปรด ⭐' : 'นำออกจากรายการโปรด'); };
-    const more = h('button', { class: 'ibtn sm more', html: icon('moreV', 'sm') }); more.onclick = e => { e.stopPropagation(); opt.trash ? this.trashMenu(d, more) : this.docMenu(d, more); };
+    const more = h('button', { class: 'ibtn sm more', html: icon('moreV', 'sm'), title: 'ตัวเลือกเพิ่มเติม', 'aria-haspopup': 'menu' }); more.onclick = e => { e.stopPropagation(); opt.trash ? this.trashMenu(d, more) : this.docMenu(d, more); };
     const sub = (d.type === 'whiteboard' ? 'ไวท์บอร์ด' : `${d.pages || 1} หน้า`) + ' • ' + fmtDate(d.updatedAt);
     const mk = (t, q) => { t = String(t || ''); const i = q ? t.toLowerCase().indexOf(q) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark class="hl">' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
     let snippet = '';
@@ -2287,7 +2310,7 @@ const TplPicker = {
     const prev = h('div'); const paintPrev = () => { prev.innerHTML = ''; const c = tplThumb(s.tpl, s.paper, s.lc, 190, 1.414, { [kind]: s[kind] || undefined }); c.style.borderRadius = '10px'; c.style.boxShadow = 'var(--shadow)'; prev.append(c); };
     const lbl = h('b', { style: { fontSize: '22px', fontFamily: 'var(--font-display)' } });
     const min = kind === 'ls' ? 14 : 5, max = kind === 'ls' ? 80 : 60;
-    const rng = h('input', { type: 'range', min, max, step: kind === 'ls' ? 1 : 0.5, value: val(), style: { width: '100%' } });
+    const rng = h('input', { type: 'range', min, max, step: kind === 'ls' ? 1 : 0.5, value: val(), title: kind === 'ls' ? 'ระยะห่างเส้นบรรทัด' : 'ระยะห่างช่องตาราง', style: { width: '100%' } });
     const paintLbl = () => { const v = val(); lbl.textContent = (v / PX_MM).toFixed(1) + ' มม.'; };
     const chips = h('div', { class: 'row wrap', style: { gap: '6px' } });
     const paintChips = () => { chips.innerHTML = ''; SPACING_PRESETS[kind].forEach(([n, v]) => chips.append(h('button', { class: 'chip' + (Math.abs(val() - v) < 0.3 ? ' on' : ''), type: 'button', onclick: () => set(v) }, n))); chips.append(h('button', { class: 'chip' + (!s[kind] ? ' on' : ''), type: 'button', onclick: () => set(null) }, 'ค่าเริ่มต้น')); };
@@ -2303,7 +2326,7 @@ const TplPicker = {
     const base = { dots: 26, grid: 24, gridL: 40, ruled: 34, isodots: 26 }[s.tpl];
     const wrap = h('div', { class: 'col', style: { gap: '12px' } });
     if (!base) { wrap.append(h('div', { class: 'small muted' }, 'พื้นหลังเปล่าไม่มีเส้นให้ปรับ')); return wrap; }
-    const lbl = h('b', {}), rng = h('input', { type: 'range', min: 8, max: 80, value: s.gs || base, style: { width: '100%' } });
+    const lbl = h('b', {}), rng = h('input', { type: 'range', min: 8, max: 80, value: s.gs || base, title: 'ระยะห่างเส้น', style: { width: '100%' } });
     const paint = () => lbl.textContent = 'ระยะห่าง ' + Math.round(s.gs || base) + ' px' + (s.gs ? '' : ' (ค่าเริ่มต้น)');
     rng.oninput = () => { s.gs = +rng.value === base ? null : +rng.value; paint(); };
     paint(); wrap.append(h('span', { class: 'label' }, 'ระยะห่างเส้น / จุด'), lbl, rng, h('button', { class: 'btn sm', style: { alignSelf: 'flex-start' }, onclick: () => { s.gs = null; rng.value = base; paint(); } }, 'ค่าเริ่มต้น'));
@@ -3326,7 +3349,7 @@ const Sel = {
     B('rotate', 'หมุน 90°', () => this.applyM(this.rotM(Math.PI / 2)));
     if (O.length) { B('front', 'นำมาไว้หน้าสุด', () => this.order(1)); B('backward', 'ส่งไปหลังสุด', () => this.order(-1)); B(O.some(o => o.lock) ? 'unlock' : 'lock', O.some(o => o.lock) ? 'ปลดล็อก' : 'ล็อกตำแหน่ง', () => this.lock()); }
     if (O.length === 1 && (O[0].type === 'img' || O[0].type === 'sticker')) B('flip', 'พลิกซ้าย-ขวา', () => this.patchObjs(o => ({ flip: !o.flip })));
-    if (O.length === 1 && O[0].type === 'img') { B('crop', 'ครอบตัดรูป', () => CropDialog.open(Editor.sel.L, O[0])); B('eye', 'ความโปร่งใส', b => { const r = h('input', { type: 'range', min: 0.15, max: 1, step: 0.05, value: O[0].op ?? 1, style: { width: '180px' } }); r.onchange = () => this.patchObjs(() => ({ op: +r.value })); popover(b, h('div', { style: { padding: '10px' } }, r)); }); }
+    if (O.length === 1 && O[0].type === 'img') { B('crop', 'ครอบตัดรูป', () => CropDialog.open(Editor.sel.L, O[0])); B('eye', 'ความโปร่งใส', b => { const r = h('input', { type: 'range', min: 0.15, max: 1, step: 0.05, value: O[0].op ?? 1, title: 'ความโปร่งใส', style: { width: '180px' } }); r.onchange = () => this.patchObjs(() => ({ op: +r.value })); popover(b, h('div', { style: { padding: '10px' } }, r)); }); }
     if (O.length === 1 && O[0].type === 'text') B('edit', 'แก้ไขข้อความ', () => { const { L } = Editor.sel; Editor.editText(L, O[0]); });
     return bar;
   },
@@ -3862,7 +3885,7 @@ const Rulers = {
     let cal = this.cal();
     const card = h('div', { class: 'cal-card', html: '<i class="chipx"></i><b>วางบัตรทาบตรงนี้</b><span>บัตร ATM / บัตรประชาชน / บัตรนักศึกษา</span>' });
     const bar = h('div', { class: 'cal-bar' }), val = h('div', { class: 'small muted', style: { textAlign: 'center' } });
-    const rng = h('input', { type: 'range', min: 2.4, max: 9, step: 0.005, style: { flex: 1 } });
+    const rng = h('input', { type: 'range', min: 2.4, max: 9, step: 0.005, title: 'ปรับขนาดให้ตรงกับบัตร', style: { flex: 1 } });
     const upd = () => {
       card.style.width = 85.6 * cal + 'px'; card.style.height = 53.98 * cal + 'px'; bar.style.width = 50 * cal + 'px'; rng.value = cal;
       bar.innerHTML = Array.from({ length: 51 }, (_, i) => `<i style="left:${i * cal}px;height:${i % 10 === 0 ? 14 : i % 5 === 0 ? 10 : 6}px"></i>` + (i % 10 === 0 ? `<b style="left:${i * cal}px">${i / 10}</b>` : '')).join('');
@@ -4882,7 +4905,7 @@ const SettingsDialog = {
       if (tab === 'look') {
         const nm = h('input', { value: st.appName || '', placeholder: CONFIG.APP_NAME, maxlength: 40, style: { width: '200px' } });
         nm.onchange = () => { Store.saveSettings({ appName: nm.value.trim() }); toast('ตั้งชื่อเป็น “' + Lib.appName() + '” แล้ว'); };
-        const eye = h('input', { type: 'range', min: 0, max: 100, value: st.eyecare, style: { width: '160px' } }); eye.oninput = () => Theme.apply(null, null, +eye.value); eye.onchange = () => Theme.set({ eyecare: +eye.value });
+        const eye = h('input', { type: 'range', min: 0, max: 100, value: st.eyecare, title: 'ความเข้มโหมดถนอมสายตา', style: { width: '160px' } }); eye.oninput = () => Theme.apply(null, null, +eye.value); eye.onchange = () => Theme.set({ eyecare: +eye.value });
         const view = h('div', { class: 'seg viewseg', style: { flexWrap: 'wrap' } }); VIEW_MODES.forEach(([v, ic, l]) => view.append(h('button', { class: st.view === v ? 'on' : '', html: icon(ic, 'sm') + l, onclick: () => { Store.saveSettings({ view: v }); draw(); } })));
         const bg = h('div', { class: 'row wrap', style: { gap: '6px' } }); LIB_BGS.forEach(([v, l]) => bg.append(h('button', { class: 'chip' + ((st.libBg || 'mesh') === v ? ' on' : ''), onclick: () => { Store.saveSettings({ libBg: v }); draw(); } }, l)));
         pane.append(sec('ชื่อสมุดโน้ต', row('ชื่อที่แสดงในแอพ', 'เช่น “โน้ตของบอส” — แสดงที่แถบด้านข้างและชื่อแท็บ', nm)),
@@ -4892,7 +4915,7 @@ const SettingsDialog = {
       }
       if (tab === 'write') {
         const fd = h('div', { class: 'seg' }); [['auto', 'อัตโนมัติ'], ['on', 'เขียนได้'], ['off', 'เลื่อนเท่านั้น']].forEach(([v, l]) => fd.append(h('button', { class: st.fingerDraw === v ? 'on' : '', onclick: () => { Store.saveSettings({ fingerDraw: v }); draw(); } }, l)));
-        const sm = h('input', { type: 'range', min: 0, max: 0.9, step: 0.05, value: st.smoothing, style: { width: '160px' }, onchange: e => Store.saveSettings({ smoothing: +e.target.value }) });
+        const sm = h('input', { type: 'range', min: 0, max: 0.9, step: 0.05, value: st.smoothing, title: 'ความนุ่มนวลของเส้น', style: { width: '160px' }, onchange: e => Store.saveSettings({ smoothing: +e.target.value }) });
         pane.append(sec('Apple Pencil & นิ้ว',
           row('เขียนด้วยนิ้ว', 'อัตโนมัติ = เมื่อตรวจพบ Apple Pencil นิ้วจะใช้เลื่อน/ซูมเท่านั้น (กันฝ่ามือ)', fd),
           row('น้ำหนักตามแรงกด', 'เส้นหนาบางตามแรงกดปากกา', sw(st.pressure, v => Store.saveSettings({ pressure: v ? 1 : 0 }))),
@@ -5078,7 +5101,7 @@ const App = {
   async boot() {
     hydrateIcons(); Theme.apply();
     if ('serviceWorker' in navigator && false) navigator.serviceWorker.register('sw.js');
-    AuthView.init(); Lib.init(); Editor.init(); GlobalDrop.init(); Updater.init(); Palette.init(); this.ripples();
+    AuthView.init(); Lib.init(); Editor.init(); GlobalDrop.init(); Updater.init(); Palette.init(); A11y.init(); this.ripples();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => this.loadExtraFonts(), { timeout: 4000 });
     Bus.on('authExpired', () => { if (!Auth.session || Auth.session.mode === 'local') return; toast('เซสชันหมดอายุ — กรุณาเข้าสู่ระบบอีกครั้ง', 'err', 4000); this.logout(true); });
     document.addEventListener('visibilitychange', () => { if (!Auth.session) return; if (document.hidden) { Editor.doc && Editor.save(); Store.persistDirty.flush && Store.persistDirty.flush(); if (Sync.hasDirty()) Sync.run({ pull: false }); } else Sync.run(); });
