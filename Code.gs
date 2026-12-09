@@ -1,9 +1,11 @@
 /**
  * Lumi Note — Google Apps Script backend (เก็บข้อมูลทั้งหมดใน Google Sheets)
  * ---------------------------------------------------------------------------
- * วิธีติดตั้ง (ดูรายละเอียดใน README.md):
- *   1) สร้าง Google Sheet ใหม่ → ส่วนขยาย (Extensions) → Apps Script
+ * วิธีติดตั้ง (ดูรายละเอียดใน README.md หรือกด “ตัวช่วยตั้งค่า Google Sheets” ในแอพ):
+ *   1) เปิด https://script.new (สร้างโปรเจกต์ Apps Script ใหม่ในบัญชี Google ของคุณ)
+ *      — หรือ สร้าง Google Sheet ใหม่ → ส่วนขยาย (Extensions) → Apps Script ก็ได้
  *   2) วางไฟล์นี้เป็น Code.gs (ไม่ต้องวาง index.html — หน้าแอพโหลดจาก GitHub repo อัตโนมัติ)
+ *      ถ้าไม่ได้สร้างจาก Google Sheet ระบบจะสร้างไฟล์ Google Sheet “Lumi Note — ข้อมูลสมุดโน้ต” ใน Drive ให้เอง
  *   3) รันฟังก์ชัน setup() หนึ่งครั้ง (อนุญาตสิทธิ์)
  *   4) Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone
  *   5) (ไม่บังคับ) Project Settings → Script properties → ANTHROPIC_API_KEY เพื่อใช้ AI สรุปเนื้อหา
@@ -12,6 +14,7 @@
  * เวอร์ชัน 2.4.0 — ใช้งานหลายบัญชีพร้อมกันได้ลื่น: ล็อกแยกรายบัญชี (บัญชีหนึ่งซิงค์อยู่ไม่ทำให้บัญชีอื่นรอ),
  *   ตรวจรหัสผ่านนอกล็อก, เขียนข้อมูลเป็นชุดเดียว, เช็ก “ไม่มีอะไรเปลี่ยน” จากแคชโดยไม่ต้องเปิดชีต,
  *   อ่านเนื้อหาระหว่างที่อุปกรณ์อื่นกำลังบันทึกได้ถูกต้องเสมอ
+ * เวอร์ชัน 2.6.0 — ใช้แบบสคริปต์เดี่ยว (script.new) ได้: สร้างไฟล์ Google Sheet ให้อัตโนมัติแล้วจำไว้ใน SHEET_ID
  *   ผู้ดูแลระบบเริ่มต้น: ชื่อผู้ใช้ boss54 (ดู README) — เข้าสู่ระบบครั้งแรกแล้วควรเปลี่ยนรหัสผ่านทันที
  *
  * โครงสร้างชีต:
@@ -26,7 +29,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.4.0';
+var SERVER_VERSION = '2.6.0';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -116,6 +119,7 @@ function doPost(e) {
 function api(reqString) { return handle_(reqString); }
 
 function handle_(raw) {
+  try { ensureSheet_(); } catch (err) { console.warn('ensureSheet: ' + err); }
   var req;
   try { req = JSON.parse(raw || '{}'); } catch (err) { return JSON.stringify({ ok: false, error: 'คำขอไม่ถูกต้อง', code: 'BAD' }); }
   try {
@@ -147,6 +151,8 @@ function route_(req) {
     case 'getAssets': return { assets: getAssets_(user, req.ids || []) };
     case 'purge': return withUserLock_(user, function () { return purge_(user, req.ids || []); });
     case 'changePassword': return withLock_(function () { return changePassword_(user, req.oldHash, req.newHash); });
+    case 'updateProfile': return withLock_(function () { return updateProfile_(user, req); });
+    case 'renameUser': return renameUser_(user, req.username, req.passHash, req.newHash);
     case 'summarize': return summarize_(req);
   }
   fail_('ไม่รู้จักคำสั่ง ' + a);
@@ -160,9 +166,29 @@ var _ss = null;
 function ss_() {
   if (_ss) return _ss;
   var id = prop_('SHEET_ID');
-  _ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (id) _ss = SpreadsheetApp.openById(id);
+  else { try { _ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (err) { _ss = null; } }
+  if (!_ss) _ss = createSheetFile_(false);
   if (!_ss) fail_('ไม่พบ Google Sheet — ตั้งค่า Script property SHEET_ID', 'SERVER');
   return _ss;
+}
+/* สคริปต์เดี่ยว (สร้างจาก script.new ไม่ได้ผูกกับชีต) → สร้างไฟล์ Google Sheet ใน Drive ของเจ้าของให้ครั้งเดียว
+   เรียกตอนต้นคำขอ (ยังไม่ถือล็อกใด ๆ) เพื่อไม่ให้ล็อกซ้อนกัน */
+function ensureSheet_() {
+  if (_ss || prop_('SHEET_ID')) return;
+  var a = null; try { a = SpreadsheetApp.getActiveSpreadsheet(); } catch (err) {}
+  if (a) { _ss = a; return; }
+  _ss = createSheetFile_(true);
+}
+function createSheetFile_(locking) {
+  var lock = locking ? LockService.getScriptLock() : null;
+  if (lock && !lock.tryLock(30000)) fail_('เซิร์ฟเวอร์ไม่ว่าง ลองใหม่อีกครั้ง', 'BUSY');
+  try {
+    var id = prop_('SHEET_ID'); if (id) return SpreadsheetApp.openById(id);
+    var ss = SpreadsheetApp.create('Lumi Note — ข้อมูลสมุดโน้ต');
+    PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
+    return ss;
+  } finally { if (lock) lock.releaseLock(); }
 }
 function sheet_(name, headers) {
   var ss = ss_(), sh = ss.getSheetByName(name);
@@ -286,7 +312,7 @@ function login_(username, passHash) {
   // ตรวจรหัสผ่าน (งานหนัก) และหน่วงเวลาเมื่อผิด นอกล็อก → คนอื่นเข้าสู่ระบบพร้อมกันได้ไม่ต้องรอ
   var u = findUser_(key);
   if (!u) {
-    if (key === ADMIN_USER && passHash === ADMIN_DEFAULT_HASH) return register_(username, username, passHash);
+    if (key === ADMIN_USER && passHash === ADMIN_DEFAULT_HASH && !allUsers_().length) return register_(username, username, passHash);   // เฉพาะเซิร์ฟเวอร์ใหม่ที่ยังไม่มีบัญชี
     Utilities.sleep(400); fail_('ไม่พบบัญชี “' + username + '” — กด “ลงทะเบียน” เพื่อสร้างบัญชีใหม่', 'NOUSER');
   }
   if (stretch_(u.salt, passHash) !== u.hash) { Utilities.sleep(600); fail_('รหัสผ่านไม่ถูกต้อง', 'PASSWORD'); }
@@ -304,12 +330,14 @@ function register_(username, display, passHash) {
   var key = username.toLowerCase();
   display = String(display || '').trim().slice(0, 40) || username;
   var isAdmin = key === ADMIN_USER;
-  if (isAdmin && passHash !== ADMIN_DEFAULT_HASH) fail_('ชื่อผู้ใช้นี้สงวนไว้สำหรับผู้ดูแลระบบ', 'RESERVED');
+  /* บัญชีผู้ดูแลเริ่มต้นสร้างได้เฉพาะเซิร์ฟเวอร์ใหม่ที่ยังไม่มีบัญชี — Google Sheets ส่วนตัวของคนอื่นจึงไม่มีใครเข้ามาเป็นผู้ดูแลแทนได้ */
+  if (isAdmin && (passHash !== ADMIN_DEFAULT_HASH || allUsers_().length)) fail_('ชื่อผู้ใช้นี้สงวนไว้สำหรับผู้ดูแลระบบ', 'RESERVED');
   if (!isAdmin && !registerOpen_()) fail_('ผู้ดูแลระบบปิดการลงทะเบียนชั่วคราว', 'CLOSED');
   if (findUser_(key)) fail_('ชื่อผู้ใช้ “' + username + '” ถูกใช้แล้ว — ลองชื่ออื่น หรือเข้าสู่ระบบแทน', 'EXISTS');
   var fresh = newUser_(key, display, passHash, isAdmin ? 'admin' : '');   // hash รหัสผ่านนอกล็อก
   var s = withLock_(function () {
     if (findUser_(key)) fail_('ชื่อผู้ใช้ “' + username + '” ถูกใช้แล้ว — ลองชื่ออื่น หรือเข้าสู่ระบบแทน', 'EXISTS');
+    if (!allUsers_().length) fresh.role = 'admin';            // คนแรกของเซิร์ฟเวอร์ (เจ้าของชีต) เป็นผู้ดูแลระบบของชีตนั้น
     var u = appendUser_(fresh);
     touchLogin_(u);
     return session_(u, true);
@@ -337,6 +365,21 @@ function admin_(user, a, req) {
   if (a === 'adminConfig') {
     if (req.registerOpen != null) PropertiesService.getScriptProperties().setProperty('REGISTER_OPEN', req.registerOpen ? 'true' : 'false');
     return { registerOpen: registerOpen_() };
+  }
+  if (a === 'adminRename') {
+    var name = checkInput_(req.username, req.newHash), nk = name.toLowerCase(), tk = String(req.target || '').toLowerCase();
+    if (tk === ADMIN_USER) fail_('เปลี่ยนชื่อผู้ใช้ของผู้ดูแลระบบหลักไม่ได้');
+    if (tk === user) fail_('เปลี่ยนชื่อผู้ใช้ของตัวเองที่ ตั้งค่า → บัญชี');
+    if (nk === ADMIN_USER) fail_('ชื่อผู้ใช้นี้สงวนไว้สำหรับผู้ดูแลระบบ', 'RESERVED');
+    var salt = Utilities.getUuid(), hash = stretch_(salt, req.newHash);       // งานหนักทำนอกล็อก
+    return withUserLock_(tk, function () {
+      return withLock_(function () {
+        var t = findUser_(tk); if (!t) fail_('ไม่พบบัญชี', 'NOUSER');
+        if (findUser_(nk)) fail_('ชื่อผู้ใช้ “' + name + '” ถูกใช้แล้ว', 'EXISTS');
+        moveUser_(t, nk, name, salt, hash);
+        return { user: publicUser_(t) };
+      });
+    });
   }
   return withLock_(function () {
     if (a === 'adminCreate') {
@@ -406,6 +449,48 @@ function changePassword_(user, oldHash, newHash) {
   u.salt = Utilities.getUuid(); u.hash = stretch_(u.salt, newHash); u.ver++;
   writeUser_(u);
   return { token: makeToken_(user, u.ver) };
+}
+
+/* เปลี่ยนชื่อที่แสดงของตัวเอง */
+function updateProfile_(user, req) {
+  var u = findUser_(user); if (!u) fail_('ไม่พบบัญชี', 'AUTH');
+  if (req.display != null) u.display = String(req.display).trim().slice(0, 40) || u.display;
+  writeUser_(u);
+  return { user: u.user, display: u.display };
+}
+/* เปลี่ยนชื่อผู้ใช้ (ใช้เข้าสู่ระบบ) — ย้ายชีตข้อมูล i_/c_/a_ ไปชื่อใหม่ทั้งหมด ข้อมูลไม่หาย
+   รหัสผ่านเดิมใช้ต่อได้ (แอพส่ง hash ที่คำนวณกับชื่อใหม่มาด้วย) • อุปกรณ์อื่นต้องเข้าสู่ระบบใหม่ด้วยชื่อใหม่ */
+function renameUser_(user, newName, oldHash, newHash) {
+  newName = checkInput_(newName, newHash);
+  var nk = newName.toLowerCase();
+  if (nk === user) fail_('ชื่อผู้ใช้ใหม่เหมือนชื่อเดิม');
+  if (user === ADMIN_USER) fail_('เปลี่ยนชื่อผู้ใช้ของผู้ดูแลระบบหลักไม่ได้');
+  if (nk === ADMIN_USER) fail_('ชื่อผู้ใช้นี้สงวนไว้สำหรับผู้ดูแลระบบ', 'RESERVED');
+  var u = findUser_(user);
+  if (!u || stretch_(u.salt, oldHash) !== u.hash) { Utilities.sleep(600); fail_('รหัสผ่านไม่ถูกต้อง', 'PASSWORD'); }
+  if (findUser_(nk)) fail_('ชื่อผู้ใช้ “' + newName + '” ถูกใช้แล้ว — ลองชื่ออื่น', 'EXISTS');
+  var salt = Utilities.getUuid(), hash = stretch_(salt, newHash);       // งานหนักทำนอกล็อก
+  return withUserLock_(user, function () {
+    return withLock_(function () {
+      var cur = findUser_(user);
+      if (!cur || cur.hash !== u.hash) fail_('บัญชีมีการเปลี่ยนแปลง กรุณาลองใหม่', 'PASSWORD');
+      if (findUser_(nk)) fail_('ชื่อผู้ใช้ “' + newName + '” ถูกใช้แล้ว — ลองชื่ออื่น', 'EXISTS');
+      moveUser_(cur, nk, newName, salt, hash);
+      return { user: nk, display: cur.display, token: makeToken_(nk, cur.ver), role: roleOf_(cur) };
+    });
+  });
+}
+/* ย้ายบัญชีไปชื่อใหม่ (เรียกภายใต้ withLock_) — เปลี่ยนชื่อชีต i_/c_/a_ ตั้งรหัสผ่านใหม่ และออกจากระบบทุกอุปกรณ์ */
+function moveUser_(cur, nk, newName, salt, hash) {
+  var old = cur.user, ss = ss_(), P = ['i_', 'c_', 'a_'];
+  P.forEach(function (p) { var ex = ss.getSheetByName(p + sheetKey_(nk)); if (ex && ex.getLastRow() > 1) fail_('มีข้อมูลเก่าของชื่อ “' + newName + '” ค้างอยู่ในชีต — ลองชื่ออื่น', 'EXISTS'); });
+  P.forEach(function (p) {
+    var ex = ss.getSheetByName(p + sheetKey_(nk)); if (ex) ss.deleteSheet(ex);
+    var sh = ss.getSheetByName(p + sheetKey_(old)); if (sh) sh.setName(p + sheetKey_(nk));
+  });
+  var cache = CacheService.getScriptCache(); cache.remove('ver_' + sheetKey_(old)); cache.remove('chg_' + sheetKey_(old));
+  cur.user = nk; cur.salt = salt; cur.hash = hash; cur.ver++;
+  writeUser_(cur); markChanged_(nk);
 }
 
 /* ---------------- items (metadata) ---------------- */
@@ -573,7 +658,9 @@ function summarize_(req) {
 
 /* ---------------- one-time setup ---------------- */
 function setup() {
+  ensureSheet_();
   users_();
   secret_();
-  Logger.log('พร้อมใช้งาน: ' + ss_().getName() + ' (เวอร์ชัน ' + SERVER_VERSION + ') — Deploy เป็น Web app ได้เลย');
+  Logger.log('พร้อมใช้งาน ✅ ไฟล์ข้อมูล: ' + ss_().getName() + ' → ' + ss_().getUrl());
+  Logger.log('(เวอร์ชัน ' + SERVER_VERSION + ') ขั้นต่อไป: กด Deploy (การทำให้ใช้งานได้) → New deployment → Web app');
 }

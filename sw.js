@@ -2,7 +2,7 @@
    - หน้าแอพ (index.html): ดึงจากเน็ตก่อนเสมอ (ได้เวอร์ชันล่าสุด) ถ้าช้า/ออฟไลน์ใช้สำเนาในเครื่อง → เปิดได้แม้ไม่มีเน็ต
    - ไอคอน / ฟอนต์ / ไลบรารีนำเข้าเอกสาร: ใช้สำเนาในเครื่อง (เร็ว) แล้วอัปเดตเบื้องหลัง
    - ไม่ยุ่งกับการซิงค์ Google Sheets (script.google.com) และการเช็กเวอร์ชัน */
-const VERSION = '2.5.1';
+const VERSION = '2.6.0';
 const SHELL = 'lumi-shell-' + VERSION, ASSETS = 'lumi-assets-v1';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon-64.png'];
 const NAV_TIMEOUT = 3500;
