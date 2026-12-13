@@ -2777,7 +2777,7 @@ html.side-mini .side-collapse svg{transform:scaleX(-1)}
    ===================================================================== */
 /* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
    “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
-const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.17.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.18.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -5129,6 +5129,65 @@ function shapeGeom(kind, x0, y0, x1, y1) {
    EDITOR — notebook pages + infinite whiteboard
    Layers: bgC (paper) → #world (images/text/stickers DOM) → inkC (strokes) → liveC (active stroke) → #worldTop (rulers) → #ui
    ===================================================================== */
+/* เคอร์เซอร์เมาส์บนหน้ากระดาษ — เลือกสี/ขนาดได้ (บนคอมพิวเตอร์ เคอร์เซอร์กากบาทบาง ๆ สีดำมักหายไปกับเส้นบรรทัด)
+   วาดเป็น SVG มีขอบขาว+ขอบเข้ม มองเห็นได้ทั้งบนกระดาษขาวและกระดาษสีเข้ม */
+const CURSOR_COLORS = ['#e03131', '#1c7ed6', '#2f9e44', '#f08c00', '#ae3ec9', '#000000'];
+const CURSOR_SIZES = [['s', 'เล็ก', 22], ['m', 'กลาง', 30], ['l', 'ใหญ่', 40]];
+const CursorPrefs = {
+  cache: {},
+  get() { const s = (typeof Store !== 'undefined' && Store.settings) || {}; return { c: s.cursorColor || '#e03131', sz: s.cursorSize || 'm' }; },
+  set(patch) { Store.saveSettings(patch); if (typeof Editor !== 'undefined' && Editor.stage) Editor.applyCursor(); },
+  px() { const z = CURSOR_SIZES.find(x => x[0] === this.get().sz); return z ? z[2] : 30; },
+  /* สีที่ใช้จริง: auto = ตามสีปากกา/เครื่องมือที่เลือกอยู่ (สีอ่อนมากจะใช้สีหลักแทน) */
+  color(toolColor) {
+    const c = this.get().c; if (c !== 'auto' && c !== 'system') return normHex(c) || '#e03131';
+    const v = normHex(toolColor || '');
+    if (v) { const n = parseInt(v.slice(1), 16), l = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)); if (l < 200) return v; }
+    return '#e03131';
+  },
+  url(kind, col) {
+    const s = this.px(), k = kind + s + col; if (this.cache[k]) return this.cache[k];
+    let svg, hx, hy;
+    if (kind === 'arrow') {
+      const p = 'M3 2 L3 20 L8 15.5 L11.5 23 L14.5 21.6 L11 14.3 L17.5 14.3 Z';
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 26 26"><path d="${p}" fill="${col}" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="${p}" fill="none" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"/></svg>`;
+      hx = Math.round(3 * s / 26); hy = Math.round(2 * s / 26);
+    } else {
+      const m = s / 2, g = Math.max(3, s * .14), e = 1.5, arm = `M${m} ${e}V${m - g}M${m} ${m + g}V${s - e}M${e} ${m}H${m - g}M${m + g} ${m}H${s - e}`;
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}"><path d="${arm}" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="${arm}" stroke="${col}" stroke-width="2" stroke-linecap="round"/><circle cx="${m}" cy="${m}" r="${Math.max(2.2, s * .08)}" fill="${col}" stroke="#fff" stroke-width="1.6"/></svg>`;
+      hx = hy = Math.round(m);
+    }
+    return (this.cache[k] = `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${hx} ${hy}`);
+  },
+  /* ค่าของ style.cursor ตามเครื่องมือ — null = ใช้เคอร์เซอร์ปกติของระบบ */
+  css(tool, toolColor) {
+    if (this.get().c === 'system') return null;
+    if (tool === 'hand' || tool === 'text' || tool === 'eraser') return null;
+    const col = this.color(toolColor);
+    return tool === 'select' ? this.url('arrow', col) + ', default' : this.url('cross', col) + ', crosshair';
+  },
+  /* ตัวเลือกสี + ขนาด (ใช้ทั้งในหน้าตั้งค่าและเมนูในสมุด) */
+  control(redraw) {
+    const cur = this.get(), wrap = h('div', { class: 'col', style: { gap: '8px', alignItems: 'flex-end' } });
+    const sws = h('div', { class: 'row wrap', style: { gap: '6px', justifyContent: 'flex-end' } });
+    const chip = (v, l) => h('button', { class: 'chip' + (cur.c === v ? ' on' : ''), type: 'button', onclick: () => { this.set({ cursorColor: v }); redraw(); } }, l);
+    sws.append(chip('auto', 'ตามสีปากกา'));
+    CURSOR_COLORS.forEach(c => sws.append(h('div', { class: 'sw' + (normHex(cur.c) === c ? ' on' : ''), title: c, style: { background: c, width: '26px', height: '26px', outline: normHex(cur.c) === c ? '2px solid var(--accent)' : '', outlineOffset: '2px' }, onclick: () => { this.set({ cursorColor: c }); redraw(); } })));
+    const plus = h('button', { class: 'ibtn sm', type: 'button', title: 'สีอื่น / ใส่รหัสสี', html: icon('palette', 'sm') });
+    plus.onclick = () => ColorPop.open(plus, normHex(cur.c) || '#e03131', v => { const nv = normHex(v); if (nv) this.set({ cursorColor: nv }); });
+    sws.append(plus, chip('system', 'แบบเดิมของระบบ'));
+    const sz = h('div', { class: 'seg' }); CURSOR_SIZES.forEach(([v, l]) => sz.append(h('button', { class: cur.sz === v ? 'on' : '', type: 'button', onclick: () => { this.set({ cursorSize: v }); redraw(); } }, l)));
+    const prev = h('div', { title: 'ลองเลื่อนเมาส์มาตรงนี้', style: { width: '120px', height: '44px', borderRadius: '10px', border: '1px solid var(--line)', background: 'repeating-linear-gradient(#fff 0 13px,#c9d4e6 13px 14px)', cursor: this.css('pen', Editor.T && Editor.T.pen && Editor.T.pen.c) || 'crosshair' } });
+    wrap.append(sws, h('div', { class: 'row', style: { gap: '8px', alignItems: 'center' } }, prev, sz));
+    hydrateIcons(wrap);
+    return wrap;
+  },
+  dialog() {
+    const body = h('div', { class: 'col', style: { gap: '10px' } });
+    const draw = () => { body.innerHTML = ''; body.append(h('div', { class: 'small muted' }, 'เคอร์เซอร์บนหน้ากระดาษ (เมาส์/ทัชแพด) — เลือกสีและขนาดให้มองเห็นชัด'), this.control(draw)); };
+    draw(); modal({ title: 'สีเคอร์เซอร์เมาส์', icon: 'cursor', body, cls: 'mid' });
+  }
+};
 const DRAW_TOOLS = new Set(['pen', 'pencil', 'hl', 'eraser', 'lasso', 'shape', 'tape', 'laser']);
 const TOOL_DEFS = [['select', 'cursor', 'เลือก / ย้ายวัตถุ (V)'], ['pen', 'pen', 'ปากกา (P)'], ['pencil', 'pencil', 'ดินสอ (B)'], ['hl', 'highlighter', 'ปากกาไฮไลท์ (H)'], ['eraser', 'eraser', 'ยางลบ (E)'], ['lasso', 'lasso', 'บ่วงเลือก (L)'], 'sep',
   ['shape', 'shapes', 'รูปทรง (S)'], ['ruler', 'ruler', 'ไม้บรรทัด (R)'], ['text', 'text', 'พิมพ์ข้อความ (T)'], ['note', 'stickyNote', 'โน้ตแปะ (N)'], ['sticker', 'sticker', 'สติกเกอร์ (K)'], ['image', 'image', 'แทรกรูปภาพ (I)'], ['tape', 'tape', 'เทปปิดคำตอบ — ทดสอบตัวเอง'], ['laser', 'laser', 'เลเซอร์พอยเตอร์ (X)'], ['hand', 'hand', 'เลื่อนหน้า (Space)']];
@@ -6790,6 +6849,7 @@ Object.assign(Editor, {
   },
   paintTools() {
     $$('#edTools .tool-btn').forEach(b => { b.classList.toggle('on', b.dataset.tool === this.tool); const dot = $('.tdot', b); if (dot) dot.style.background = this.T[b.dataset.tool].c; });
+    this.applyCursor();
     /* แถบเครื่องมือเลื่อนได้บนจอแคบ — เลื่อนให้เห็นเครื่องมือที่เลือกอยู่เสมอ */
     const box = $('#edTools'), on = $('#edTools .tool-btn.on');
     if (on && box.scrollHeight > box.clientHeight + 2) { const t = on.offsetTop - box.offsetTop, b = t + on.offsetHeight; if (t < box.scrollTop || b > box.scrollTop + box.clientHeight) box.scrollTo({ top: t - box.clientHeight / 2 + on.offsetHeight / 2, behavior: 'smooth' }); }
@@ -6800,7 +6860,12 @@ Object.assign(Editor, {
     if (DRAW_TOOLS.has(t) && t !== 'lasso') this.clearSel();
     this.tool = t; if (!keepAuto) this.autoBack = null;
     this.setObjMode(); this.paintTools(); this.renderSubbar(); this.clearLive();
-    this.stage.style.cursor = { hand: 'grab', text: 'text', select: 'default', eraser: 'none' }[t] || 'crosshair';
+    this.applyCursor();
+  },
+  /* เคอร์เซอร์บนหน้ากระดาษ — สี/ขนาดตามที่ตั้งไว้ (ตั้งค่า → การเขียน → สีเคอร์เซอร์เมาส์) */
+  applyCursor() {
+    if (!this.stage) return; const t = this.tool, T = this.T && this.T[t];
+    this.stage.style.cursor = CursorPrefs.css(t, T && T.c) || ({ hand: 'grab', text: 'text', select: 'default', eraser: 'none' }[t] || 'crosshair');
   },
   renderSubbar() {
     const sb = $('#subbar'); sb.innerHTML = ''; sb.classList.remove('hidden'); const t = this.tool, T = this.T[t], st = Store.settings;
@@ -6898,6 +6963,7 @@ Object.assign(Editor, {
       { head: 'มุมมอง & การเขียน' },
       !wb ? { icon: 'book', label: 'มุมมองหน้า', desc: 'หน้าเดียว / 2 / 3 / 4 / หนังสือ', run: () => this.viewMenu($('#edView')) } : null,
       { icon: 'dock', label: 'ตำแหน่งแถบเครื่องมือ', desc: 'ย้าย / ฝัง / ล็อก', run: () => ToolDock.menu($('#tdGrip')) },
+      { icon: 'cursor', label: 'สีเคอร์เซอร์เมาส์', desc: 'หาเมาส์บนหน้ากระดาษไม่เจอ? เปลี่ยนสี/ขนาดได้', run: () => CursorPrefs.dialog() },
       { icon: 'maximize', label: 'โหมดโฟกัสเต็มจอ', hint: 'F', run: () => this.setFocus(true) },
       { icon: 'hand', label: 'ใช้นิ้ววาด', desc: { auto: 'อัตโนมัติ (ปิดเมื่อใช้ Apple Pencil)', on: 'เปิด', off: 'ปิด — นิ้วใช้เลื่อน/ซูม' }[fd], run: () => { const n = { auto: 'on', on: 'off', off: 'auto' }[fd]; Store.saveSettings({ fingerDraw: n }); toast('ใช้นิ้ววาด: ' + { auto: 'อัตโนมัติ (ปิดเมื่อใช้ Apple Pencil)', on: 'เปิด', off: 'ปิด — นิ้วใช้เลื่อน/ซูมเท่านั้น' }[n]); } },
       { icon: 'eraser', label: 'ขีดฆ่าเพื่อลบ', desc: 'ขีดซิกแซกทับคำ = ลบ', on: Store.settings.scratchErase !== false, run: () => { const v = Store.settings.scratchErase === false; Store.saveSettings({ scratchErase: v }); toast('ขีดฆ่าเพื่อลบ: ' + (v ? 'เปิด' : 'ปิด')); } },
@@ -14171,6 +14237,7 @@ const SettingsDialog = {
             row('จดจำรูปทรง', 'วาดค้างไว้ครู่หนึ่ง จะเปลี่ยนเป็นรูปทรงสวย ๆ อัตโนมัติ', sw(st.shapeSnap, v => Store.saveSettings({ shapeSnap: v }))),
             row('ขีดฆ่าเพื่อลบ', 'ขีดเส้นซิกแซกกลับไปกลับมาทับตัวหนังสือด้วยปากกา/ดินสอ = ลบคำนั้น (เลิกทำได้)', sw(st.scratchErase !== false, v => Store.saveSettings({ scratchErase: v }))),
             row('ไฮไลต์เส้นตรง', 'ปากกาไฮไลต์จะจัดให้ตรงอัตโนมัติ', sw(st.lineSnap, v => Store.saveSettings({ lineSnap: v })))));
+        pane.append(sec('เคอร์เซอร์เมาส์บนหน้ากระดาษ', row('สีและขนาดเคอร์เซอร์', 'สำหรับคอมพิวเตอร์ — เลือกสีที่เห็นชัดบนกระดาษ • “ตามสีปากกา” = เปลี่ยนตามสีที่เลือก', CursorPrefs.control(draw))));
         const rp = Rulers.prefs, ru = h('div', { class: 'seg' }); [['cm', 'ซม.'], ['in', 'นิ้ว'], ['both', 'ซม. + นิ้ว']].forEach(([v, l]) => ru.append(h('button', { class: rp.unit === v ? 'on' : '', onclick: () => { Rulers.setPrefs({ unit: v }); draw(); } }, l)));
         pane.append(sec('ไม้บรรทัด (ตั้งค่าเฉพาะเครื่องนี้)',
           row('สเกลจริงบนจอ', 'เปิด = 1 ซม. บนไม้บรรทัดยาว 1 ซม. จริง ไม่ขึ้นกับการซูม • ปิด = ตามกระดาษในสมุด', sw(rp.real, v => Rulers.setPrefs({ real: v }))),
@@ -14895,7 +14962,7 @@ const WhatsNew = {
     ['🧠', 'Mind Map 5 รูปแบบ + เลือกข้อมูล', 'แนวนอน • แนวตั้ง • สองฝั่ง • รัศมี • โครงร่าง • เลือกหัวข้อ ประเภทข้อมูล และระดับที่จะแสดง ข้อความกระชับขึ้น'],
     ['🎯', 'สรุปแม่นและกระชับขึ้น', 'ไม่ต่อประโยคข้ามข้อ คงชื่อบท ครอบคลุมทุกหัวข้อ ไม่ตกหล่นตัวเลข/มาตรา/ขั้นตอน • จุดเน้นย่อ 1 บรรทัดพร้อมหัวข้อที่มา'],
   ],
-  prev: ['2.16 — สแกนตารางได้ตรงต้นฉบับ', ['รูปถ่ายตาราง → ตารางเดิมทุกคอลัมน์ (อ่านตามเส้นตารางจริงในรูป)', 'แถวหลายบรรทัดไม่แตก • ลบเส้นประก่อนสแกน • คอลัมน์ตัวเลขอ่านซ้ำ', '“คงรูปแบบเดิม + ตกแต่ง” มีเส้นแบ่งคอลัมน์บาง ๆ เหมือนตารางจริง']],
+  prev: ['2.17 — เลือกสีเคอร์เซอร์เมาส์ได้', ['เคอร์เซอร์บนหน้ากระดาษเป็นกากบาทสีแดงมีขอบขาว มองเห็นชัด', 'เลือกสี (หรือตามสีปากกา) และขนาด เล็ก / กลาง / ใหญ่', 'ตั้งได้ที่เมนู ⋯ ในสมุด หรือ ตั้งค่า → การเขียน']],
   mm(v) { return String(v || CONFIG.APP_VERSION).split('.').slice(0, 2).join('.'); },
   /* “ไม่ต้องแสดงจุดแจ้งของใหม่” — จำทั้งในเครื่อง และในการตั้งค่าของบัญชี (ซิงค์ไปเครื่องอื่น) */
   off() { return localStorage.getItem('lumi.updQuiet') === '1' || !!(Auth.session && IDB.db && Store.settings.updQuiet); },
