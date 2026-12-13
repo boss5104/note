@@ -1646,6 +1646,13 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
 .sx-insp-h b{font-size:14px}
 .sx-ta{display:block;width:100%;min-height:190px;height:240px;resize:vertical;border:0;border-radius:0;background:var(--surface);color:var(--text);padding:14px 16px;font:14px/1.75 var(--font-ui);outline:none;box-shadow:none}
 .sx-gorow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sx-engrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
+.sx-eng-l{font-size:13.5px}.sx-eng button{white-space:nowrap}.sx-eng-i{flex:1 1 220px}
+.sx-aibar{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0 0 10px;border-radius:14px;background:color-mix(in srgb,#7a4fd6 10%,var(--surface));border:1px solid color-mix(in srgb,#7a4fd6 30%,var(--line))}
+.sx-aibar .spinner{width:20px;height:20px;border-width:2px;flex:none}
+.sx-ai-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.sx-ai-opt.dis{opacity:.55;cursor:not-allowed}.sx-ai-opt input{margin-top:3px}
+.sx-ai-note{font-size:13px;padding:10px 12px;border-radius:12px;background:var(--sx-warn,#fff4dc);border:1px solid color-mix(in srgb,#f0a020 45%,transparent)}
 .sx-go{height:50px;padding:0 26px;font-size:16.5px;border-radius:15px;font-weight:600}
 .sx-go svg{width:20px;height:20px}
 /* ----- ผลสรุป ----- */
@@ -2064,7 +2071,7 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.11.2', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', APP_VERSION: '2.12.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -6857,7 +6864,8 @@ const Exporter = {
 };
 
 /* =====================================================================
-   2.11 — สรุปเนื้อหาอัจฉริยะเพื่อเตรียมสอบ (ทำงานในเครื่อง 100% • ไม่ใช้ AI ภายนอก • ใช้ได้แม้ไม่มีเน็ต)
+   2.11 — สรุปเนื้อหาอัจฉริยะเพื่อเตรียมสอบ (ทำงานในเครื่อง 100% • ใช้ได้แม้ไม่มีเน็ต)
+   2.12 — เอนจินสังเคราะห์ภาษาไทยใหม่ (ประโยคสมบูรณ์ ทุกวิชา) • 5 มุมมองใหม่ • ส่งออกไม่ตัดข้อความ • เลือกเรียบเรียงด้วย AI (StudyAI) ได้
    StudyEngine (NLP ไทย/อังกฤษ) → OfflinePack / ImgPrep / OCR → StudyIn (อ่านไฟล์) → StudyView (5 มุมมอง) → StudyOut (ส่งออก) → Study (หน้าจอ)
    ===================================================================== */
 /* =====================================================================
@@ -8454,7 +8462,7 @@ function sxHL(B, M) {
   const GEN = /^(?:ดังกล่าว|ข้างต้น|ต่อไปนี้|ดังนี้|เช่นนี้|เช่นนั้น|กรณี(?:นี้|นั้น|ดังกล่าว)?|เรื่อง(?:นี้|นั้น)?|ประการ|พิจารณา|การพิจารณา|ทั่วไป|อย่างอื่น|ส่วนนี้|บทนี้|หัวข้อ|ตัวอย่าง|หลักการ|เนื้อหา|ข้อความ|บุคคล|ผู้|สิ่ง)$/;
   /* คำทั่วไปของเรื่อง: อยู่ในชื่อเรื่อง หรือพบเกิน ~12% ของประโยค (อย่างน้อย 4 ประโยค) */
   const topical = t => { const k = LOW(t); return !k || GEN.test(k) || (subj && (subj.includes(k) || (k.length >= 8 && k.includes(subj)))) || (nS >= 12 && share(t) > Math.max(4 / nS, 0.12)); };
-  const terms = Array.from(new Set((M.defs || []).map(d => d.term).filter(t => t && t.length >= 2 && t.length <= 40 && !topical(t)))).sort((a, b) => b.length - a.length);
+  const terms = Array.from(new Set((M.defs || []).concat(B.defs || []).map(d => d.term).filter(t => t && t.length >= 2 && t.length <= 40 && !topical(t)))).sort((a, b) => b.length - a.length);
   const tl = new Set(terms.map(t => t.toLowerCase()));
   const kws = B.keywords.map(k => k.term).filter(t => t.length >= 3 && !tl.has(t.toLowerCase()) && !topical(t)).slice(0, 20).sort((a, b) => b.length - a.length);
   const num = new RegExp(StudyRun.E().NUM_SRC, 'gi'), LAT = /[A-Za-z0-9]/;
@@ -8535,7 +8543,7 @@ const StudyView = {
       const meta = [];
       if (x.subs && x.subs.length) meta.push(`<span>📑 ${x.subs.slice(0, 8).map(esc).join(' • ')}</span>`);
       if (x.keys && x.keys.length) meta.push(`<span>🔑 ${x.keys.slice(0, 6).map(k => `<i>${esc(k)}</i>`).join('')}</span>`);
-      if (x.links && x.links.length) meta.push(`<span>🔗 เชื่อมโยงกับ ${x.links.slice(0, 3).map(l => `หัวข้อ ${l.n} “${esc(l.title)}”${l.via ? ` (ผ่านเรื่อง “${esc(l.via)}”)` : ''}`).join(', ')}</span>`);
+      if (x.links && x.links.length) meta.push(`<span>🔗 เชื่อมโยงกับ ${x.links.slice(0, 3).map(l => `หัวข้อ ${l.n} “${esc(l.title)}”${l.why ? ` — ${esc(l.why)}` : l.via ? ` (ผ่านเรื่อง “${esc(l.via)}”)` : ''}`).join(', ')}</span>`);
       if (meta.length) head += `<div class="sx-secmeta">${meta.join('')}</div>`;
       add('sx-a-h2', head, true);
       SX_ORDER.forEach(c => {
@@ -9118,7 +9126,7 @@ const StudyOut = {
       L.push(`## ${n + 1}. ${StudyView.secTitle(B, x, n)}${x.ref ? ` _(${x.ref})_` : ''}`, '');
       if (x.summary) L.push(x.summary, '');
       if (x.keys && x.keys.length) L.push(`> 🔑 ${x.keys.slice(0, 6).join(' • ')}`);
-      if (x.links && x.links.length) L.push(`> 🔗 เชื่อมโยงกับ ${x.links.slice(0, 3).map(l => `หัวข้อ ${l.n} “${l.title}”${l.via ? ` (ผ่านเรื่อง “${l.via}”)` : ''}`).join(', ')}`);
+      if (x.links && x.links.length) L.push(`> 🔗 เชื่อมโยงกับ ${x.links.slice(0, 3).map(l => `หัวข้อ ${l.n} “${l.title}”${l.why ? ` — ${l.why}` : l.via ? ` (ผ่านเรื่อง “${l.via}”)` : ''}`).join(', ')}`);
       if ((x.keys && x.keys.length) || (x.links && x.links.length)) L.push('');
       SX_ORDER.forEach(c => {
         const g = x.groups[c] || []; if (!g.length) return; L.push(`### ${SX_CAT[c][0]} ${SX_CAT[c][1]}`);
@@ -9156,7 +9164,7 @@ const StudyOut = {
       o.push(`<h2>${n + 1}. ${esc(StudyView.secTitle(B, x, n))}${x.ref ? ` <small>(${esc(x.ref)})</small>` : ''}</h2>`);
       if (x.summary) o.push(`<p>${hl(x.summary)}</p>`);
       if (x.keys && x.keys.length) o.push(`<p><small>🔑 ${x.keys.slice(0, 6).map(esc).join(' • ')}</small></p>`);
-      if (x.links && x.links.length) o.push(`<p><small>🔗 เชื่อมโยงกับ ${x.links.slice(0, 3).map(l => `หัวข้อ ${l.n} “${esc(l.title)}”${l.via ? ` (ผ่านเรื่อง “${esc(l.via)}”)` : ''}`).join(', ')}</small></p>`);
+      if (x.links && x.links.length) o.push(`<p><small>🔗 เชื่อมโยงกับ ${x.links.slice(0, 3).map(l => `หัวข้อ ${l.n} “${esc(l.title)}”${l.why ? ` — ${esc(l.why)}` : l.via ? ` (ผ่านเรื่อง “${esc(l.via)}”)` : ''}`).join(', ')}</small></p>`);
       SX_ORDER.forEach(c => { const g = x.groups[c] || []; if (!g.length) return; o.push(`<h3>${SX_CAT[c][0]} ${SX_CAT[c][1]}</h3><ul>` + g.map(s => { const d = s.def; if (d && d.kind === 'list' && d.items && d.items.length > 1) return `<li><b>${esc(d.term)}</b> ${esc(d.verb || 'ได้แก่')}<ol>${d.items.map(x2 => `<li>${hl(x2, { max: 1 })}</li>`).join('')}</ol></li>`; const ex = c !== 'exc' ? StudyRun.E().splitExc(s.text) : null; const det = (s.detail || []).map(t => `<li>${hl(t, { max: 1 })}</li>`); if (ex) det.unshift(`<li>🚫 <b>ข้อยกเว้น:</b> ${hl(ex.exc)}</li>`); return `<li>${hl(ex ? ex.main : s.text)}${s.ref ? ` <small>(${esc(s.ref)})</small>` : ''}${det.length ? `<ul>${det.join('')}</ul>` : ''}</li>`; }).join('') + '</ul>'); });
     });
     if (B.comparisons && B.comparisons.length) o.push('<h2>⚖️ เปรียบเทียบให้เห็นความต่าง</h2><ul>' + B.comparisons.map(t => `<li><b>${esc(t.a)}</b> ↔ <b>${esc(t.b)}</b>: ${hl(t.text)}</li>`).join('') + '</ul>');
@@ -9211,6 +9219,181 @@ const StudyOut = {
 };
 
 /* =====================================================================
+   StudyAI — เรียบเรียงสรุปด้วย AI (Claude) แบบมีโครงสร้าง (JSON Schema) → แปลงเป็นรูปแบบเดียวกับเอนจินออฟไลน์
+   • ใช้ผ่านเซิร์ฟเวอร์ Apps Script ของผู้ใช้ (ตั้ง ANTHROPIC_API_KEY ใน Script Properties) หรือ API key ส่วนตัว (เก็บในเครื่องนี้เท่านั้น)
+   • เนื้อหาจะถูกส่งไปประมวลผลที่ Anthropic — ผู้ใช้ต้องเลือกเปิดใช้เอง • ล้มเหลวเมื่อไร → ใช้ผลสรุปออฟไลน์แทนทันที
+   ===================================================================== */
+const SX_AI_MODEL = 'claude-opus-5-5';
+const SX_AI_DEPTH = [
+  { name: 'กระชับ (30%)', pts: '3–5 ประเด็นต่อหัวข้อ', cards: '12–16', slides: '6–10', depth: 'เก็บเฉพาะแก่นที่ต้องรู้: นิยามหลัก หลักการ/หลักเกณฑ์สำคัญ ข้อยกเว้นที่ออกสอบ ตัวเลข/มาตราสำคัญ เขียนสั้นแต่ครบใจความ ไม่ต้องยกตัวอย่าง' },
+  { name: 'ปานกลาง (50%)', pts: '5–8 ประเด็นต่อหัวข้อ', cards: '20–28', slides: '10–16', depth: 'ครอบคลุมหลักการ เงื่อนไข ข้อยกเว้น ขั้นตอน และตัวเลขสำคัญทั้งหมด พร้อมเหตุผลสั้น ๆ และตัวอย่างที่ช่วยให้เข้าใจเฉพาะจุดที่จำเป็น' },
+  { name: 'ละเอียดเจาะลึก (80%)', pts: '8–14 ประเด็นต่อหัวข้อ', cards: '35–50', slides: '16–26', depth: 'เจาะลึกครบทุกแง่มุมที่มีในเนื้อหา: ทุกนิยาม ทุกหลักเกณฑ์และองค์ประกอบ เงื่อนไขและข้อยกเว้นทุกข้อ ขั้นตอนครบทุกขั้น ตัวเลข/มาตรา/ฎีกา/ปี/สูตรทั้งหมด ตัวอย่างและกรณีศึกษา ความเชื่อมโยงระหว่างหัวข้อ และจุดที่มักสับสน ใส่รายละเอียดเสริมใน detail ของแต่ละประเด็น' }
+];
+function sxAIPrompt(level, title) {
+  const D = SX_AI_DEPTH[level] || SX_AI_DEPTH[1];
+  const system = `คุณคือติวเตอร์ผู้เชี่ยวชาญการสรุปบทเรียนเพื่อเตรียมสอบสำหรับนักเรียนนักศึกษาไทย ใช้ได้กับทุกวิชา (กฎหมาย วิทยาศาสตร์ การแพทย์ คณิตศาสตร์ เศรษฐศาสตร์ บริหารธุรกิจ ประวัติศาสตร์ สังคม ภาษา วิศวกรรม ฯลฯ)
+หน้าที่: อ่านเนื้อหา (อาจเป็นถอดเสียงคำบรรยาย สไลด์ ชีท หรือข้อความจาก OCR) แล้วสังเคราะห์และเรียบเรียงใหม่เป็นสรุปที่ถูกต้อง ครบถ้วน และนำไปใช้สอบได้จริง
+
+หลักการเขียน (ต้องทำทุกข้อ):
+1. สังเคราะห์ ไม่คัดลอกดิบ: เขียนใหม่ด้วยภาษาสรุปที่ชัดเจน ตัดคำทักทาย คำเกริ่นของผู้สอน (เช่น "สวัสดีครับนักศึกษา" "วันนี้เราจะมาดู") คำฟุ่มเฟือย คำลงท้าย (ครับ ค่ะ นะ) เรื่องในห้องเรียน (เช็คชื่อ การบ้าน ถามว่าเข้าใจไหม) ออกทั้งหมด
+2. ทุกข้อความต้องเป็นประโยคสมบูรณ์ อ่านจบในตัวเอง ห้ามตัดกลางประโยค ห้ามลงท้ายด้วย "..." หรือ "…" ห้ามใช้คำอ้างลอย ๆ เช่น "ข้อนี้" "อันนี้" โดยไม่บอกว่าหมายถึงอะไร
+3. เจาะสิ่งที่นำไปใช้ได้จริง: โครงสร้างความคิด หลักการ/หลักเกณฑ์ องค์ประกอบ เงื่อนไข (ถ้า…จะ…) ข้อยกเว้น (เว้นแต่…) ขั้นตอน ตัวเลข ระยะเวลา สูตร หน่วย เลขมาตรา เลขฎีกา ปี พ.ศ. ชื่อบุคคล/ทฤษฎี และจุดที่อาจารย์เน้นหรือมักออกสอบ/มักสับสน
+4. ถูกต้องตามต้นฉบับเท่านั้น: ห้ามแต่งข้อเท็จจริง ตัวเลข เลขมาตรา หรือฎีกาที่ไม่มีในเนื้อหา ถ้าต้นฉบับ OCR ผิดชัดเจนให้แก้คำผิดได้ แต่ห้ามเปลี่ยนความหมาย
+5. ปรับตามประเภทวิชา: กฎหมาย → หลักกฎหมาย องค์ประกอบ ผลทางกฎหมาย ข้อยกเว้น มาตรา ฎีกา • วิทยาศาสตร์/การแพทย์ → นิยาม กลไก ขั้นตอน สูตร หน่วย เหตุและผล • คณิตศาสตร์/วิศวกรรม → นิยาม ทฤษฎีบท สูตร เงื่อนไขการใช้ วิธีทำ • เศรษฐศาสตร์/ธุรกิจ → แนวคิด ปัจจัย ความสัมพันธ์ ตัวแปร ตัวอย่าง • ประวัติศาสตร์/สังคม → ลำดับเหตุการณ์ ปี สาเหตุ ผลกระทบ บุคคลสำคัญ
+6. ความละเอียดระดับ "${D.name}": ${D.depth}
+7. ใช้ภาษาไทยเป็นหลัก คงศัพท์เทคนิค/ภาษาอังกฤษในวงเล็บเมื่อมีในต้นฉบับ
+
+วิธีกรอกแต่ละส่วนของผลลัพธ์:
+• title: ชื่อเรื่องที่สื่อเนื้อหาจริง (ไม่ใช่ชื่อไฟล์) • subject: ชื่อวิชา/สาขา
+• overview: 3–6 ประโยค สรุปแก่นของเรื่องทั้งหมดและความสัมพันธ์ของหัวข้อ
+• keywords: 8–18 คำสำคัญที่ต้องจำ (คำเต็ม ไม่ใช่ท่อนคำ)
+• sections: เรียงตามลำดับเนื้อหา แต่ละหัวข้อมี summary 1–2 ประโยค, links = ความเชื่อมโยงกับหัวข้ออื่น (to = เลขลำดับหัวข้อเริ่มที่ 1, why = เชื่อมโยงกันอย่างไร), points ${D.pts} — cat: def นิยาม/ความหมาย, rule หลักการ/หลักเกณฑ์/เงื่อนไข, exc ข้อยกเว้น/ข้อจำกัด, step ขั้นตอน/ลำดับ, num ตัวเลข/มาตรา/สูตร/ปี, ex ตัวอย่าง/กรณีศึกษา/ฎีกา, detail รายละเอียดสำคัญอื่น • detail = รายละเอียดย่อยที่ขยายประเด็น (ประโยคสมบูรณ์) • ref = หน้า/สไลด์ถ้าต้นฉบับระบุ เช่น "หน้า 3" มิฉะนั้นเว้นว่าง
+• definitions: ศัพท์ทุกคำที่มีความหมายเฉพาะ • exam_focus: จุดเน้นออกสอบ/ข้อควรระวัง/จุดที่มักสับสน (kind: key, exc, num, rule, trap)
+• numbers: ตัวเลข/มาตรา/ฎีกา/ปี/สูตรที่ต้องจำ (value = ตัวเลขหรือเลขมาตรา, text = ประโยคอธิบาย) • comparisons: สิ่งที่มักสับสนหรือควรเทียบกัน (a, b, text = ต่างกันอย่างไร)
+• flashcards ${D.cards} ใบ: ถามความเข้าใจเชิงลึก ไม่ถามแค่นิยามซ้ำ ๆ — ถามหลักเกณฑ์ เงื่อนไข→ผล ข้อยกเว้น เหตุ→ผล เปรียบเทียบ ขั้นตอน และโจทย์ประยุกต์ใช้กับสถานการณ์ (kind: def, rule, exc, cond, why, cmp, step, apply) คำตอบชัดเจน ครบถ้วน เป็นประโยคสมบูรณ์
+• cloze 6–20 ข้อ: sentence = ประโยคสำคัญที่สมบูรณ์, answer = คำ/ตัวเลขสำคัญที่ปรากฏในประโยคนั้นตรงตัวอักษร
+• slides ${D.slides} สไลด์ เรียงตามลำดับเนื้อหา: title, lead (หนึ่งประโยคนำหรือเว้นว่าง), bullets 3–5 ข้อ แต่ละข้อกระชับ คมชัด ได้ใจความครบในข้อเดียว (ไม่เกินประมาณ 25 คำ)
+• mindmap: แขนงหลักตามหัวข้อ → ประเด็นย่อย → เงื่อนไข/ข้อยกเว้น/ตัวอย่าง ข้อความในแต่ละโหนดสั้น (ไม่เกินประมาณ 12 คำ) แต่สื่อความหมายชัดในตัว
+• cheatsheet: 6–10 กล่องสำหรับชีท 1 หน้า A4 (kind: core แก่นเรื่อง, def, rule, exc, step, num, warn จุดเน้นออกสอบ, ex, det) แต่ละรายการสั้นที่สุดที่ยังครบใจความ ไม่ใส่อีโมจิในชื่อกล่อง`;
+  const user = `สรุปเนื้อหาด้านล่างตามหลักการและโครงสร้างที่กำหนด ที่ระดับความละเอียด "${D.name}"${title ? `\nชื่อไฟล์/ที่มา: ${title}` : ''}`;
+  return { system, user };
+}
+const SX_AI_SCHEMA = (() => {
+  const S = { type: 'string' }, A = items => ({ type: 'array', items }), O = (props) => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props });
+  const E = vals => ({ type: 'string', enum: vals });
+  return O({
+    title: S, subject: S, overview: A(S), keywords: A(S),
+    sections: A(O({ title: S, ref: S, summary: S, links: A(O({ to: { type: 'integer' }, why: S })), points: A(O({ cat: E(['def', 'rule', 'exc', 'step', 'num', 'ex', 'detail']), text: S, detail: A(S), ref: S })) })),
+    definitions: A(O({ term: S, meaning: S })),
+    exam_focus: A(O({ kind: E(['key', 'exc', 'num', 'rule', 'trap']), text: S })),
+    numbers: A(O({ value: S, text: S })),
+    comparisons: A(O({ a: S, b: S, text: S })),
+    flashcards: A(O({ kind: E(['def', 'rule', 'exc', 'cond', 'why', 'cmp', 'step', 'apply']), q: S, a: S })),
+    cloze: A(O({ sentence: S, answer: S })),
+    slides: A(O({ title: S, lead: S, bullets: A(S) })),
+    mindmap: A(O({ label: S, children: A(O({ label: S, children: A(O({ label: S })) })) })),
+    cheatsheet: A(O({ title: S, kind: E(['core', 'def', 'rule', 'exc', 'step', 'num', 'warn', 'ex', 'det']), items: A(S) }))
+  });
+})();
+const StudyAI = {
+  K: { mode: 'lumi.study.aimode', key: 'lumi.study.aikey' },
+  get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+  set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} },
+  /* 'key' = API key ส่วนตัว • 'server' = เซิร์ฟเวอร์ Apps Script ของบัญชีนี้ */
+  source() { const m = this.get(this.K.mode); return m === 'key' && this.get(this.K.key) ? 'key' : m === 'server' && Backend.mode() !== 'local' ? 'server' : ''; },
+  ready() { return !!this.source(); },
+  label() { return { key: 'API key ส่วนตัว', server: 'เซิร์ฟเวอร์ของบัญชีนี้' }[this.source()] || 'ยังไม่ได้ตั้งค่า'; },
+  /* เนื้อหายาวมาก → ตัดส่วนเกิน (ส่วนใหญ่ของบทเรียนยังอยู่ครบ) */
+  clip(text) { const MAX = 400000; return text.length > MAX ? text.slice(0, MAX) : text; },
+  async run(text, level, title, onProg) {
+    const src = this.source(); if (!src) throw new Error('ยังไม่ได้ตั้งค่า AI');
+    const P = sxAIPrompt(level, title), doc = this.clip(text);
+    const pack = src === 'server'
+      ? await this.viaServer(doc, level, title)
+      : await this.viaKey(doc, P, level, onProg);
+    if (!pack || !Array.isArray(pack.sections) || !pack.sections.length) throw new Error('AI ไม่ได้ส่งโครงสร้างสรุปกลับมา');
+    return pack;
+  },
+  async viaServer(text, level, title) {
+    const r = await Backend.call('summarize', { v: 2, text, level, title }, 330000);
+    if (!r || !r.pack) throw new Error(r && r.summary ? 'เซิร์ฟเวอร์เป็นรุ่นเก่า — อัปเดต Code.gs เป็นรุ่น 2.7.0 ขึ้นไป' : 'เซิร์ฟเวอร์ไม่ได้ส่งผลสรุปกลับมา');
+    return r.pack;
+  },
+  /* เรียก Claude API ตรงจากเบราว์เซอร์ด้วย key ส่วนตัว (สตรีมมิง — ไม่หมดเวลาแม้สรุปยาว) */
+  async viaKey(text, P, level, onProg) {
+    const body = {
+      model: SX_AI_MODEL, max_tokens: level === 2 ? 64000 : 32000, stream: true,
+      fallbacks: 'default',
+      output_config: { effort: level === 2 ? 'high' : 'medium', format: { type: 'json_schema', schema: SX_AI_SCHEMA } },
+      system: P.system,
+      messages: [{ role: 'user', content: `<document>\n${text}\n</document>\n\n${P.user}` }]
+    };
+    const ctl = new AbortController(); this._ctl = ctl;
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': this.get(this.K.key), 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) { let m = 'HTTP ' + res.status; try { const j = await res.json(); m = (j.error && j.error.message) || m; } catch (e) {} throw new Error(res.status === 401 ? 'API key ไม่ถูกต้อง' : res.status === 429 ? 'ใช้งานถี่เกินไป ลองใหม่อีกครู่' : 'AI ผิดพลาด: ' + m); }
+    const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', out = '', stop = '';
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf('\n\n')) >= 0) {
+        const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+        const line = ev.split('\n').find(l => l.startsWith('data:')); if (!line) continue;
+        let d; try { d = JSON.parse(line.slice(5)); } catch (e) { continue; }
+        if (d.type === 'content_block_delta' && d.delta && d.delta.type === 'text_delta') { out += d.delta.text; onProg && onProg(out.length); }
+        else if (d.type === 'message_delta' && d.delta && d.delta.stop_reason) stop = d.delta.stop_reason;
+        else if (d.type === 'error') throw new Error('AI ผิดพลาด: ' + ((d.error && d.error.message) || 'ไม่ทราบสาเหตุ'));
+      }
+    }
+    if (stop === 'refusal') throw new Error('AI ปฏิเสธการสรุปเนื้อหานี้');
+    if (stop === 'max_tokens') throw new Error('เนื้อหายาวเกินกว่าที่ AI สรุปได้ในครั้งเดียว — ลองเลือกระดับที่กระชับขึ้นหรือแบ่งไฟล์');
+    try { return JSON.parse(out); } catch (e) { throw new Error('AI ส่งข้อมูลกลับมาไม่สมบูรณ์'); }
+  },
+  cancel() { try { this._ctl && this._ctl.abort(); } catch (e) {} },
+  /* แปลงผล AI → รูปแบบเดียวกับ StudyEngine.build() เพื่อใช้ 5 มุมมองและระบบส่งออกเดิมทั้งหมด */
+  toBuilt(p, level, M) {
+    const T = s => String(s == null ? '' : s).replace(/\s*(?:\.\.\.|…)+\s*$/, '').replace(/\s+/g, ' ').trim();
+    const arr = a => Array.isArray(a) ? a : [];
+    const sections = arr(p.sections).map(x => {
+      const groups = {}; SX_ORDER.forEach(c => { groups[c] = []; });
+      arr(x.points).forEach(pt => { const c = SX_ORDER.includes(pt.cat) ? pt.cat : 'detail', t = T(pt.text); if (t) groups[c].push({ text: t, full: t, cat: c, tags: [c], ref: T(pt.ref), detail: arr(pt.detail).map(T).filter(Boolean), sub: '' }); });
+      return { title: T(x.title), ref: T(x.ref), summary: T(x.summary), subs: [], keys: [], groups, links: [] };
+    });
+    arr(p.sections).forEach((x, i) => { sections[i].links = arr(x.links).filter(l => l.to >= 1 && l.to <= sections.length && l.to !== i + 1).slice(0, 3).map(l => ({ n: l.to, title: sections[l.to - 1].title, why: T(l.why) })); });
+    const kw = arr(p.keywords).map(T).filter(Boolean);
+    sections.forEach(x => { const txt = SX_ORDER.flatMap(c => x.groups[c].map(s => s.text)).join(' ').toLowerCase(); x.keys = kw.filter(k => txt.includes(k.toLowerCase())).slice(0, 6); });
+    const pts = sections.flatMap(x => SX_ORDER.flatMap(c => x.groups[c]));
+    const tagOf = { key: 'key', trap: 'key', exc: 'exc', num: 'num', rule: 'rule' };
+    const clozes = arr(p.cloze).map(c => { const s = T(c.sentence), a = T(c.answer), i = a ? s.indexOf(a) : -1; return i < 0 ? null : { before: s.slice(0, i), answer: a, after: s.slice(i + a.length), ref: '', sec: '' }; }).filter(Boolean);
+    const cards = arr(p.flashcards).map(c => ({ kind: c.kind, q: T(c.q), a: T(c.a), ref: '', sec: '' })).filter(c => c.q && c.a)
+      .concat(clozes.slice(0, 8).map(c => ({ kind: 'cloze', q: `${c.before}＿＿＿＿${c.after}`, a: c.answer, ref: '', sec: '' })));
+    const KE = { core: '🎯', def: '📘', rule: '⚖️', exc: '🚫', step: '🪜', num: '🔢', warn: '⚠️', ex: '💡', det: '📌' };
+    const B = {
+      ai: true, title: T(p.title) || (M && M.title) || 'สรุปบทเรียน', subject: T(p.subject), ratio: SX_LV[level].r, lv: level, auto: false, srcCount: (M && M.srcCount) || 1,
+      stats: { picked: pts.length, cand: (M && M.sents ? M.sents.length : pts.length), chars: (M && M.stats && M.stats.chars) || 0 },
+      keywords: kw.map(t => ({ term: t })),
+      overview: arr(p.overview).map(T).filter(Boolean).map(t => ({ text: t, tags: [], ref: '' })),
+      sections,
+      focus: arr(p.exam_focus).map(f => ({ text: T(f.text), tags: [tagOf[f.kind] || 'key'], ref: '' })).filter(f => f.text),
+      defs: arr(p.definitions).map(d => ({ term: T(d.term), def: T(d.meaning), kind: 'def' })).filter(d => d.term && d.def),
+      numbers: arr(p.numbers).map(n => ({ text: T(n.text), spans: T(n.value) ? [T(n.value)] : [] })).filter(n => n.text),
+      comparisons: arr(p.comparisons).map(c => ({ a: T(c.a), b: T(c.b), text: T(c.text) })).filter(c => c.a && c.text),
+      clozes, cards, tables: [], lists: [],
+      aiSlides: arr(p.slides).map(s => ({ title: T(s.title), lead: T(s.lead), bullets: arr(s.bullets).map(T).filter(Boolean) })).filter(s => s.title && s.bullets.length),
+      aiSheet: arr(p.cheatsheet).map(b => ({ title: `${KE[b.kind] || '📌'} ${T(b.title).replace(/^[^\p{L}\p{N}]+/u, '')}`, kind: { core: 'core', def: 'def', rule: 'rule', exc: 'exc', step: 'step', num: 'num', warn: 'warn', ex: 'ex', det: 'det' }[b.kind] || 'det', items: arr(b.items).map(T).filter(Boolean) })).filter(b => b.items.length)
+    };
+    if (arr(p.mindmap).length) B.aiMap = { t: B.title, k: arr(p.mindmap).map((b, i) => ({ t: T(b.label), c: SX_COLORS[i % SX_COLORS.length], k: arr(b.children).map(c => ({ t: T(c.label), k: arr(c.children).map(g => ({ t: T(g.label) })).filter(g => g.t) })) })).concat(B.focus.length ? [{ t: '⚠️ จุดเน้นออกสอบ', c: '#e8590c', k: B.focus.slice(0, 8).map(f => ({ t: f.text })) }] : []) };
+    return B;
+  },
+  /* ---------- หน้าต่างตั้งค่า ---------- */
+  settings(onDone) {
+    let mode = this.get(this.K.mode) || (Backend.mode() !== 'local' ? 'server' : 'key');
+    const key = h('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: 'sk-ant-…', value: this.get(this.K.key), style: { width: '100%' } });
+    const srvOk = Backend.mode() !== 'local';
+    const opt = (v, t, d, dis) => h('label', { class: 'sx-ai-opt' + (dis ? ' dis' : '') }, h('input', { type: 'radio', name: 'sxai', value: v, checked: mode === v, disabled: !!dis, onchange: () => { mode = v; paint(); } }), h('div', {}, h('b', {}, t), h('div', { class: 'tiny muted' }, d)));
+    const keyRow = h('label', { class: 'field' }, h('span', {}, 'Anthropic API key (เก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกซิงก์หรือส่งไปที่อื่นนอกจาก Anthropic)'), key);
+    const paint = () => keyRow.classList.toggle('hidden', mode !== 'key');
+    const body = h('div', { class: 'col', style: { gap: '12px' } },
+      h('div', { class: 'sx-ai-note' }, '🔐 เมื่อเปิดใช้ AI ข้อความที่จะสรุปจะถูกส่งไปประมวลผลที่ Anthropic (Claude) — ถ้าเนื้อหาเป็นความลับ ให้ใช้การสรุปในเครื่อง (ออฟไลน์) แทน'),
+      opt('server', 'ผ่านเซิร์ฟเวอร์ Google Apps Script ของบัญชีนี้', srvOk ? 'ผู้ดูแลตั้งค่า ANTHROPIC_API_KEY ไว้ใน Script Properties ของเซิร์ฟเวอร์ (ต้องใช้ Code.gs รุ่น 2.7.0 ขึ้นไป)' : 'ใช้ได้เมื่อเข้าสู่ระบบแบบเก็บข้อมูลบน Google Sheets', !srvOk),
+      opt('key', 'ใช้ API key ส่วนตัว', 'เรียก Claude ตรงจากเครื่องนี้ (คิดค่าใช้จ่ายกับบัญชี API ของคุณ)'),
+      keyRow);
+    paint();
+    const ok = h('button', { class: 'btn primary' }, 'บันทึกและใช้ AI'), off = h('button', { class: 'btn' }, 'ลบ key / ปิด AI');
+    const md = modal({ title: 'ตั้งค่าการสรุปด้วย AI', icon: 'sparkles', body, foot: [off, ok], cls: 'mid' });
+    off.onclick = () => { this.set(this.K.key, ''); this.set(this.K.mode, ''); md.close(); onDone && onDone(false); };
+    ok.onclick = () => {
+      if (mode === 'key' && !/^sk-ant-/.test(key.value.trim())) return toast('ใส่ API key ที่ขึ้นต้นด้วย sk-ant-', 'err');
+      this.set(this.K.mode, mode); if (mode === 'key') this.set(this.K.key, key.value.trim());
+      md.close(); onDone && onDone(this.ready());
+    };
+  }
+};
+
+/* =====================================================================
    Study — หน้า “สรุปเนื้อหา” (เมนูซ้าย + ปุ่มลัดบน Dashboard)
    ใส่เนื้อหา (ไฟล์/รูป/วาง/สมุด) → ตรวจทานข้อความดิบ → สรุป → 5 มุมมอง → ส่งออก
    ===================================================================== */
@@ -9219,12 +9402,48 @@ const Study = {
   st() {
     if (!this.S) {
       const g = k => { try { return localStorage.getItem('lumi.study.' + k); } catch (e) { return null; } };
-      this.S = { sources: [], edited: false, model: null, built: [], views: {}, level: g('level') == null ? 1 : clamp(+g('level') || 0, 0, 2), tab: SX_TABS.some(t => t[0] === g('tab')) ? g('tab') : 'notes', auto: g('auto') !== '0', ocr: g('ocr') !== '0', notes: g('notes') !== '0', stale: false };
+      this.S = { sources: [], edited: false, model: null, built: [], views: {}, ai: [], aiBusy: -1, engine: g('engine') === 'ai' ? 'ai' : 'off', level: g('level') == null ? 1 : clamp(+g('level') || 0, 0, 2), tab: SX_TABS.some(t => t[0] === g('tab')) ? g('tab') : 'notes', auto: g('auto') !== '0', ocr: g('ocr') !== '0', notes: g('notes') !== '0', stale: false };
     }
     return this.S;
   },
   save(k, v) { try { localStorage.setItem('lumi.study.' + k, v); } catch (e) {} },
-  built(lv) { const S = this.st(); if (!S.model) return null; lv = lv == null ? S.level : lv; return S.built[lv] || (S.built[lv] = StudyRun.E().build(S.model, SX_LV[lv].r)); },
+  built(lv) { const S = this.st(); if (!S.model) return null; lv = lv == null ? S.level : lv; if (S.engine === 'ai' && S.ai[lv]) return S.ai[lv]; return S.built[lv] || (S.built[lv] = StudyRun.E().build(S.model, SX_LV[lv].r)); },
+  /* ---------- วิธีสรุป: ในเครื่อง (ออฟไลน์) / เรียบเรียงด้วย AI ---------- */
+  paintEngine() {
+    const S = this.st(), E = this.el; if (!E.eng) return;
+    $$('button[data-eng]', E.eng).forEach(b => b.classList.toggle('on', b.dataset.eng === S.engine));
+    E.engInfo.textContent = S.engine === 'ai' ? (StudyAI.ready() ? `ส่งเนื้อหาไปเรียบเรียงที่ Claude (Anthropic) • ${StudyAI.label()}` : 'ยังไม่ได้ตั้งค่า AI') : 'ประมวลผลในเครื่อง 100% • ข้อมูลไม่ออกจากเครื่อง';
+  },
+  setEngine(v) {
+    const S = this.st();
+    const apply = () => { S.engine = v; this.save('engine', v); this.paintEngine(); S.views = {}; if (S.model) { this.renderResult(); if (v === 'ai' && !S.ai[S.level]) this.runAI(S.level); } };
+    if (v === 'ai' && !StudyAI.ready()) return StudyAI.settings(ok => { if (ok) apply(); else { S.engine = 'off'; this.save('engine', 'off'); this.paintEngine(); } });
+    apply();
+  },
+  async runAI(lv) {
+    const S = this.st(), E = this.el; if (!S.model || S.aiBusy === lv) return;
+    if (!StudyAI.ready()) return StudyAI.settings(ok => ok ? this.runAI(lv) : this.setEngine('off'));
+    if (navigator.onLine === false) return toast('ไม่มีอินเทอร์เน็ต — แสดงผลสรุปในเครื่องแทน', 'err', 4000);
+    const model = S.model, first = S.sources.find(x => x.status === 'ok'), title = first ? first.name.replace(/\.[^.]+$/, '') : '';
+    S.aiBusy = lv; this.paintAIBusy();
+    try {
+      const pack = await StudyAI.run(E.ta.value.trim(), lv, title, n => { if (E.aiProg) E.aiProg.textContent = `กำลังเขียนผลสรุป… ${n.toLocaleString('th-TH')} ตัวอักษร`; });
+      if (S.model !== model) return;                                 // เนื้อหาเปลี่ยนระหว่างรอ → ทิ้งผลเก่า
+      S.ai[lv] = StudyAI.toBuilt(pack, lv, model);
+      Object.keys(S.views).forEach(k => { if (k.endsWith(':' + lv)) delete S.views[k]; });
+      if (S.level === lv && S.engine === 'ai') this.renderResult();
+      toast(`เรียบเรียงด้วย AI เสร็จแล้ว (ระดับ${SX_LV[lv].t}) ✨`);
+    } catch (e) {
+      console.error(e);
+      if (e.name !== 'AbortError') toast('สรุปด้วย AI ไม่สำเร็จ: ' + (e.message || e) + ' — แสดงผลสรุปในเครื่องแทน', 'err', 6500);
+    } finally { if (S.aiBusy === lv) S.aiBusy = -1; this.paintAIBusy(); }
+  },
+  paintAIBusy() {
+    const S = this.st(), E = this.el; if (!E.aiBar) return;
+    E.aiBar.classList.toggle('hidden', !(S.engine === 'ai' && S.aiBusy === S.level));
+    if (E.aiProg && S.aiBusy < 0) E.aiProg.textContent = 'กำลังส่งเนื้อหาให้ AI อ่านและเรียบเรียง…';
+  },
+
   /* หน้าแสดงอยู่หรือไม่ (ในคลัง หรือแบบเต็มจอเหนือสมุด) */
   active() { return !!(this.root && this.root.isConnected && (this.ov || (Lib.view === 'summary' && !Lib.query && !$('#libView').classList.contains('hidden')))); },
   mount(c) {
@@ -9237,7 +9456,7 @@ const Study = {
     if (!this.root) this.build();
     if (this.ov) return;
     const close = h('button', { class: 'ibtn', title: 'ปิด (Esc)', html: icon('x') });
-    this.ov = h('div', { class: 'sx-overlay', role: 'dialog', 'aria-label': 'สรุปเนื้อหา' }, h('div', { class: 'sx-ov-bar' }, h('div', { class: 'sx-ov-t', html: icon('sparkles') + '<b>สรุปเนื้อหา</b><span class="tiny muted hide-xs">ทำงานในเครื่อง 100% • ใช้ได้แม้ไม่มีเน็ต</span>' }), close), h('div', { class: 'sx-ov-body' }, this.root));
+    this.ov = h('div', { class: 'sx-overlay', role: 'dialog', 'aria-label': 'สรุปเนื้อหา' }, h('div', { class: 'sx-ov-bar' }, h('div', { class: 'sx-ov-t', html: icon('sparkles') + '<b>สรุปเนื้อหา</b><span class="tiny muted hide-xs">สรุปในเครื่อง (ออฟไลน์) หรือเรียบเรียงด้วย AI</span>' }), close), h('div', { class: 'sx-ov-body' }, this.root));
     close.onclick = () => this.closeOverlay();
     document.body.append(this.ov); hydrateIcons(this.ov); this.onShow();
   },
@@ -9250,8 +9469,8 @@ const Study = {
       h('div', { class: 'sx-hero-ic', html: icon('sparkles') }),
       h('div', { class: 'sx-hero-t' },
         h('h2', {}, 'สรุปบทเรียนอัจฉริยะ เตรียมสอบ'),
-        h('p', {}, 'ใส่ชีท สไลด์ เอกสาร หรือถ่ายรูปหน้าหนังสือ แล้วรับ โน้ตสรุป • สไลด์ • Mind Map • แฟลชการ์ด • ชีทสรุป 1 หน้า — ประมวลผลในเครื่องทั้งหมด ไม่ส่งข้อมูลออก ไม่ใช้ AI ภายนอก'),
-        h('div', { class: 'sx-hchips' }, ...['🔒 ข้อมูลไม่ออกจากเครื่อง', '📴 ใช้ได้แม้ไม่มีอินเทอร์เน็ต', '🇹🇭 OCR ไทย + อังกฤษ', '⚡ ไม่ต้องใช้ API Key'].map(t => h('span', {}, t)))));
+        h('p', {}, 'ใส่ชีท สไลด์ เอกสาร หรือถ่ายรูปหน้าหนังสือ แล้วรับ โน้ตสรุป • สไลด์ • Mind Map • แฟลชการ์ด • ชีทสรุป 1 หน้า — ค่าเริ่มต้นประมวลผลในเครื่องทั้งหมด ไม่ส่งข้อมูลออก • เลือกเปิด “เรียบเรียงด้วย AI” ได้เมื่อต้องการสรุปเชิงลึกขึ้น'),
+        h('div', { class: 'sx-hchips' }, ...['🔒 โหมดในเครื่อง: ข้อมูลไม่ออกจากเครื่อง', '📴 ใช้ได้แม้ไม่มีอินเทอร์เน็ต', '🇹🇭 OCR ไทย + อังกฤษ', '✨ เลือกเรียบเรียงด้วย AI ได้'].map(t => h('span', {}, t)))));
     E.pack = h('div', { class: 'sx-pack', 'aria-live': 'polite' });
     /* ----- การ์ดที่ 1: ใส่เนื้อหา ----- */
     const dz = E.dz = h('div', { class: 'sx-drop', tabindex: '0', role: 'button', 'aria-label': 'เลือกไฟล์เพื่อสรุป', html:
@@ -9276,8 +9495,13 @@ const Study = {
         h('button', { class: 'btn sm ghost', title: 'ล้างทั้งหมด', html: icon('trash', 'sm') + '<span class="hide-xs">ล้าง</span>', onclick: () => this.clearAll() })),
       E.ta);
     E.go = h('button', { class: 'btn primary sx-go', html: icon('sparkles') + '<span>สรุปเนื้อหา</span>', onclick: () => this.summarize() });
+    E.eng = h('div', { class: 'seg sx-eng', role: 'group', 'aria-label': 'วิธีสรุป' },
+      h('button', { 'data-eng': 'off', onclick: () => this.setEngine('off') }, '⚡ สรุปในเครื่อง'),
+      h('button', { 'data-eng': 'ai', onclick: () => this.setEngine('ai') }, '✨ เรียบเรียงด้วย AI'));
+    E.engInfo = h('span', { class: 'tiny muted sx-eng-i' });
+    E.engRow = h('div', { class: 'sx-engrow' }, h('b', { class: 'sx-eng-l' }, 'วิธีสรุป'), E.eng, h('button', { class: 'ibtn', title: 'ตั้งค่า AI', html: icon('settings'), onclick: () => StudyAI.settings(() => this.paintEngine()) }), E.engInfo);
     const goRow = h('div', { class: 'sx-gorow' }, this.toggle('auto', 'สรุปให้อัตโนมัติเมื่ออ่านไฟล์เสร็จ'), h('span', { class: 'sx-sp' }), E.go);
-    const inCard = h('section', { class: 'sx-card sx-in' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step' }, '1'), h('h3', {}, 'ใส่เนื้อหาที่ต้องการสรุป')), dz, acts, E.list, E.prog, insp, goRow);
+    const inCard = h('section', { class: 'sx-card sx-in' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step' }, '1'), h('h3', {}, 'ใส่เนื้อหาที่ต้องการสรุป')), dz, acts, E.list, E.prog, insp, E.engRow, goRow);
     /* ----- การ์ดที่ 2: ผลสรุป ----- */
     E.rhead = h('div', { class: 'sx-rhead' });
     E.range = h('input', { type: 'range', min: '0', max: '2', step: '1', value: String(S.level), 'aria-label': 'ระดับความละเอียดของสรุป' });
@@ -9289,7 +9513,7 @@ const Study = {
     E.tabs = h('div', { class: 'sx-tabs', role: 'tablist' });
     SX_TABS.forEach(([id, em, t]) => E.tabs.append(h('button', { role: 'tab', 'data-tab': id, onclick: () => this.setTab(id), html: `<span class="sx-tem">${em}</span><span>${t}</span>` })));
     E.host = h('div', { class: 'sx-host' });
-    E.res = h('section', { class: 'sx-card sx-res hidden' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step' }, '2'), h('h3', {}, 'ผลสรุป — เลือกมุมมองที่ใช่สำหรับคุณ')), E.rhead, h('div', { class: 'sx-ctrl' }, lv, exp), E.tabs, E.host);
+    E.res = h('section', { class: 'sx-card sx-res hidden' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step' }, '2'), h('h3', {}, 'ผลสรุป — เลือกมุมมองที่ใช่สำหรับคุณ')), E.rhead, h('div', { class: 'sx-ctrl' }, lv, exp), E.aiBar = h('div', { class: 'sx-aibar hidden', role: 'status' }, h('span', { class: 'spinner' }), h('div', {}, h('b', {}, '✨ กำลังเรียบเรียงด้วย AI'), E.aiProg = h('div', { class: 'tiny muted' }, 'กำลังส่งเนื้อหาให้ AI อ่านและเรียบเรียง…')), h('span', { class: 'sx-sp' }), h('span', { class: 'tiny muted hide-xs' }, 'ระหว่างนี้แสดงผลสรุปในเครื่องไปก่อน'), h('button', { class: 'btn sm ghost', onclick: () => StudyAI.cancel() }, 'ยกเลิก')), E.tabs, E.host);
     r.append(hero, E.pack, inCard, E.res);
     hydrateIcons(r);
     /* ลากไฟล์มาวางที่ไหนในหน้านี้ก็ได้ */
@@ -9297,7 +9521,7 @@ const Study = {
     r.addEventListener('dragleave', e => { if (!r.contains(e.relatedTarget)) dz.classList.remove('over'); });
     /* ไฟล์ที่วางลงหน้านี้ → GlobalDrop (window) เป็นผู้รับและส่งต่อมาที่ Study.addFiles — ห้าม stopPropagation ไม่งั้นม่านเบลอ “วางไฟล์…” จะค้าง */
     r.addEventListener('drop', () => dz.classList.remove('over'));
-    this.paintSources(); this.stats();
+    this.paintSources(); this.stats(); this.paintEngine();
   },
   toggle(key, label) {
     const S = this.st(), sw = h('div', { class: 'switch' + (S[key] ? ' on' : ''), role: 'switch', 'aria-checked': String(!!S[key]), tabindex: '0' });
@@ -9514,8 +9738,10 @@ const Study = {
       const model = await StudyRun.analyze(text, { name: first ? first.name.replace(/\.[^.]+$/, '') : '' });
       if (!model || !model.sents || !model.sents.length) throw new Error('ไม่พบประโยคที่สรุปได้');
       model.ms = Math.round(performance.now() - t0);
-      S.model = model; S.built = []; S.views = {}; S.stale = false; this.cur = null;
+      S.model = model; S.built = []; S.ai = []; S.views = {}; S.stale = false; this.cur = null;
+      StudyAI.cancel();
       this.renderResult();
+      if (S.engine === 'ai') this.runAI(S.level);
       if (!auto || !this._shownOnce) setTimeout(() => E.res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
       this._shownOnce = true;
     } catch (e) { console.error(e); toast('สรุปไม่สำเร็จ: ' + e.message, 'err', 5000); }
@@ -9523,7 +9749,8 @@ const Study = {
   },
   setLevel(v) {
     const S = this.st(); v = clamp(v | 0, 0, 2); if (S.level === v && this.el.range.value == v) return;
-    S.level = v; this.save('level', v); this.el.range.value = v; if (S.model) this.renderResult(); else this.paintLevel();
+    S.level = v; this.save('level', v); this.el.range.value = v; if (S.model) { this.renderResult(); if (S.engine === 'ai' && !S.ai[v]) this.runAI(v); } else this.paintLevel();
+    this.paintAIBusy();
   },
   setTab(t) { const S = this.st(); if (S.tab === t) return; S.tab = t; this.save('tab', t); this.paintTabs(); this.showView(); },
   paintLevel() { const S = this.st(); this.el.range.value = S.level; this.el.range.style.setProperty('--p', S.level * 50 + '%'); $$('button', this.el.ticks).forEach((b, i) => b.classList.toggle('on', i === S.level)); },
@@ -9532,7 +9759,7 @@ const Study = {
     const S = this.st(), E = this.el, B = this.built(); if (!B) return;
     E.res.classList.remove('hidden'); this.paintLevel(); this.paintTabs();
     const st = S.model.stats || {};
-    E.rhead.innerHTML = `<div class="sx-rt"><div class="sx-kick">ผลสรุป • ระดับ${esc(SX_LV[S.level].t)} (${SX_LV[S.level].d})</div><h2>${esc(B.title)}</h2>
+    E.rhead.innerHTML = `<div class="sx-rt"><div class="sx-kick">ผลสรุป • ระดับ${esc(SX_LV[S.level].t)} (${SX_LV[S.level].d}) • ${B.ai ? '✨ เรียบเรียงด้วย AI' : '⚡ สรุปในเครื่อง'}</div><h2>${esc(B.title)}</h2>
       <div class="sx-rstats"><span>📚 ${B.sections.length} หัวข้อ</span><span>✂️ คัด ${B.stats.picked}/${B.stats.cand} ประโยค</span><span>📘 ${B.defs.length} นิยาม</span><span>🃏 ${B.cards.length} การ์ด</span><span>🧩 ${B.clozes.length} โจทย์ปิดคำ</span><span>📊 ${B.tables.length} ตาราง</span><span>⚡ ${S.model.ms || st.ms || 0} ms</span></div></div>`;
     E.stale = h('div', { class: 'sx-stale' + (S.stale ? '' : ' hidden') }, '✏️ ข้อความดิบถูกแก้ไข/เพิ่มเติม — ', h('button', { class: 'sx-link', onclick: () => this.summarize() }, 'กดเพื่อสรุปใหม่'));
     E.rhead.append(E.stale);

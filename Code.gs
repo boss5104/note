@@ -29,7 +29,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.6.0';
+var SERVER_VERSION = '2.7.0';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -621,10 +621,90 @@ function getAssets_(user, ids) {
   return out;
 }
 
-/* ---------------- AI summarize (Claude API) ---------------- */
+/* ---------------- AI summarize (Claude API) ----------------
+   v2 (แอป 2.12+): สรุปแบบมีโครงสร้าง JSON Schema สำหรับ 5 มุมมอง (โน้ต สไลด์ Mind Map แฟลชการ์ด ชีท 1 หน้า)
+   system prompt และ schema สร้างที่เซิร์ฟเวอร์เท่านั้น (ผู้ใช้ส่งได้แค่ข้อความ/ระดับ/ชื่อเรื่อง) — ชุดเดียวกับในแอป */
+var SX_AI_DEPTH = [
+  { name: 'กระชับ (30%)', pts: '3–5 ประเด็นต่อหัวข้อ', cards: '12–16', slides: '6–10', depth: 'เก็บเฉพาะแก่นที่ต้องรู้: นิยามหลัก หลักการ/หลักเกณฑ์สำคัญ ข้อยกเว้นที่ออกสอบ ตัวเลข/มาตราสำคัญ เขียนสั้นแต่ครบใจความ ไม่ต้องยกตัวอย่าง' },
+  { name: 'ปานกลาง (50%)', pts: '5–8 ประเด็นต่อหัวข้อ', cards: '20–28', slides: '10–16', depth: 'ครอบคลุมหลักการ เงื่อนไข ข้อยกเว้น ขั้นตอน และตัวเลขสำคัญทั้งหมด พร้อมเหตุผลสั้น ๆ และตัวอย่างที่ช่วยให้เข้าใจเฉพาะจุดที่จำเป็น' },
+  { name: 'ละเอียดเจาะลึก (80%)', pts: '8–14 ประเด็นต่อหัวข้อ', cards: '35–50', slides: '16–26', depth: 'เจาะลึกครบทุกแง่มุมที่มีในเนื้อหา: ทุกนิยาม ทุกหลักเกณฑ์และองค์ประกอบ เงื่อนไขและข้อยกเว้นทุกข้อ ขั้นตอนครบทุกขั้น ตัวเลข/มาตรา/ฎีกา/ปี/สูตรทั้งหมด ตัวอย่างและกรณีศึกษา ความเชื่อมโยงระหว่างหัวข้อ และจุดที่มักสับสน ใส่รายละเอียดเสริมใน detail ของแต่ละประเด็น' }
+];
+function sxAIPrompt(level, title) {
+  const D = SX_AI_DEPTH[level] || SX_AI_DEPTH[1];
+  const system = `คุณคือติวเตอร์ผู้เชี่ยวชาญการสรุปบทเรียนเพื่อเตรียมสอบสำหรับนักเรียนนักศึกษาไทย ใช้ได้กับทุกวิชา (กฎหมาย วิทยาศาสตร์ การแพทย์ คณิตศาสตร์ เศรษฐศาสตร์ บริหารธุรกิจ ประวัติศาสตร์ สังคม ภาษา วิศวกรรม ฯลฯ)
+หน้าที่: อ่านเนื้อหา (อาจเป็นถอดเสียงคำบรรยาย สไลด์ ชีท หรือข้อความจาก OCR) แล้วสังเคราะห์และเรียบเรียงใหม่เป็นสรุปที่ถูกต้อง ครบถ้วน และนำไปใช้สอบได้จริง
+
+หลักการเขียน (ต้องทำทุกข้อ):
+1. สังเคราะห์ ไม่คัดลอกดิบ: เขียนใหม่ด้วยภาษาสรุปที่ชัดเจน ตัดคำทักทาย คำเกริ่นของผู้สอน (เช่น "สวัสดีครับนักศึกษา" "วันนี้เราจะมาดู") คำฟุ่มเฟือย คำลงท้าย (ครับ ค่ะ นะ) เรื่องในห้องเรียน (เช็คชื่อ การบ้าน ถามว่าเข้าใจไหม) ออกทั้งหมด
+2. ทุกข้อความต้องเป็นประโยคสมบูรณ์ อ่านจบในตัวเอง ห้ามตัดกลางประโยค ห้ามลงท้ายด้วย "..." หรือ "…" ห้ามใช้คำอ้างลอย ๆ เช่น "ข้อนี้" "อันนี้" โดยไม่บอกว่าหมายถึงอะไร
+3. เจาะสิ่งที่นำไปใช้ได้จริง: โครงสร้างความคิด หลักการ/หลักเกณฑ์ องค์ประกอบ เงื่อนไข (ถ้า…จะ…) ข้อยกเว้น (เว้นแต่…) ขั้นตอน ตัวเลข ระยะเวลา สูตร หน่วย เลขมาตรา เลขฎีกา ปี พ.ศ. ชื่อบุคคล/ทฤษฎี และจุดที่อาจารย์เน้นหรือมักออกสอบ/มักสับสน
+4. ถูกต้องตามต้นฉบับเท่านั้น: ห้ามแต่งข้อเท็จจริง ตัวเลข เลขมาตรา หรือฎีกาที่ไม่มีในเนื้อหา ถ้าต้นฉบับ OCR ผิดชัดเจนให้แก้คำผิดได้ แต่ห้ามเปลี่ยนความหมาย
+5. ปรับตามประเภทวิชา: กฎหมาย → หลักกฎหมาย องค์ประกอบ ผลทางกฎหมาย ข้อยกเว้น มาตรา ฎีกา • วิทยาศาสตร์/การแพทย์ → นิยาม กลไก ขั้นตอน สูตร หน่วย เหตุและผล • คณิตศาสตร์/วิศวกรรม → นิยาม ทฤษฎีบท สูตร เงื่อนไขการใช้ วิธีทำ • เศรษฐศาสตร์/ธุรกิจ → แนวคิด ปัจจัย ความสัมพันธ์ ตัวแปร ตัวอย่าง • ประวัติศาสตร์/สังคม → ลำดับเหตุการณ์ ปี สาเหตุ ผลกระทบ บุคคลสำคัญ
+6. ความละเอียดระดับ "${D.name}": ${D.depth}
+7. ใช้ภาษาไทยเป็นหลัก คงศัพท์เทคนิค/ภาษาอังกฤษในวงเล็บเมื่อมีในต้นฉบับ
+
+วิธีกรอกแต่ละส่วนของผลลัพธ์:
+• title: ชื่อเรื่องที่สื่อเนื้อหาจริง (ไม่ใช่ชื่อไฟล์) • subject: ชื่อวิชา/สาขา
+• overview: 3–6 ประโยค สรุปแก่นของเรื่องทั้งหมดและความสัมพันธ์ของหัวข้อ
+• keywords: 8–18 คำสำคัญที่ต้องจำ (คำเต็ม ไม่ใช่ท่อนคำ)
+• sections: เรียงตามลำดับเนื้อหา แต่ละหัวข้อมี summary 1–2 ประโยค, links = ความเชื่อมโยงกับหัวข้ออื่น (to = เลขลำดับหัวข้อเริ่มที่ 1, why = เชื่อมโยงกันอย่างไร), points ${D.pts} — cat: def นิยาม/ความหมาย, rule หลักการ/หลักเกณฑ์/เงื่อนไข, exc ข้อยกเว้น/ข้อจำกัด, step ขั้นตอน/ลำดับ, num ตัวเลข/มาตรา/สูตร/ปี, ex ตัวอย่าง/กรณีศึกษา/ฎีกา, detail รายละเอียดสำคัญอื่น • detail = รายละเอียดย่อยที่ขยายประเด็น (ประโยคสมบูรณ์) • ref = หน้า/สไลด์ถ้าต้นฉบับระบุ เช่น "หน้า 3" มิฉะนั้นเว้นว่าง
+• definitions: ศัพท์ทุกคำที่มีความหมายเฉพาะ • exam_focus: จุดเน้นออกสอบ/ข้อควรระวัง/จุดที่มักสับสน (kind: key, exc, num, rule, trap)
+• numbers: ตัวเลข/มาตรา/ฎีกา/ปี/สูตรที่ต้องจำ (value = ตัวเลขหรือเลขมาตรา, text = ประโยคอธิบาย) • comparisons: สิ่งที่มักสับสนหรือควรเทียบกัน (a, b, text = ต่างกันอย่างไร)
+• flashcards ${D.cards} ใบ: ถามความเข้าใจเชิงลึก ไม่ถามแค่นิยามซ้ำ ๆ — ถามหลักเกณฑ์ เงื่อนไข→ผล ข้อยกเว้น เหตุ→ผล เปรียบเทียบ ขั้นตอน และโจทย์ประยุกต์ใช้กับสถานการณ์ (kind: def, rule, exc, cond, why, cmp, step, apply) คำตอบชัดเจน ครบถ้วน เป็นประโยคสมบูรณ์
+• cloze 6–20 ข้อ: sentence = ประโยคสำคัญที่สมบูรณ์, answer = คำ/ตัวเลขสำคัญที่ปรากฏในประโยคนั้นตรงตัวอักษร
+• slides ${D.slides} สไลด์ เรียงตามลำดับเนื้อหา: title, lead (หนึ่งประโยคนำหรือเว้นว่าง), bullets 3–5 ข้อ แต่ละข้อกระชับ คมชัด ได้ใจความครบในข้อเดียว (ไม่เกินประมาณ 25 คำ)
+• mindmap: แขนงหลักตามหัวข้อ → ประเด็นย่อย → เงื่อนไข/ข้อยกเว้น/ตัวอย่าง ข้อความในแต่ละโหนดสั้น (ไม่เกินประมาณ 12 คำ) แต่สื่อความหมายชัดในตัว
+• cheatsheet: 6–10 กล่องสำหรับชีท 1 หน้า A4 (kind: core แก่นเรื่อง, def, rule, exc, step, num, warn จุดเน้นออกสอบ, ex, det) แต่ละรายการสั้นที่สุดที่ยังครบใจความ ไม่ใส่อีโมจิในชื่อกล่อง`;
+  const user = `สรุปเนื้อหาด้านล่างตามหลักการและโครงสร้างที่กำหนด ที่ระดับความละเอียด "${D.name}"${title ? `\nชื่อไฟล์/ที่มา: ${title}` : ''}`;
+  return { system, user };
+}
+var SX_AI_SCHEMA = (() => {
+  const S = { type: 'string' }, A = items => ({ type: 'array', items }), O = (props) => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props });
+  const E = vals => ({ type: 'string', enum: vals });
+  return O({
+    title: S, subject: S, overview: A(S), keywords: A(S),
+    sections: A(O({ title: S, ref: S, summary: S, links: A(O({ to: { type: 'integer' }, why: S })), points: A(O({ cat: E(['def', 'rule', 'exc', 'step', 'num', 'ex', 'detail']), text: S, detail: A(S), ref: S })) })),
+    definitions: A(O({ term: S, meaning: S })),
+    exam_focus: A(O({ kind: E(['key', 'exc', 'num', 'rule', 'trap']), text: S })),
+    numbers: A(O({ value: S, text: S })),
+    comparisons: A(O({ a: S, b: S, text: S })),
+    flashcards: A(O({ kind: E(['def', 'rule', 'exc', 'cond', 'why', 'cmp', 'step', 'apply']), q: S, a: S })),
+    cloze: A(O({ sentence: S, answer: S })),
+    slides: A(O({ title: S, lead: S, bullets: A(S) })),
+    mindmap: A(O({ label: S, children: A(O({ label: S, children: A(O({ label: S })) })) })),
+    cheatsheet: A(O({ title: S, kind: E(['core', 'def', 'rule', 'exc', 'step', 'num', 'warn', 'ex', 'det']), items: A(S) }))
+  });
+})();
+function summarizeV2_(req, key) {
+  var text = String(req.text || '').slice(0, 400000);
+  if (text.length < 40) fail_('ข้อความสั้นเกินไป');
+  var level = Math.max(0, Math.min(2, +req.level || 0));
+  var P = sxAIPrompt(level, String(req.title || '').slice(0, 200));
+  var body = {
+    model: CLAUDE_MODEL,
+    max_tokens: level === 2 ? 48000 : 24000,
+    fallbacks: 'default',
+    output_config: { effort: level === 2 ? 'medium' : 'low', format: { type: 'json_schema', schema: SX_AI_SCHEMA } },
+    system: P.system,
+    messages: [{ role: 'user', content: '<document>\n' + text + '\n</document>\n\n' + P.user }]
+  };
+  var r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body),
+    headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' }
+  });
+  var codeHttp = r.getResponseCode(), j;
+  try { j = JSON.parse(r.getContentText()); } catch (e) { fail_('AI ตอบกลับไม่ถูกต้อง (HTTP ' + codeHttp + ')', 'AIERR'); }
+  if (codeHttp !== 200) fail_('AI ผิดพลาด: ' + (j.error && j.error.message || codeHttp), 'AIERR');
+  if (j.stop_reason === 'refusal') fail_('AI ปฏิเสธการสรุปเนื้อหานี้', 'AIERR');
+  if (j.stop_reason === 'max_tokens') fail_('เนื้อหายาวเกินกว่าที่ AI สรุปได้ในครั้งเดียว — ลองระดับที่กระชับขึ้นหรือแบ่งไฟล์', 'AIERR');
+  var out = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
+  var pack; try { pack = JSON.parse(out); } catch (e) { fail_('AI ส่งข้อมูลกลับมาไม่สมบูรณ์', 'AIERR'); }
+  return { pack: pack, model: j.model };
+}
 function summarize_(req) {
   var key = prop_('ANTHROPIC_API_KEY');
   if (!key) fail_('ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY', 'NOAI');
+  if (+req.v === 2) return summarizeV2_(req, key);
   var text = String(req.text || '').slice(0, 180000);
   if (text.length < 40) fail_('ข้อความสั้นเกินไป');
   var len = { short: 'สั้นกระชับ ประมาณ 5–7 ประเด็น', medium: 'ปานกลาง ประมาณ 8–12 ประเด็น', long: 'ละเอียด ครอบคลุมทุกหัวข้อสำคัญ' }[req.len] || 'ปานกลาง';
