@@ -20,14 +20,19 @@
  * เวอร์ชัน 2.9.0 — ทะเบียนรายชื่อกลาง (ชีต Directory): เซิร์ฟเวอร์หลัก (ที่มีบัญชีผู้ดูแล boss54) รับรายชื่อของผู้ที่ลงทะเบียน
  *   แบบ “Google Sheets ของฉันเอง” หรือ “ในเครื่องนี้” (เฉพาะชื่อบัญชี/ชื่อที่แสดง/วันลงทะเบียน/เข้าใช้ล่าสุด — ไม่มีรหัสผ่าน ไม่มีข้อมูลสมุด)
  *   แล้วแสดงในหน้า “จัดการบัญชี” ของผู้ดูแลรวมกับบัญชีในชีตนี้ • action ใหม่: directory, adminDirRemove • ping/me บอก registry
+ * เวอร์ชัน 2.10.0 — ทะเบียนผู้ใช้กลาง Users_Registry: ทุกการลงทะเบียน/เข้าสู่ระบบ ไม่ว่าเลือกเก็บข้อมูลที่ไหน
+ *   (☁️ Sheets กลาง • 🔗 Sheets ส่วนตัว • 💻 ในเครื่อง) ถูกบันทึกเป็นแถวในชีต Users_Registry ของเซิร์ฟเวอร์หลัก
+ *   (ชื่อที่แสดง ชื่อผู้ใช้ วันลงทะเบียน เข้าใช้ล่าสุด จำนวนครั้ง ประเภทที่เก็บ อุปกรณ์ เวอร์ชันแอพ — ไม่มีรหัสผ่าน ไม่มีข้อมูลสมุด)
+ *   • ชีต Directory เดิมถูกเปลี่ยนชื่อเป็น Users_Registry ให้อัตโนมัติ (ข้อมูลเดิมอยู่ครบ)
+ *   • adminList เติมบัญชี Sheets กลางที่ยังไม่อยู่ในทะเบียนให้เอง + ส่ง stats (ทั้งหมด / ใหม่ 7 วัน / เข้าใช้ 24 ชม.)
  *
  * โครงสร้างชีต:
  *   Users        : user | display | salt | hash | created | ver | role | status | lastLogin | logins
  *   i_<user>     : id | kind | updatedAt | srvAt | deleted | contentRev | meta(JSON)
  *   c_<user>     : id | rev | idx | total | data   (เนื้อหาสมุด แบ่งเป็นชิ้น ≤45,000 ตัวอักษร)
  *   a_<user>     : id | idx | total | data         (รูปภาพ/ไฟล์ — ไม่เปลี่ยนแปลง, id = hash)
- *   Directory    : key | user | display | mode | where | device | created | firstSeen | lastSeen | lastLogin | logins | appVer
- *                  (เฉพาะเซิร์ฟเวอร์หลัก — รายชื่อผู้ลงทะเบียนที่เก็บข้อมูลที่อื่น ไม่มีรหัสผ่าน/ข้อมูลสมุด)
+ *   Users_Registry: key | user | display | storage | where | device | created | firstSeen | lastSeen | lastLogin | logins | appVer
+ *                  (เฉพาะเซิร์ฟเวอร์หลัก — ผู้ลงทะเบียนทุกคน: storage = central / own / local • ไม่มีรหัสผ่าน/ข้อมูลสมุด)
  * ข้อมูลจะไม่ถูกลบอัตโนมัติ — ลบเฉพาะเมื่อผู้ใช้กด “ลบถาวร” (action: purge) เท่านั้น
  */
 
@@ -35,7 +40,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.9.0';
+var SERVER_VERSION = '2.10.0';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -145,8 +150,8 @@ function route_(req) {
   var a = req.action;
   if (a === 'ping') return { sheet: ss_().getName(), ai: !!prop_('ANTHROPIC_API_KEY'), time: Date.now(), version: SERVER_VERSION, registerOpen: registerOpen_(), url: webAppUrl_(), registry: isRegistry_() };
   if (a === 'directory') return directoryReport_(req);                       // รายชื่อจากแอพที่เก็บข้อมูลที่อื่น (ไม่ต้องมี token)
-  if (a === 'login') return login_(req.username, req.passHash);
-  if (a === 'register') return register_(req.username, req.display, req.passHash);
+  if (a === 'login') return regAfter_(login_(req.username, req.passHash), req);
+  if (a === 'register') return regAfter_(register_(req.username, req.display, req.passHash), req);
   if (a === 'auth') return auth_(req.username, req.passHash);              // แอพรุ่นเก่า (เข้าสู่ระบบหรือลงทะเบียนอัตโนมัติ)
   var user = verify_(req.token);
   if (a.indexOf('admin') === 0) return admin_(user, a, req);
@@ -371,8 +376,11 @@ function admin_(user, a, req) {
   var me = findUser_(user);
   if (!me || roleOf_(me) !== 'admin') fail_('เฉพาะผู้ดูแลระบบเท่านั้น', 'FORBIDDEN');
   if (a === 'adminList') {
-    var reg = isRegistry_();
-    return { users: allUsers_().map(publicUser_), registerOpen: registerOpen_(), version: SERVER_VERSION, registry: reg, url: webAppUrl_(), outside: reg ? directoryList_() : [] };
+    var reg = isRegistry_(), all = allUsers_();
+    if (reg) try { withLock_(function () { registrySyncCentral_(all); }); } catch (err) { console.warn('registry sync: ' + err); }
+    var outside = reg ? directoryList_().filter(function (d) { return d.mode !== 'central'; }) : [];
+    return { users: all.map(publicUser_), registerOpen: registerOpen_(), version: SERVER_VERSION, registry: reg, url: webAppUrl_(), outside: outside,
+      sheet: reg ? REG_SHEET : '', stats: registryStats_(all, outside) };
   }
   if (a === 'adminDirRemove') return withLock_(function () { return { removed: directoryRemove_(String(req.key || '')) }; });
   if (a === 'adminConfig') {
@@ -389,7 +397,9 @@ function admin_(user, a, req) {
       return withLock_(function () {
         var t = findUser_(tk); if (!t) fail_('ไม่พบบัญชี', 'NOUSER');
         if (findUser_(nk)) fail_('ชื่อผู้ใช้ “' + name + '” ถูกใช้แล้ว', 'EXISTS');
+        var oldKey = t.user;
         moveUser_(t, nk, name, salt, hash);
+        try { if (isRegistry_()) directoryRemove_('central|' + oldKey); } catch (err) {}
         return { user: publicUser_(t) };
       });
     });
@@ -428,17 +438,21 @@ function admin_(user, a, req) {
       var ss = ss_();
       ['i_', 'c_', 'a_'].forEach(function (p) { var sh = ss.getSheetByName(p + sheetKey_(t.user)); if (sh) ss.deleteSheet(sh); });
       users_().deleteRow(t.row);
+      try { if (isRegistry_()) directoryRemove_('central|' + t.user); } catch (err) {}
       CacheService.getScriptCache().remove('ver_' + sheetKey_(t.user));
       return { deleted: t.user };
     }
     fail_('ไม่รู้จักคำสั่ง ' + a);
   });
 }
-/* ---------------- ทะเบียนรายชื่อกลาง (Directory) ----------------
-   ผู้ที่ลงทะเบียนแบบ “Google Sheets ของฉันเอง” หรือ “ในเครื่องนี้” — แอพส่งเฉพาะรายชื่อมาที่เซิร์ฟเวอร์หลัก
+/* ---------------- ทะเบียนผู้ใช้กลาง (Users_Registry) ----------------
+   ทุกคนที่ลงทะเบียน/เข้าสู่ระบบ ไม่ว่าเก็บข้อมูลที่ไหน:
+     central = บัญชีใน Google Sheets กลางนี้ (เซิร์ฟเวอร์บันทึกเองตอน register/login)
+     own     = “Google Sheets ของฉันเอง” • local = “ในเครื่องนี้” (แอพส่งเฉพาะรายชื่อมาที่ action: directory)
    ข้อมูลสมุด/รหัสผ่านอยู่ที่ของเขาเสมอ ที่นี่เก็บแค่ ชื่อผู้ใช้ ชื่อที่แสดง ที่เก็บ วันลงทะเบียน เข้าใช้ล่าสุด จำนวนครั้ง
    เซิร์ฟเวอร์หลัก = ชีตที่มีบัญชีผู้ดูแลหลัก (boss54) • บังคับได้ด้วย Script property REGISTRY = true / false */
-var DIR_COLS = ['key', 'user', 'display', 'mode', 'where', 'device', 'created', 'firstSeen', 'lastSeen', 'lastLogin', 'logins', 'appVer'];
+var REG_SHEET = 'Users_Registry';
+var DIR_COLS = ['key', 'user', 'display', 'storage', 'where', 'device', 'created', 'firstSeen', 'lastSeen', 'lastLogin', 'logins', 'appVer'];
 var DIR_MAX = 5000;
 function isRegistry_() {
   var p = prop_('REGISTRY'); if (p === 'true') return true; if (p === 'false') return false;
@@ -449,7 +463,70 @@ function isRegistry_() {
   c.put('isreg', yes ? '1' : '0', 600);
   return yes;
 }
-function dirSheet_() { return sheet_('Directory', DIR_COLS); }
+function dirSheet_() {
+  var ss = ss_(), sh = ss.getSheetByName(REG_SHEET);
+  if (!sh) {
+    var old = ss.getSheetByName('Directory');                     // อัปเกรดจาก 2.9.0: ใช้ชีตเดิม (ข้อมูลอยู่ครบ)
+    if (old) { old.setName(REG_SHEET); old.getRange(1, 1, 1, DIR_COLS.length).setValues([DIR_COLS]).setFontWeight('bold'); sh = old; }
+  }
+  sh = sh || sheet_(REG_SHEET, DIR_COLS);
+  if (!sh.getFrozenRows()) try { sh.setFrozenRows(1); } catch (err) {}
+  return sh;
+}
+/* บันทึก/อัปเดตบัญชี Sheets กลางในทะเบียน (ไม่ให้การเข้าสู่ระบบล้มเพราะทะเบียน) */
+function regAfter_(s, req) {
+  try {
+    if (s && s.user && isRegistry_()) {
+      var u = findUser_(s.user);
+      if (u) withLock_(function () { registryUpsert_([centralRow_(u, dirClip_(req && req.deviceName, 60), dirClip_(req && req.appVer, 12))]); });
+    }
+  } catch (err) { console.warn('registry: ' + err); }
+  return s;
+}
+function centralRow_(u, device, appVer) {
+  return { key: 'central|' + u.user, user: u.user, display: u.display || u.user, mode: 'central', where: '', device: device || '', created: u.created || 0,
+    lastLogin: u.lastLogin || 0, logins: u.logins || 0, appVer: appVer || '', seen: !!u.lastLogin };
+}
+/* upsert หลายแถวในครั้งเดียว (เรียกในล็อก) — แถวใหม่ต่อท้าย แถวเดิมเขียนทับเฉพาะที่เปลี่ยน */
+function registryUpsert_(rows) {
+  var sh = dirSheet_(), last = sh.getLastRow(), n = DIR_COLS.length;
+  var vals = last > 1 ? sh.getRange(2, 1, last - 1, n).getValues() : [], keys = vals.map(function (v) { return dec_(v[0]); });
+  var t = Date.now(), add = [], saved = 0;
+  rows.forEach(function (r) {
+    var i = keys.indexOf(r.key);
+    if (i >= 0) {
+      var cur = vals[i], created = +dec_(cur[6]) || 0;
+      if (r.created && (!created || r.created < created)) created = r.created;
+      var devName = dec_(cur[5]);
+      if (r.device && devName.indexOf(r.device) < 0) devName = (r.device + (devName ? ' • ' + devName : '')).slice(0, 60);
+      var row = [enc_(r.key), enc_(r.user), enc_(r.display), enc_(r.mode), enc_(r.where), enc_(devName), enc_(String(created)), enc_(dec_(cur[7]) || String(t)),
+        enc_(String(r.seen === false ? (+dec_(cur[8]) || 0) : t)), enc_(String(Math.max(r.lastLogin || 0, +dec_(cur[9]) || 0))), enc_(String(Math.max(r.logins || 0, +dec_(cur[10]) || 0))), enc_(r.appVer || dec_(cur[11]))];
+      if (row.join('\u0001') !== cur.map(String).join('\u0001')) { sh.getRange(i + 2, 1, 1, n).setValues([row]); vals[i] = row; saved++; }
+    } else {
+      if (keys.length + add.length >= DIR_MAX) return;
+      add.push([enc_(r.key), enc_(r.user), enc_(r.display), enc_(r.mode), enc_(r.where), enc_(r.device || ''), enc_(String(r.created || t)), enc_(String(t)),
+        enc_(String(r.seen === false ? 0 : t)), enc_(String(r.lastLogin || 0)), enc_(String(r.logins || 0)), enc_(r.appVer || '')]);
+      keys.push(r.key); saved++;
+    }
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, n).setValues(add);
+  return saved;
+}
+/* เติมบัญชี Sheets กลางที่ยังไม่อยู่ในทะเบียน (เช่น ลงทะเบียนก่อนอัปเดตเป็น 2.10.0) และลบแถวของบัญชีที่ไม่มีแล้ว */
+function registrySyncCentral_(all) {
+  var sh = dirSheet_(), last = sh.getLastRow();
+  var keys = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return dec_(r[0]); }) : [];
+  var live = {}; all.forEach(function (u) { live['central|' + u.user] = 1; });
+  var stale = []; keys.forEach(function (k, i) { if (k.indexOf('central|') === 0 && !live[k]) stale.push(i + 2); });
+  if (stale.length) deleteRows_(sh, stale);
+  registryUpsert_(all.map(function (u) { var r = centralRow_(u); r.seen = false; return r; }));
+}
+function registryStats_(all, outside) {
+  var t = Date.now(), D = 86400000, list = all.map(function (u) { return { created: u.created, last: u.lastLogin }; })
+    .concat(outside.map(function (d) { return { created: d.created || d.firstSeen, last: Math.max(d.lastLogin || 0, d.lastSeen || 0) }; }));
+  return { total: list.length, new7: list.filter(function (x) { return x.created && t - x.created <= 7 * D; }).length, active24: list.filter(function (x) { return x.last && t - x.last <= D; }).length,
+    central: all.length, own: outside.filter(function (d) { return d.mode === 'own'; }).length, local: outside.filter(function (d) { return d.mode === 'local'; }).length };
+}
 function dirClip_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
 function dirNum_(v) { v = +v; return isFinite(v) && v > 0 && v < 4102444800000 ? Math.round(v) : 0; }
 function directoryReport_(req) {
@@ -502,7 +579,7 @@ function directoryReport_(req) {
 function directoryList_() {
   var sh = dirSheet_(), last = sh.getLastRow(); if (last < 2) return [];
   return sh.getRange(2, 1, last - 1, DIR_COLS.length).getValues().map(function (v) {
-    return { key: dec_(v[0]), user: dec_(v[1]), display: dec_(v[2]), mode: dec_(v[3]), where: dec_(v[4]), device: dec_(v[5]), created: +dec_(v[6]) || 0,
+    return { key: dec_(v[0]), user: dec_(v[1]), display: dec_(v[2]), mode: dec_(v[3]), storage: dec_(v[3]), where: dec_(v[4]), device: dec_(v[5]), created: +dec_(v[6]) || 0,
       firstSeen: +dec_(v[7]) || 0, lastSeen: +dec_(v[8]) || 0, lastLogin: +dec_(v[9]) || 0, logins: +dec_(v[10]) || 0, appVer: dec_(v[11]) };
   }).filter(function (d) { return d.key && d.user; });
 }
@@ -909,6 +986,7 @@ function setup() {
   ensureSheet_();
   users_();
   secret_();
+  try { CacheService.getScriptCache().remove('isreg'); if (isRegistry_()) { dirSheet_(); withLock_(function () { registrySyncCentral_(allUsers_()); }); Logger.log('ทะเบียนผู้ใช้กลาง: ชีต ' + REG_SHEET + ' พร้อมแล้ว'); } } catch (err) { Logger.log('ทะเบียนกลาง: ' + err); }
   Logger.log('พร้อมใช้งาน ✅ ไฟล์ข้อมูล: ' + ss_().getName() + ' → ' + ss_().getUrl());
   Logger.log('(เวอร์ชัน ' + SERVER_VERSION + ') ขั้นต่อไป: กด Deploy (การทำให้ใช้งานได้) → New deployment → Web app');
 }
