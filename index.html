@@ -1836,8 +1836,10 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
 .sh-date{font-size:11px;color:#6b7a90;white-space:nowrap}
 .sh-kws{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 2px}
 .sh-kws span{font-size:10px;padding:1px 8px;border-radius:999px;background:#fff0a6;color:#3a2f00;font-weight:500}
-.sh-cols{flex:1;min-height:0;overflow:hidden;columns:3;column-gap:12px;column-fill:auto;margin-top:8px}
-.sh-box{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;border:1px solid #dbe4f2;border-radius:8px;padding:6px 8px 5px;margin:0 0 9px;background:#fff;display:inline-block;width:100%}
+.sh-cols{flex:1;min-height:0;overflow:hidden;display:flex;align-items:flex-start;gap:12px;margin-top:8px}
+/* 3 คอลัมน์จัดด้วย JS (ไม่ใช้ CSS columns/inline-block) — html2canvas วาดข้อความใน CSS columns/inline-block ไม่ได้ ข้อความหายเหลือแต่ไฮไลต์ */
+.sh-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.sh-box{border:1px solid #dbe4f2;border-radius:8px;padding:6px 8px 5px;margin:0 0 9px;background:#fff;display:block}
 .sh-box h4{margin:0 0 3px;font-size:1.12em;color:#123a7a}
 .sh-box ul{margin:0;padding-left:1.15em}.sh-box li{margin:0 0 .2em}
 .sh-def{border-color:#bcd3f7;background:#f6f9ff}.sh-rule{border-color:#b8e3db;background:#f4fbf9}.sh-exc{border-color:#f2c3cc;background:#fff7f8}
@@ -2046,7 +2048,7 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.11.1', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', APP_VERSION: '2.11.2', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -7089,16 +7091,18 @@ function StudyEngine() {
     if (m) return { term: m[2].trim(), def: m[1].trim(), kind: 'def' };
     m = txt.match(DEF_RE); if (!m) {
       m = txt.match(/^([^:：]{2,40})\s*[:：]\s*(.{8,})$/);                          // อภิธานศัพท์ "คำ: ความหมาย"
-      if (m && !/\d$/.test(m[1]) && !/ \| /.test(txt)) { const term = tidyTerm(m[1]); if (term && !BAD_TERM.test(term)) return { term, def: m[2].trim(), kind: 'gloss' }; }
+      if (m && !/\d$/.test(m[1]) && !/ \| /.test(txt)) { const term = tidyTerm(m[1]); if (term && !BAD_TERM.test(term) && !vagueTerm(term)) return { term, def: m[2].trim(), kind: 'gloss' }; }
       return null;
     }
     const verb = m[2].toLowerCase(), list = /ได้แก่|แบ่ง|จำแนก|ประกอบ|องค์ประกอบ|consist|compos|include/.test(verb);
     const term = tidyTerm(m[1]);
-    if (!term || BAD_TERM.test(term) || term.length > 44) return null;
+    if (!term || BAD_TERM.test(term) || term.length > 44 || vagueTerm(term)) return null;
     if (verb === 'คือ' && term.length > 30) return null;
     const def = m[3].trim().replace(/[.]$/, '');
     return { term, def, kind: list ? 'list' : 'def', verb: m[2], items: list ? splitItems(def) : null };
   }
+  /* “ดังกล่าว”, “คดีนี้”, “กรณีข้างต้น” ฯลฯ เป็นคำอ้างถึง ไม่ใช่คำนิยามที่ต้องจำ */
+  function vagueTerm(t) { const k = t.toLowerCase().replace(/\s+/g, ''); return STOP.has(k) || /^(?:ดัง|เช่น|ตาม)|(?:ดังกล่าว|ข้างต้น|ต่อไปนี้|ดังนี้|เช่นนี้|เช่นนั้น)$|^(?:\S{0,12})(?:นี้|นั้น)$/.test(k) || /^[\d๐-๙()\s.,]+$/.test(k); }
   function tidyTerm(t) {
     t = t.replace(LEAD_JUNK, '').replace(/^["“'‘(]+|["”'’)]+$/g, '').trim();
     if (t.length > 28 && t.includes(' ')) t = t.split(' ').filter(Boolean).pop();       // "ในทางกฎหมาย นิติกรรม" → "นิติกรรม"
@@ -8190,14 +8194,25 @@ const sxRef = r => r ? `<span class="sx-ref">${esc(r)}</span>` : '';
 const sxLeaf = s => s.def && s.def.items && s.def.items.length > 1 ? `${s.def.term}: ${s.def.items.join(' • ')}` : s.text;
 
 /* ไฮไลต์: คำที่ถูกนิยาม = ฟ้า • คำสำคัญ = เหลือง • ตัวเลข/มาตรา/ระยะเวลา = ตัวหนา */
+/* ไฮไลต์เฉพาะสิ่งที่ “ต้องจำ” — ไม่ระบายทุกคำที่ตรงเหมือนผลค้นหา
+   • คำนิยาม/คำสำคัญ ไฮไลต์เฉพาะครั้งแรกที่พบในมุมมองนั้น (hl.reset() เริ่มนับใหม่ เช่น ต่อสไลด์)
+   • ไม่ไฮไลต์คำที่เป็นชื่อวิชา/หัวเรื่อง หรือคำที่โผล่แทบทุกประโยค (เป็นคำทั่วไปของเรื่อง ไม่ใช่จุดจำ)
+   • ประโยคละไม่เกิน 1 คำสำคัญ */
 function sxHL(B, M) {
-  const terms = Array.from(new Set((M.defs || []).map(d => d.term).filter(t => t && t.length >= 2 && t.length <= 40))).sort((a, b) => b.length - a.length);
+  const LOW = t => String(t || '').toLowerCase().replace(/\s+/g, '');
+  const subj = LOW([B.title, M.title].filter(Boolean).join(' ')), sents = (M.sents || []).map(s => LOW(s.text)), nS = sents.length || 1;
+  const share = t => { const k = LOW(t); let c = 0; for (const s of sents) if (s.includes(k)) c++; return c / nS; };
+  const GEN = /^(?:ดังกล่าว|ข้างต้น|ต่อไปนี้|ดังนี้|เช่นนี้|เช่นนั้น|กรณี(?:นี้|นั้น|ดังกล่าว)?|เรื่อง(?:นี้|นั้น)?|ประการ|พิจารณา|การพิจารณา|ทั่วไป|อย่างอื่น|ส่วนนี้|บทนี้|หัวข้อ|ตัวอย่าง|หลักการ|เนื้อหา|ข้อความ|บุคคล|ผู้|สิ่ง)$/;
+  /* คำทั่วไปของเรื่อง: อยู่ในชื่อเรื่อง หรือพบเกิน ~12% ของประโยค (อย่างน้อย 4 ประโยค) */
+  const topical = t => { const k = LOW(t); return !k || GEN.test(k) || (subj && (subj.includes(k) || (k.length >= 8 && k.includes(subj)))) || (nS >= 12 && share(t) > Math.max(4 / nS, 0.12)); };
+  const terms = Array.from(new Set((M.defs || []).map(d => d.term).filter(t => t && t.length >= 2 && t.length <= 40 && !topical(t)))).sort((a, b) => b.length - a.length);
   const tl = new Set(terms.map(t => t.toLowerCase()));
-  const kws = B.keywords.map(k => k.term).filter(t => t.length >= 2 && !tl.has(t.toLowerCase())).slice(0, 26).sort((a, b) => b.length - a.length);
+  const kws = B.keywords.map(k => k.term).filter(t => t.length >= 3 && !tl.has(t.toLowerCase()) && !topical(t)).slice(0, 20).sort((a, b) => b.length - a.length);
   const num = new RegExp(StudyRun.E().NUM_SRC, 'gi'), LAT = /[A-Za-z0-9]/;
   const bound = (t, i, n) => !(LAT.test(t[i] || '') && LAT.test(t[i - 1] || '')) && !(LAT.test(t[i + n - 1] || '') && LAT.test(t[i + n] || ''));
   const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null, TH = /[\u0E00-\u0E7F]/;
-  return (text, o = {}) => {
+  const seen = new Set();
+  const hl = (text, o = {}) => {
     text = String(text || ''); const lt = text.toLowerCase(), marks = []; let bs = null;
     /* คำไทยต้องตรงขอบเขตคำ (ไม่ไฮไลต์ครึ่งคำ เช่น “ร้อง” ใน “เรียกร้อง”) */
     const ok = (i, n) => {
@@ -8208,15 +8223,20 @@ function sxHL(B, M) {
     };
     const find = t => { const tl = t.toLowerCase(); let i = lt.indexOf(tl), g = 0; while (i >= 0 && g++ < 20) { if (ok(i, t.length)) return i; i = lt.indexOf(tl, i + 1); } return -1; };
     const add = (s, e, c) => { if (e <= s || marks.some(m => s < m[1] && e > m[0])) return false; marks.push([s, e, c]); return true; };
-    if (o.terms !== false) terms.forEach(t => { const i = find(t); if (i >= 0) add(i, i + t.length, 'sx-term'); });
-    let n = 0; const max = o.max == null ? 3 : o.max;
-    for (const t of kws) { if (n >= max) break; const i = find(t); if (i >= 0 && add(i, i + t.length, 'sx-kw')) n++; }
+    /* คำที่เคยไฮไลต์แล้ว: จองช่วงไว้เฉย ๆ (ไม่ระบาย) กันไม่ให้คำสั้นกว่าไปไฮไลต์ครึ่งคำข้างใน */
+    const once = (t, c) => { const k = t.toLowerCase(), i = find(t); if (i < 0) return false; if (seen.has(k)) { add(i, i + t.length, ''); return false; } if (!add(i, i + t.length, c)) return false; seen.add(k); return true; };
+    let n = 0; const max = Math.min(1, o.max == null ? 1 : o.max);
+    for (const t of terms) { if (o.terms === false || n >= 1) { if (seen.has(t.toLowerCase())) once(t); continue; } if (once(t, 'sx-term')) n++; }
+    for (const t of kws) { if (n >= max) { if (seen.has(t.toLowerCase())) once(t); continue; } if (once(t, 'sx-kw')) n++; }
     if (o.num !== false) { num.lastIndex = 0; let m, g = 0; while ((m = num.exec(text)) && g++ < 12) { const v = m[0].trim(); if (!m[0].length) { num.lastIndex++; continue; } const s = m.index + m[0].indexOf(v); if (v.length >= 2) add(s, s + v.length, 'sx-num'); } }
     marks.sort((a, b) => a[0] - b[0]);
     let out = '', p = 0;
-    marks.forEach(([s, e, c]) => { out += esc(text.slice(p, s)) + (c === 'sx-num' ? '<b class="sx-num">' : `<mark class="${c}">`) + esc(text.slice(s, e)) + (c === 'sx-num' ? '</b>' : '</mark>'); p = e; });
+    marks.forEach(([s, e, c]) => { if (!c) return; out += esc(text.slice(p, s)) + (c === 'sx-num' ? '<b class="sx-num">' : `<mark class="${c}">`) + esc(text.slice(s, e)) + (c === 'sx-num' ? '</b>' : '</mark>'); p = e; });
     return out + esc(text.slice(p));
   };
+  hl.reset = () => seen.clear();
+  hl.mark = t => { if (t) seen.add(String(t).toLowerCase()); };
+  return hl;
 }
 function sxTable(t, hl, o = {}) {
   const E = StudyRun.E(), cell = (c, i) => { const v = o.gist ? E.gist(c || '', o.gist) : (c || ''); return i === 0 && (t.kind === 'pair' || t.kind === 'native') ? `<b>${esc(v)}</b>` : v ? hl(v, { max: 1 }) : '<span class="muted">—</span>'; };
@@ -8481,6 +8501,7 @@ const StudyView = {
   sheetBoxes(B, M) {
     const E = StudyRun.E(), hl = sxHL(B, M), boxes = [];
     const box = (cls, title, items, pr) => { if (items.length) boxes.push({ cls, title, items, pr }); };
+    B.defs.forEach(d => hl.mark && hl.mark(d.term));
     box('sh-def', '📘 นิยามสำคัญ', B.defs.map(d => `<b>${esc(d.term)}</b> — ${d.items && d.items.length > 1 ? d.items.map((x, j) => `(${j + 1}) ${esc(E.gist(x, 50))}`).join(' ') : hl(E.gist(d.def, 120), { terms: false, max: 1 })}`), 1);
     const all = s => B.sections.flatMap(x => x.groups[s]);
     box('sh-rule', '⚖️ หลักเกณฑ์ & เงื่อนไข', all('rule').map(s => hl(E.gist(s.text, 120), { max: 1 })), 2);
@@ -8500,11 +8521,17 @@ const StudyView = {
       page.style.setProperty('--fs', fs + 'px');
       page.innerHTML = `<div class="sh-head"><div><div class="sh-kick">ชีทสรุป 1 หน้า • One-Page Cheat Sheet</div><h1>${esc(B.title)}</h1></div><div class="sh-date">${esc(sxDate())}</div></div>
         ${B.keywords.length ? `<div class="sh-kws">${B.keywords.slice(0, 18).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` : ''}
-        <div class="sh-cols">${bs.map(b => `<section class="sh-box ${b.cls}"><h4>${esc(b.title)}</h4>${b.table || ''}${b.items.length ? `<ul>${b.items.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</section>`).join('')}</div>
+        <div class="sh-cols"><div class="sh-col"></div><div class="sh-col"></div><div class="sh-col"></div></div>
         <div class="sh-foot">สร้างด้วย Lumi Note • สรุปในเครื่อง 100%</div>`;
+      /* วางกล่องตามลำดับลงคอลัมน์ที่เตี้ยที่สุด (masonry) — กล่องไม่ถูกตัดข้ามคอลัมน์ */
+      const cols = Array.from(page.querySelectorAll('.sh-col'));
+      bs.forEach((b, i) => {
+        const el = h('section', { class: 'sh-box ' + b.cls }); el.innerHTML = `<h4>${esc(b.title)}</h4>${b.table || ''}${b.items.length ? `<ul>${b.items.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
+        const c = page.isConnected ? cols.reduce((a, x) => x.offsetHeight < a.offsetHeight ? x : a) : cols[i % 3]; c.append(el);
+      });
     };
     /* ย่อขนาดตัวอักษร (11 → 6.5px) จนพอดีหน้า A4 แล้วค่อยตัดรายการที่สำคัญน้อยที่สุดออก */
-    const fits = () => { const c = page.querySelector('.sh-cols'); return c && c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1; };
+    const fits = () => { const c = page.querySelector('.sh-cols'); return c && Array.from(c.children).every(x => x.offsetHeight <= c.clientHeight + 1) && c.scrollWidth <= c.clientWidth + 1; };
     const fit = () => {
       if (!page.isConnected) return;
       let bs = boxes.map(b => Object.assign({}, b, { items: b.items.slice() }));
