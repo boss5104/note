@@ -2589,7 +2589,7 @@ html.side-mini .side-collapse svg{transform:scaleX(-1)}
    ===================================================================== */
 /* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
    “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
-const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.16.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.16.1', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -7779,7 +7779,7 @@ function StudyEngine() {
       if (b.t === 'li' && !(pv && pv.t === 'li') && /^[\d๐-๙]{1,2}(?:\.[\d๐-๙]{1,2})*[.)]?$/.test(b.mark) && titleish && t.length <= 50 && nx && nx.t === 'p' && nx.text.length > t.length * 1.6) {
         Object.assign(b, { t: 'h', lv: b.mark.split('.').filter(Boolean).length >= 2 ? 3 : 2, text: b.mark.replace(/[.)]$/, '') + '. ' + t }); return;
       }
-      const fresh = !pv || /^(gap|h|src|mark)$/.test(pv.t) || (t.length <= 32 && (t.match(/ /g) || []).length <= 3 && nx && nx.text.length >= t.length * 2);
+      const fresh = !pv || /^(gap|h|src|mark)$/.test(pv.t) || (t.length <= 32 && (t.match(/ /g) || []).length <= 3 && nx && typeof nx.text === 'string' && nx.text.length >= t.length * 2);
       if (b.t === 'p' && titleish && t.length >= 3 && t.length <= 45 && fresh && nx && (nx.t === 'p' || nx.t === 'li') && nx.text.length > t.length * 1.3 && !HEAD_END.test(t) && !/:$/.test(t) && !CONT_START.test(t)) {
         Object.assign(b, { t: 'h', lv: 3, soft: true });
       }
