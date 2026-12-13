@@ -1699,6 +1699,16 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
 .sx-doc mark.sx-kw{background:var(--sx-hl);color:var(--sx-hl-ink)}
 .sx-doc mark.sx-term{background:var(--sx-term);color:var(--sx-term-ink);font-weight:600}
 .sx-doc b.sx-num,.sx-num{color:var(--sx-num);font-weight:700}
+mark.sx-u{border-radius:4px;padding:0 2px;color:#2a2a2a;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark.sx-u-y{background:#fff0a6}mark.sx-u-g{background:#c8f1d3}mark.sx-u-p{background:#ffd3e2}mark.sx-u-b{background:#d3e6ff}
+.sx-hlbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.sx-hlseg button{font-size:13px}
+.sx-kws.off span{background:var(--surface3);color:var(--text2)}.sh-kws.off span{background:#eef2f8;color:#4f5d74}
+.sx-pens{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sx-hll{font-size:13px;font-weight:600;color:var(--text2);margin-right:2px}
+.sx-pen{width:28px;height:28px;border-radius:50%;background:var(--c);border:2px solid var(--line2);flex:none;transition:transform .12s}
+.sx-pen:hover{transform:scale(1.12)}.sx-pen:active{transform:scale(.94)}
+.sx-hlhint{flex-basis:100%}
 .sx-a-h2 h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:20px;line-height:1.4;margin:22px 0 8px}
 .sx-n{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex:none}
 .sx-subs{font-size:12.5px;color:var(--text3);margin:-4px 0 6px 40px}
@@ -9933,6 +9943,17 @@ const SX_TABS = [['notes', '📒', 'โน้ตสรุป'], ['slides', '🖥
 const SX_CAT = { def: ['📘', 'นิยาม / ความหมาย'], rule: ['⚖️', 'หลักการ / หลักเกณฑ์ / เงื่อนไข'], exc: ['🚫', 'ข้อยกเว้น / ข้อจำกัด'], step: ['🪜', 'ลำดับ / ขั้นตอน'], num: ['🔢', 'ตัวเลข • มาตรา • ระยะเวลา • สูตร'], ex: ['💡', 'ตัวอย่าง • กรณีศึกษา • ฎีกา'], detail: ['📌', 'รายละเอียดสำคัญ'] };
 const SX_ORDER = ['def', 'rule', 'exc', 'step', 'num', 'ex', 'detail'];
 const SX_CAT_S = { def: 'นิยาม', rule: 'หลักการ', exc: 'ข้อยกเว้น', step: 'ขั้นตอน', num: 'ตัวเลข/มาตรา', ex: 'ตัวอย่าง', detail: 'รายละเอียด' };   // ชื่อหมวดแบบสั้น (Mind Map)
+/* 2.19 ไอคอนหน้าหัวข้อใน Mind Map: อิโมจิ • สัญลักษณ์ (ตัวอักษรขาวดำ) • ไม่ใส่ */
+const SX_SYM = { '📘': '◆', '⚖': '■', '🚫': '✕', '🪜': '≡', '🔢': '#', '💡': '✦', '📌': '•', '⚡': '◇', '📊': '⇄', '⚠': '!', '🔑': '★', '🎯': '◎', '📑': '≣', '🔗': '∞' };
+const SX_EMO_RE = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u20E3|\u200D\p{Extended_Pictographic}\uFE0F?)*)\s*/u;
+const sxIco = (t, mode) => {
+  if (!t || !mode || mode === 'emoji') return t;
+  const m = String(t).match(SX_EMO_RE); if (!m) return t;
+  const rest = t.slice(m[0].length); if (mode === 'none') return rest;
+  return (SX_SYM[m[1].replace(/[\uFE0F\u200D\u20E3]/g, '')] || '•') + ' ' + rest;
+};
+/* 2.19 ไฮไลต์เอง: สีปากกา [รหัส, ชื่อ, สีพื้น] */
+const SX_HLC = [['y', 'เหลือง', '#fff0a6'], ['g', 'เขียว', '#c8f1d3'], ['p', 'ชมพู', '#ffd3e2'], ['b', 'ฟ้า', '#d3e6ff']];
 const SX_COLORS = ['#2f6fdb', '#0f9d8a', '#7a4fd6', '#e07a1f', '#d1435b', '#1f8fc7', '#5a8f29', '#b8569f', '#c28a00', '#4b5d7a'];
 const SX_KIND = { def: 'นิยาม', list: 'องค์ประกอบ / รายการ', cmp: 'เปรียบเทียบ', rule: 'หลักเกณฑ์', cloze: 'เติมคำ', step: 'ขั้นตอน', exc: 'ข้อยกเว้น', cond: 'เงื่อนไข → ผล', why: 'เหตุ → ผล', apply: 'ประยุกต์ใช้' };
 const sxDate = () => new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -9946,7 +9967,9 @@ const sxLeaf = s => s.def && s.def.items && s.def.items.length > 1 ? `${s.def.te
    • คำนิยาม/คำสำคัญ ไฮไลต์เฉพาะครั้งแรกที่พบในมุมมองนั้น (hl.reset() เริ่มนับใหม่ เช่น ต่อสไลด์)
    • ไม่ไฮไลต์คำที่เป็นชื่อวิชา/หัวเรื่อง หรือคำที่โผล่แทบทุกประโยค (เป็นคำทั่วไปของเรื่อง ไม่ใช่จุดจำ)
    • ประโยคละไม่เกิน 1 คำสำคัญ */
-function sxHL(B, M) {
+function sxHL(B, M, opt) {
+  /* opt.auto=false → ไม่ไฮไลต์อัตโนมัติ • opt.user = ไฮไลต์ที่ผู้ใช้เลือกเอง [{t, c}] (ใช้เสมอ) */
+  const AUTO = !opt || opt.auto !== false, USER = ((opt && opt.user) || StudyView.uhList()).filter(u => u && u.t).slice().sort((a, b) => b.t.length - a.t.length);
   const LOW = t => String(t || '').toLowerCase().replace(/\s+/g, '');
   const subj = LOW([B.title, M.title].filter(Boolean).join(' ')), sents = (M.sents || []).map(s => LOW(s.text)), nS = sents.length || 1;
   const share = t => { const k = LOW(t); let c = 0; for (const s of sents) if (s.includes(k)) c++; return c / nS; };
@@ -9973,16 +9996,24 @@ function sxHL(B, M) {
     const add = (s, e, c) => { if (e <= s || marks.some(m => s < m[1] && e > m[0])) return false; marks.push([s, e, c]); return true; };
     /* คำที่เคยไฮไลต์แล้ว: จองช่วงไว้เฉย ๆ (ไม่ระบาย) กันไม่ให้คำสั้นกว่าไปไฮไลต์ครึ่งคำข้างใน */
     const once = (t, c) => { const k = t.toLowerCase(), i = find(t); if (i < 0) return false; if (seen.has(k)) { add(i, i + t.length, ''); return false; } if (!add(i, i + t.length, c)) return false; seen.add(k); return true; };
+    /* ไฮไลต์ของผู้ใช้มาก่อนเสมอ (ทุกตำแหน่งที่พบ) */
+    for (const u of USER) { const k = u.t.toLowerCase(); let i = lt.indexOf(k), g = 0; while (i >= 0 && g++ < 50) { add(i, i + k.length, 'sx-u sx-u-' + u.c); i = lt.indexOf(k, i + k.length); } }
+    if (!AUTO) return paint();
     let n = 0; const max = Math.min(1, o.max == null ? 1 : o.max);
     const long = t => o.maxLen && t.length > o.maxLen;
     for (const t of terms) { if (o.terms === false || n >= 1 || long(t)) { if (seen.has(t.toLowerCase())) once(t); continue; } if (once(t, 'sx-term')) n++; }
     for (const t of kws) { if (n >= max || long(t)) { if (seen.has(t.toLowerCase())) once(t); continue; } if (once(t, 'sx-kw')) n++; }
     if (o.num !== false) { num.lastIndex = 0; let m, g = 0; while ((m = num.exec(text)) && g++ < 12) { const v = m[0].trim(); if (!m[0].length) { num.lastIndex++; continue; } const s = m.index + m[0].indexOf(v); if (v.length >= 2) add(s, s + v.length, 'sx-num'); } }
+    return paint();
+    function paint() {
     marks.sort((a, b) => a[0] - b[0]);
     let out = '', p = 0;
     marks.forEach(([s, e, c]) => { if (!c) return; out += esc(text.slice(p, s)) + (c === 'sx-num' ? '<b class="sx-num">' : `<mark class="${c}">`) + esc(text.slice(s, e)) + (c === 'sx-num' ? '</b>' : '</mark>'); p = e; });
     return out + esc(text.slice(p));
+    }
   };
+  hl.u = t => hl(t, { terms: false, max: 0, num: false });     // เฉพาะไฮไลต์ของผู้ใช้ (เช่น คำที่เป็นหัวนิยาม)
+  hl.auto = AUTO;
   hl.reset = () => seen.clear();
   hl.mark = t => { if (t) seen.add(String(t).toLowerCase()); };
   return hl;
@@ -10007,7 +10038,7 @@ const StudyView = {
   noteItem(B, hl, s, c) {
     const E = StudyRun.E(), d = s.def;
     let body;
-    if (d && d.kind === 'list' && d.items && d.items.length > 1) body = `<b class="sx-dt">${esc(d.term)}</b> ${esc(d.verb || 'ได้แก่')}<ol class="sx-items">${d.items.map(x => `<li>${hl(x, { max: 1 })}</li>`).join('')}</ol>`;
+    if (d && d.kind === 'list' && d.items && d.items.length > 1) body = `<b class="sx-dt">${hl.u(d.term)}</b> ${esc(d.verb || 'ได้แก่')}<ol class="sx-items">${d.items.map(x => `<li>${hl(x, { max: 1 })}</li>`).join('')}</ol>`;
     else {
       const x = c !== 'exc' ? E.splitExc(s.text) : null, k = !x && c !== 'def' ? E.splitCond(s.text) : null;
       const st = !x ? this.inlSteps(s.text) : null;
@@ -10029,7 +10060,7 @@ const StudyView = {
   secTitle(B, x, n) { return x.title || (B.sections.length > 1 ? 'เนื้อหาส่วนที่ ' + (n + 1) : 'เนื้อหาหลัก'); },
   noteAtoms(B, M, hl) {
     const A = [], add = (cls, html, glue) => A.push({ cls, html, glue: !!glue });
-    add('sx-a-title', `<div class="sx-kick">สรุปบทเรียนเพื่อเตรียมสอบ • ${sxDate()}${B.ai ? ' • <span class="sx-ai-badge">✨ เรียบเรียงด้วย AI</span>' : ''}</div><h1>${esc(B.title)}</h1><div class="sx-meta">${esc(sxMeta(B))}</div>${B.keywords.length ? `<div class="sx-kws"><b>คำสำคัญ:</b> ${B.keywords.slice(0, 14).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` : ''}<div class="sx-legend"><mark class="sx-term">คำที่ถูกนิยาม</mark><mark class="sx-kw">คำสำคัญ</mark><b class="sx-num">ตัวเลข / มาตรา / ระยะเวลา</b></div>`);
+    add('sx-a-title', `<div class="sx-kick">สรุปบทเรียนเพื่อเตรียมสอบ • ${sxDate()}${B.ai ? ' • <span class="sx-ai-badge">✨ เรียบเรียงด้วย AI</span>' : ''}</div><h1>${esc(B.title)}</h1><div class="sx-meta">${esc(sxMeta(B))}</div>${B.keywords.length ? `<div class="sx-kws${hl.auto ? '' : ' off'}"><b>คำสำคัญ:</b> ${B.keywords.slice(0, 14).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` : ''}${hl.auto ? '<div class="sx-legend"><mark class="sx-term">คำที่ถูกนิยาม</mark><mark class="sx-kw">คำสำคัญ</mark><b class="sx-num">ตัวเลข / มาตรา / ระยะเวลา</b></div>' : ''}`);
     const outline = B.sections.length >= 2;
     const ov = B.overview.filter(s => !(outline && s.synth));
     if (ov.length) {
@@ -10073,7 +10104,7 @@ const StudyView = {
     return A;
   },
   notes(B, M) {
-    const hl = sxHL(B, M), atoms = this.noteAtoms(B, M, hl);
+    const hl = sxHL(B, M, this.hlOpt()), atoms = this.noteAtoms(B, M, hl);
     const el = h('article', { class: 'sx-note sx-doc' }); el.innerHTML = atoms.map(a => `<div class="sx-a ${a.cls}">${a.html}</div>`).join('');
     el.addEventListener('click', e => {
       const c = e.target.closest('.sx-cloze'); if (c) return c.classList.toggle('on');
@@ -10205,7 +10236,7 @@ const StudyView = {
   /* ---------- 3) Mind Map / แผนผังความคิด ----------
      หัวเรื่อง → หัวข้อ → หมวด → ประเด็น (ข้อความกระชับ — ข้อความเต็มดูได้เมื่อชี้/แตะค้าง) → เงื่อนไข/ผล • ข้อยกเว้น • องค์ประกอบ
      2.17: เลือกรูปแบบได้ 5 แบบ (แนวนอน • แนวตั้ง • สองฝั่ง • รัศมี • โครงร่าง) และเลือกข้อมูลที่จะแสดงได้ */
-  MAP_DEF: { layout: 'h', depth: 'all', short: true, group: true, ref: false, cats: null, cmp: true, focus: true, kw: true },
+  MAP_DEF: { layout: 'h', depth: 'all', short: true, group: true, ref: false, cats: null, cmp: true, focus: true, kw: true, icon: 'emoji' },
   MAP_LAY: [
     ['h', 'แนวนอน', '<rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="15" y="2" width="8" height="4" rx="1.2"/><rect x="15" y="10" width="8" height="4" rx="1.2"/><rect x="15" y="18" width="8" height="4" rx="1.2"/><path d="M7 12h4M11 4v16M11 4h4M11 12h4M11 20h4" fill="none"/>'],
     ['v', 'แนวตั้ง', '<rect x="8" y="1" width="8" height="5" rx="1.2"/><rect x="1" y="16" width="6" height="6" rx="1.2"/><rect x="9" y="16" width="6" height="6" rx="1.2"/><rect x="17" y="16" width="6" height="6" rx="1.2"/><path d="M12 6v5M4 11h16M4 11v5M12 11v5M20 11v5" fill="none"/>'],
@@ -10220,9 +10251,19 @@ const StudyView = {
       S.map = Object.assign({}, this.MAP_DEF, o, { skip: [] });
       if (!this.MAP_LAY.some(l => l[0] === S.map.layout)) S.map.layout = 'h';
       if (!Array.isArray(S.map.cats)) S.map.cats = SX_ORDER.slice();
+      if (!['emoji', 'sym', 'none'].includes(S.map.icon)) S.map.icon = 'emoji';
     }
     return S.map;
   },
+  /* ---------- ไฮไลต์ (โน้ตสรุป • ชีทสรุป): อัตโนมัติ / ไม่ไฮไลต์ + ไฮไลต์เอง ---------- */
+  hlOpt() { const S = Study.st(); return { auto: S.hlMode !== 'none', user: this.uhList() }; },
+  uhKey() { const S = Study.st(), M = S.model; return M && M.sents ? 'lumi.study.uh.' + sxHash(M.sents.slice(0, 60).map(s => s.text).join('|') + '|' + M.sents.length) : ''; },
+  uhList() {
+    const S = Study.st(), k = this.uhKey(); if (!k) return [];
+    if (!S.uh || S.uh.k !== k) { let L = []; try { L = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {} S.uh = { k, L: Array.isArray(L) ? L.filter(u => u && typeof u.t === 'string' && u.t.length >= 2) : [] }; }
+    return S.uh.L;
+  },
+  uhSave(L) { const S = Study.st(), k = this.uhKey(); if (!k) return; S.uh = { k, L }; try { if (L.length) localStorage.setItem(k, JSON.stringify(L)); else localStorage.removeItem(k); } catch (e) {} },
   /* หัวข้อหลักที่เลือกแสดง/ซ่อนได้ (จำด้วยชื่อหัวข้อ — สลับระดับความละเอียดแล้วยังคงเดิม) */
   mapBranches(B) {
     if (B.aiMap) return B.aiMap.k.filter(b => !/^⚠️ จุดเน้น/.test(b.t)).map(b => b.t);
@@ -10290,6 +10331,7 @@ const StudyView = {
     /* ระดับที่แสดง: หัวข้อหลัก / ถึงประเด็น / ครบทุกระดับ */
     const prune = n => { (n.k || []).forEach(prune); if ((o.depth === 'sec' && n.b) || (o.depth === 'pt' && n.p)) { n.k = null; if (n.alt) n.t = n.alt; } };
     prune(root);
+    if (o.icon && o.icon !== 'emoji') { const ic = n => { n.t = sxIco(n.t, o.icon); if (n.alt) n.alt = sxIco(n.alt, o.icon); (n.k || []).forEach(ic); }; ic(root); }
     return root;
   },
   mapBox(n, lv, o) {
@@ -10471,7 +10513,7 @@ const StudyView = {
      กล่องตามหมวด → วัดความสูงจริงของทุกบรรทัด → แบ่ง 3 คอลัมน์ให้สูงเท่ากันที่สุด (กล่องยาวแตกข้ามคอลัมน์พร้อมหัว “(ต่อ)”)
      → ขยาย/ย่อตัวอักษรให้เต็มหน้าพอดี (ไม่เหลือที่ว่างเกิน) → ถ้ายังล้นที่ตัวอักษรเล็กสุด ค่อยตัดรายการที่สำคัญน้อยที่สุด */
   sheetBoxes(B, M) {
-    const E = StudyRun.E(), hl = sxHL(B, M), boxes = [], C = (t, n) => E.compress(t, n, { ex: true }), H = (t, o) => hl(t, Object.assign({ max: 1, maxLen: 22 }, o || {}));
+    const E = StudyRun.E(), hl = sxHL(B, M, this.hlOpt()), boxes = [], C = (t, n) => E.compress(t, n, { ex: true }), H = (t, o) => hl(t, Object.assign({ max: 1, maxLen: 22 }, o || {}));
     const box = (cls, title, items, pr) => { items = items.filter(Boolean); if (items.length) boxes.push({ cls, title, items, pr }); };
     if (B.aiSheet && B.aiSheet.length) {
       B.aiSheet.forEach((b, i) => box('sh-' + (b.kind || 'det'), b.title, b.items.map(x => H(x)), i < 2 ? 1 : i < 5 ? 2 : 3));
@@ -10483,7 +10525,7 @@ const StudyView = {
     const core = B.overview.filter(s => !s.synth).slice(0, 3);
     box('sh-core', '🎯 แก่นของเรื่อง', core.map(s => H(C(s.text, 150))), 1);
     if (B.sections.length >= 3) box('sh-map', '🗂️ โครงสร้างเนื้อหา', B.sections.map((x, n) => `<b>${n + 1}. ${esc(this.secTitle(B, x, n))}</b>${x.keys && x.keys.length ? ` — ${x.keys.slice(0, 3).map(esc).join(' • ')}` : ''}`), 3);
-    box('sh-def', '📘 นิยามสำคัญ', B.defs.map(d => `<b>${esc(d.term)}</b> — ${d.items && d.items.length > 1 ? d.items.map((x, j) => `(${j + 1}) ${esc(C(x, 60))}`).join(' ') : H(C(d.def, 130), { terms: false })}`), 1);
+    box('sh-def', '📘 นิยามสำคัญ', B.defs.map(d => `<b>${hl.u(d.term)}</b> — ${d.items && d.items.length > 1 ? d.items.map((x, j) => `(${j + 1}) ${esc(C(x, 60))}`).join(' ') : H(C(d.def, 130), { terms: false })}`), 1);
     const rules = all('rule'), excs = all('exc').slice();
     /* ข้อยกเว้นที่ซ่อนอยู่ในประโยคหลักการ (“… เว้นแต่ …”) → แยกไปไว้กล่องข้อยกเว้นด้วย */
     box('sh-rule', '⚖️ หลักการ & เงื่อนไข', rules.map(s => { const x = E.splitExc(s.text); if (x) { excs.push({ text: x.exc, ref: s.ref, from: C(x.main, 60) }); return H(C(x.main, 130)); } const k = E.splitCond(s.text); return k && s.text.length > 60 ? `${H(C(k.if, 80))} ➜ ${H(C(k.then, 100))}` : H(C(s.text, 140)); }), 2);
@@ -10503,7 +10545,7 @@ const StudyView = {
     const shell = fs => {
       page.style.setProperty('--fs', fs + 'px');
       page.innerHTML = `<div class="sh-head"><div><div class="sh-kick">ชีทสรุป 1 หน้า • One-Page Cheat Sheet</div><h1>${esc(B.title)}</h1></div><div class="sh-date">${esc(sxDate())}</div></div>
-        ${B.keywords.length ? `<div class="sh-kws">${B.keywords.slice(0, 18).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` : ''}
+        ${B.keywords.length ? `<div class="sh-kws${StudyView.hlOpt().auto ? '' : ' off'}">${B.keywords.slice(0, 18).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` : ''}
         <div class="sh-cols"><div class="sh-col"></div><div class="sh-col"></div><div class="sh-col"></div></div>
         <div class="sh-foot">สร้างด้วย Lumi Note${B.ai ? ' • เรียบเรียงด้วย AI' : ' • สรุปในเครื่อง 100%'}</div>`;
       return Array.from(page.querySelectorAll('.sh-col'));
@@ -10909,11 +10951,11 @@ const StudyOut = {
   mdCards(B) { return `# 🃏 แฟลชการ์ด: ${B.title}\n\n` + B.cards.map((c, i) => `**${i + 1}. ${c.q}**\n\n> ${c.a.replace(/\n/g, '\n> ')}${c.ref ? `\n\n_📍 ${c.ref}_` : ''}`).join('\n\n---\n\n'); },
   mdSheet(B, M) { return `# 📄 ชีทสรุป: ${B.title}\n\n` + (B.keywords.length ? '**คำสำคัญ:** ' + B.keywords.slice(0, 18).map(k => '`' + k.term + '`').join(' ') + '\n\n' : '') + StudyView.sheetBoxes(B, M).map(b => `## ${b.title}\n` + (b.table ? this.strip(b.table) + '\n' : '') + b.items.map(x => '- ' + this.strip(x)).join('\n')).join('\n\n'); },
   /* ---------- HTML สำหรับบันทึกเป็นสมุดโน้ต (ผ่าน sanitizeHTML ได้) ---------- */
-  hlSave(html) { return String(html).replace(/<mark class="sx-term">/g, '<mark style="background-color:#d5e6ff">').replace(/<mark class="sx-kw">/g, '<mark style="background-color:#fff0a6">').replace(/<b class="sx-num">/g, '<b style="color:#1f4fb4">'); },
+  hlSave(html) { return String(html).replace(/<mark class="sx-u sx-u-(\w)">/g, (_, c) => `<mark style="background-color:${(SX_HLC.find(x => x[0] === c) || SX_HLC[0])[2]}">`).replace(/<mark class="sx-term">/g, '<mark style="background-color:#d5e6ff">').replace(/<mark class="sx-kw">/g, '<mark style="background-color:#fff0a6">').replace(/<b class="sx-num">/g, '<b style="color:#1f4fb4">'); },
   tableSave(t) { return `<p><b>📊 ${esc(t.title)}</b></p><table><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${t.rows.map(r => `<tr>${t.cols.map((_, i) => `<td>${esc(r[i] || '—')}</td>`).join('')}</tr>`).join('')}</table>`; },
   htmlNotes(B, M) {
-    const hl = sxHL(B, M), o = [`<h1>${esc(B.title)}</h1>`, `<p><small>${esc(sxMeta(B))}</small></p>`];
-    if (B.keywords.length) o.push(`<p><b>คำสำคัญ:</b> ${B.keywords.slice(0, 14).map(k => `<mark style="background-color:#fff0a6">${esc(k.term)}</mark>`).join(' • ')}</p>`);
+    const hl = sxHL(B, M, StudyView.hlOpt()), o = [`<h1>${esc(B.title)}</h1>`, `<p><small>${esc(sxMeta(B))}</small></p>`];
+    if (B.keywords.length) o.push(`<p><b>คำสำคัญ:</b> ${B.keywords.slice(0, 14).map(k => hl.auto ? `<mark style="background-color:#fff0a6">${esc(k.term)}</mark>` : esc(k.term)).join(' • ')}</p>`);
     if (B.overview.length) o.push('<h2>🎯 ภาพรวม</h2><ul>' + B.overview.map(s => `<li>${hl(s.text)}</li>`).join('') + '</ul>');
     B.sections.forEach((x, n) => {
       o.push(`<h2>${n + 1}. ${esc(StudyView.secTitle(B, x, n))}${x.ref ? ` <small>(${esc(x.ref)})</small>` : ''}</h2>`);
@@ -10931,7 +10973,7 @@ const StudyOut = {
   htmlSlides(B, L) { return L.map((s, i) => { const d = document.createElement('div'); d.innerHTML = StudyView.slideHTML(s); $$('.sx-ref', d).forEach(x => { x.outerHTML = ` <small>(${esc(x.textContent)})</small>`; }); $$('.sl-chips', d).forEach(x => { x.outerHTML = '<p>' + $$('span', x).map(y => `<mark style="background-color:#fff0a6">${esc(y.textContent)}</mark>`).join(' • ') + '</p>'; }); $$('.sl-ic', d).forEach(x => x.remove()); $$('.sl-kick', d).forEach(x => { x.outerHTML = `<p><small>${esc(x.textContent)}</small></p>`; }); return this.hlSave(d.innerHTML) + `<p><small>สไลด์ ${i + 1} / ${L.length}</small></p>`; }).join('<hr data-break="1">'); },
   htmlMap(root) { const walk = n => (n.k && n.k.length ? '<ul>' + n.k.map(k => `<li>${k.k && k.k.length ? '<b>' + esc(k.t) + '</b>' : esc(k.t)}${walk(k)}</li>`).join('') + '</ul>' : ''); return `<h1>🧠 ${esc(root.t)}</h1>` + (root.k || []).map(b => `<h2>${esc(b.t)}</h2>${walk(b)}`).join(''); },
   htmlCards(B) { return `<h1>🃏 แฟลชการ์ด: ${esc(B.title)}</h1>` + B.cards.map((c, i) => `<p><b>${i + 1}. ${esc(c.q)}</b></p><blockquote>${esc(c.a).replace(/\n/g, '<br>')}${c.ref ? `<br><small>📍 ${esc(c.ref)}</small>` : ''}</blockquote>`).join(''); },
-  htmlSheet(B, M) { return this.hlSave(`<h1>📄 ชีทสรุป: ${esc(B.title)}</h1>` + (B.keywords.length ? `<p>${B.keywords.slice(0, 18).map(k => `<mark class="sx-kw">${esc(k.term)}</mark>`).join(' • ')}</p>` : '') + StudyView.sheetBoxes(B, M).map(b => `<h3>${esc(b.title)}</h3>${b.table ? b.table.replace(/<div[^>]*>|<\/div>/g, '') : ''}${b.items.length ? '<ul>' + b.items.map(x => `<li>${x}</li>`).join('') + '</ul>' : ''}`).join('')); },
+  htmlSheet(B, M) { return this.hlSave(`<h1>📄 ชีทสรุป: ${esc(B.title)}</h1>` + (B.keywords.length ? `<p>${B.keywords.slice(0, 18).map(k => StudyView.hlOpt().auto ? `<mark class="sx-kw">${esc(k.term)}</mark>` : esc(k.term)).join(' • ')}</p>` : '') + StudyView.sheetBoxes(B, M).map(b => `<h3>${esc(b.title)}</h3>${b.table ? b.table.replace(/<div[^>]*>|<\/div>/g, '') : ''}${b.items.length ? '<ul>' + b.items.map(x => `<li>${x}</li>`).join('') + '</ul>' : ''}`).join('')); },
   /* ---------- 💾 บันทึกเป็นสมุดโน้ตใหม่ (เลือกโฟลเดอร์ + สีปก) ---------- */
   saveDialog(v, B) {
     const S = Study.st(), tabName = (SX_TABS.find(t => t[0] === S.tab) || ['', '', ''])[2];
@@ -11212,7 +11254,7 @@ const Study = {
   st() {
     if (!this.S) {
       const g = k => { try { return localStorage.getItem('lumi.study.' + k); } catch (e) { return null; } };
-      this.S = { sources: [], edited: false, model: null, built: [], views: {}, ai: [], aiBusy: -1, engine: g('engine') === 'ai' ? 'ai' : 'off', level: g('level') == null ? 1 : clamp(+g('level') || 0, 0, 2), tab: SX_TABS.some(t => t[0] === g('tab')) ? g('tab') : 'notes', auto: g('auto') !== '0', ocr: g('ocr') !== '0', aiocr: g('aiocr') === '1', notes: g('notes') !== '0', stale: false };
+      this.S = { sources: [], edited: false, model: null, built: [], views: {}, ai: [], aiBusy: -1, engine: g('engine') === 'ai' ? 'ai' : 'off', level: g('level') == null ? 1 : clamp(+g('level') || 0, 0, 2), tab: SX_TABS.some(t => t[0] === g('tab')) ? g('tab') : 'notes', auto: g('auto') !== '0', ocr: g('ocr') !== '0', aiocr: g('aiocr') === '1', notes: g('notes') !== '0', hlMode: g('hl') === 'none' ? 'none' : 'auto', stale: false };
     }
     return this.S;
   },
@@ -11565,6 +11607,51 @@ const Study = {
     this.paintAIBusy();
   },
   setTab(t) { const S = this.st(); if (S.tab === t) return; S.tab = t; this.save('tab', t); this.paintTabs(); this.showView(); },
+  /* ---------- ไฮไลต์: อัตโนมัติ / ไม่ไฮไลต์ + เลือกข้อความแล้วไฮไลต์เอง (จำไว้ต่อเนื้อหา) ---------- */
+  hlBar() {
+    const S = this.st(), L = StudyView.uhList();
+    if (!this._selHook) {
+      this._selHook = true;
+      document.addEventListener('selectionchange', () => { const s = getSelection(), host = this.el.host; if (s && !s.isCollapsed && host && s.anchorNode && host.contains(s.anchorNode)) this._sel = s.toString(); });
+    }
+    const keep = e => e.preventDefault();      // แตะปุ่มแล้วไม่ทำให้ข้อความที่เลือกหลุด
+    const mode = h('div', { class: 'seg sx-hlseg', role: 'radiogroup', 'aria-label': 'ไฮไลต์อัตโนมัติ' }, ...[['auto', '✨ ไฮไลต์อัตโนมัติ'], ['none', 'ไม่ไฮไลต์']].map(([k, t]) => h('button', { class: S.hlMode === k ? 'on' : '', role: 'radio', 'aria-checked': String(S.hlMode === k), onclick: () => this.setHL(k) }, t)));
+    const pens = h('div', { class: 'sx-pens', role: 'group', 'aria-label': 'ไฮไลต์เอง' },
+      h('span', { class: 'sx-hll' }, '🖍️ ไฮไลต์เอง'),
+      ...SX_HLC.map(([c, n, col]) => h('button', { class: 'sx-pen', style: { '--c': col }, title: 'ไฮไลต์สี' + n, 'aria-label': 'ไฮไลต์ข้อความที่เลือกด้วยสี' + n, onpointerdown: keep, onmousedown: keep, onclick: () => this.userHL(c) })),
+      h('button', { class: 'btn sm ghost sx-pen-x', title: 'ลบไฮไลต์ในข้อความที่เลือก', onpointerdown: keep, onmousedown: keep, onclick: () => this.userHL(null) }, '🧽 ยางลบ'),
+      L.length ? h('button', { class: 'sx-link tiny', onclick: () => { const old = L.slice(); StudyView.uhSave([]); this.hlRefresh(); toast('ล้างไฮไลต์ของฉันแล้ว', 'ok', 5000, { action: 'เลิกทำ', run: () => { StudyView.uhSave(old); this.hlRefresh(); } }); } }, `ล้างไฮไลต์ของฉัน (${L.length})`) : null);
+    return h('div', { class: 'sx-hlbar' }, mode, pens, h('div', { class: 'tiny muted sx-hlhint' }, 'ลาก/กดค้างเพื่อเลือกข้อความ แล้วแตะสีเพื่อไฮไลต์ • มีผลกับการส่งออกและบันทึกเป็นสมุดด้วย'));
+  },
+  setHL(k) { const S = this.st(); if (S.hlMode === k) return; S.hlMode = k; this.save('hl', k); this.hlRefresh(); toast(k === 'none' ? 'ปิดไฮไลต์อัตโนมัติแล้ว — เลือกข้อความเพื่อไฮไลต์เองได้' : 'เปิดไฮไลต์อัตโนมัติแล้ว'); },
+  userHL(c) {
+    const s = getSelection(), host = this.el.host;
+    let raw = s && !s.isCollapsed && host && s.anchorNode && host.contains(s.anchorNode) ? s.toString() : (this._sel || '');
+    this._sel = '';
+    const parts = Array.from(new Set(String(raw).split(/\s*[\n\r\t]+\s*/).map(t => t.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 2).map(t => t.slice(0, 240))));
+    if (!parts.length) return toast('เลือกข้อความที่ต้องการก่อน (ลากหรือกดค้าง) แล้วแตะสี', 'err', 3500);
+    const low = t => t.toLowerCase(), hit = (a, b) => low(a).includes(low(b)) || low(b).includes(low(a));
+    let L = StudyView.uhList().slice();
+    if (c == null) {
+      const n0 = L.length; L = L.filter(u => !parts.some(p => hit(u.t, p)));
+      if (L.length === n0) return toast('ไม่พบไฮไลต์ของคุณในข้อความที่เลือก', 'err', 3000);
+    } else {
+      L = L.filter(u => !parts.some(p => low(p).includes(low(u.t))));
+      parts.forEach(t => L.push({ t, c }));
+    }
+    StudyView.uhSave(L.slice(-400));
+    try { s && s.removeAllRanges(); } catch (e) {}
+    this.hlRefresh();
+  },
+  /* สร้างโน้ต/ชีท/สไลด์ใหม่ตามไฮไลต์ล่าสุด โดยคงตำแหน่งที่อ่านอยู่ */
+  hlRefresh() {
+    const S = this.st(); let sc = this.el.host;
+    while (sc && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    sc = sc || document.scrollingElement; const top = sc ? sc.scrollTop : 0;
+    Object.keys(S.views).forEach(k => { if (/^(?:notes|sheet|slides):/.test(k)) S.views[k] = null; });
+    if (S.model) this.showView();
+    if (sc) sc.scrollTop = top;
+  },
   /* ---------- Mind Map: รูปแบบ + เลือกข้อมูล ---------- */
   setMapOpt(p) {
     const S = this.st(), o = StudyView.mapOpt(); Object.assign(o, p);
@@ -11583,21 +11670,22 @@ const Study = {
     const all = h('button', { class: 'sx-link tiny', onclick: () => { const on = skip.size > 0; brs.forEach(t => { if (on) skip.delete(t); else skip.add(t); }); Array.from(secBox.children).forEach(x => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); } }, 'เลือกทั้งหมด / ไม่เลือกเลย');
     const body = h('div', { class: 'mm-pick' },
       row('หัวข้อ', secBox, all),
-      B.aiMap ? null : row('ประเภทเนื้อหา', h('div', { class: 'mm-pchips' }, ...SX_ORDER.map(c => chip(cats.has(c), SX_CAT[c][0] + ' ' + SX_CAT_S[c], () => { if (cats.has(c)) cats.delete(c); else cats.add(c); return cats.has(c); })))),
+      B.aiMap ? null : row('ประเภทเนื้อหา', h('div', { class: 'mm-pchips' }, ...SX_ORDER.map(c => chip(cats.has(c), sxIco(SX_CAT[c][0] + ' ' + SX_CAT_S[c], o.icon), () => { if (cats.has(c)) cats.delete(c); else cats.add(c); return cats.has(c); })))),
       row('ส่วนเสริม', h('div', { class: 'mm-pchips' }, chip(d.cmp, '📊 เปรียบเทียบ', () => (d.cmp = !d.cmp)), chip(d.focus, '⚠️ จุดเน้นออกสอบ', () => (d.focus = !d.focus)), chip(d.kw, '🔑 คำสำคัญ', () => (d.kw = !d.kw)))),
       row('ระดับที่แสดง', seg('depth', [['sec', 'หัวข้อหลัก'], ['pt', 'ถึงประเด็น'], ['all', 'ครบทุกระดับ']])),
       row('ข้อความ', seg('short', [[true, 'กระชับ'], [false, 'เต็มประโยค']])),
+      row('ไอคอนหน้าหัวข้อ', seg('icon', [['emoji', 'อิโมจิ 📘'], ['sym', 'สัญลักษณ์ ◆'], ['none', 'ไม่ใส่']])),
       B.aiMap ? null : row('จัดกลุ่ม', seg('group', [[true, 'แยกตามประเภท'], [false, 'ไม่แยก']])),
       row('เลขหน้าอ้างอิง', seg('ref', [[false, 'ซ่อน'], [true, 'แสดง']])));
     const ok = h('button', { class: 'btn primary' }, 'ใช้การตั้งค่า'), no = h('button', { class: 'btn' }, 'ยกเลิก'), rs = h('button', { class: 'btn ghost' }, 'ค่าเริ่มต้น');
     const md = modal({ title: 'เลือกข้อมูลใน Mind Map', icon: 'sliders', body, foot: [rs, h('span', { class: 'sx-sp' }), no, ok], cls: 'mid' });
     no.onclick = () => md.close();
-    rs.onclick = () => { md.close(); this.setMapOpt(Object.assign({}, StudyView.MAP_DEF, { layout: o.layout, cats: SX_ORDER.slice(), skip: [] })); };
+    rs.onclick = () => { md.close(); this.setMapOpt(Object.assign({}, StudyView.MAP_DEF, { layout: o.layout, icon: o.icon, cats: SX_ORDER.slice(), skip: [] })); };
     ok.onclick = () => {
       if (brs.length && brs.every(t => skip.has(t))) return toast('เลือกอย่างน้อย 1 หัวข้อ', 'err');
       if (!B.aiMap && !cats.size) return toast('เลือกประเภทเนื้อหาอย่างน้อย 1 ประเภท', 'err');
       md.close();
-      this.setMapOpt({ skip: Array.from(skip), cats: SX_ORDER.filter(c => cats.has(c)), cmp: d.cmp, focus: d.focus, kw: d.kw, depth: d.depth, short: d.short, group: d.group, ref: d.ref });
+      this.setMapOpt({ skip: Array.from(skip), cats: SX_ORDER.filter(c => cats.has(c)), cmp: d.cmp, focus: d.focus, kw: d.kw, depth: d.depth, short: d.short, group: d.group, ref: d.ref, icon: d.icon });
     };
   },
   paintLevel() { const S = this.st(); this.el.range.value = S.level; this.el.range.style.setProperty('--p', S.level * 50 + '%'); $$('button', this.el.ticks).forEach((b, i) => b.classList.toggle('on', i === S.level)); },
@@ -11617,7 +11705,8 @@ const Study = {
     const key = S.tab + ':' + S.level; let v = S.views[key];
     if (!v) { try { v = S.views[key] = StudyView[S.tab](B, S.model); } catch (e) { console.error(e); v = { el: h('div', { class: 'empty' }, 'แสดงมุมมองนี้ไม่ได้: ' + e.message), kind: 'none', md: () => '' }; } }
     hydrateIcons(v.el);
-    this.el.host.replaceChildren(v.el); this.cur = v;
+    if (S.tab === 'notes' || S.tab === 'sheet') this.el.host.replaceChildren(this.hlBar(), v.el); else this.el.host.replaceChildren(v.el);
+    this.cur = v;
     if (v.shown) requestAnimationFrame(() => v.shown());
   }
 };
