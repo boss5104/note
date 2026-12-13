@@ -2046,7 +2046,7 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.11.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', APP_VERSION: '2.11.1', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -8852,7 +8852,8 @@ const Study = {
     /* ลากไฟล์มาวางที่ไหนในหน้านี้ก็ได้ */
     r.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); dz.classList.add('over'); } });
     r.addEventListener('dragleave', e => { if (!r.contains(e.relatedTarget)) dz.classList.remove('over'); });
-    r.addEventListener('drop', e => { const fs = Array.from((e.dataTransfer && e.dataTransfer.files) || []); dz.classList.remove('over'); if (!fs.length) return; e.preventDefault(); e.stopPropagation(); this.addFiles(fs); });
+    /* ไฟล์ที่วางลงหน้านี้ → GlobalDrop (window) เป็นผู้รับและส่งต่อมาที่ Study.addFiles — ห้าม stopPropagation ไม่งั้นม่านเบลอ “วางไฟล์…” จะค้าง */
+    r.addEventListener('drop', () => dz.classList.remove('over'));
     this.paintSources(); this.stats();
   },
   toggle(key, label) {
@@ -9812,12 +9813,13 @@ const AutoBackup = {
    ===================================================================== */
 const GlobalDrop = {
   init() {
-    let depth = 0, ov = null;
+    let depth = 0, ov = null, idle = 0;
     const has = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
-    const hide = () => { depth = 0; if (ov) { ov.remove(); ov = null; } };
+    const hide = () => { depth = 0; clearTimeout(idle); if (ov) { ov.remove(); ov = null; } };
+    window.addEventListener('drop', hide, true); window.addEventListener('dragend', hide, true);
     window.addEventListener('dragenter', e => { if (!has(e) || !Auth.session || $('.scrim')) return; depth++; if (!ov) { ov = h('div', { id: 'globalDrop', html: '<div style="text-align:center">' + icon('upload') + '<div style="margin-top:10px">' + (Study.active() ? 'วางไฟล์เพื่อสรุปเนื้อหา' : Editor.doc ? 'วางเพื่อแทรกลงสมุดนี้' : 'วางไฟล์เพื่อนำเข้า') + '</div><div class="small" style="opacity:.85;font-weight:400">PDF • Word • Excel • PowerPoint • รูป • .lumi</div></div>' }); document.body.append(ov); } });
     window.addEventListener('dragleave', e => { if (!ov) return; if (--depth <= 0) hide(); });
-    window.addEventListener('dragover', e => { if (has(e)) e.preventDefault(); });
+    window.addEventListener('dragover', e => { if (has(e)) e.preventDefault(); if (ov) { clearTimeout(idle); idle = setTimeout(hide, 1500); } });
     window.addEventListener('drop', async e => {
       if (!has(e)) return; e.preventDefault(); hide(); if (!Auth.session || $('.scrim')) return;
       const fs = Array.from(e.dataTransfer.files || []); if (!fs.length) return;
