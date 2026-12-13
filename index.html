@@ -513,6 +513,9 @@ svg.i.sm{width:16px;height:16px} svg.i.lg{width:24px;height:24px}
 .urow .uinfo .tiny{color:var(--text2)}
 .pill{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600}
 .pill.ok{background:rgba(47,179,109,.14);color:#1f8a52}.pill.off{background:rgba(214,69,69,.13);color:#c03a3a}.pill.me{background:var(--accent-soft);color:var(--accent)}
+.pill.src-here{background:rgba(59,111,216,.12);color:#2f5fbf}.pill.src-own{background:rgba(139,92,246,.14);color:#6d43d6}.pill.src-local{background:rgba(240,140,46,.15);color:#b8651a}
+.urow.outside{border-style:dashed;background:transparent}
+.creds.info b{font-size:14px;font-family:inherit;text-align:right}
 .lsp-prev{border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;background:#fff;color:#1f2a44;max-height:160px;overflow:hidden}
 .upd-bar{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);z-index:4000;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);max-width:calc(100vw - 20px);animation:pop .25s var(--ease)}
 .upd-full{position:fixed;inset:0;z-index:7000;background:var(--scrim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -2203,7 +2206,9 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
    API_URL: ใส่ URL ของ Google Apps Script Web App (ลงท้าย /exec) ถ้าโฮสต์ไฟล์นี้ไว้ที่อื่น
             (ถ้าเปิดผ่าน Apps Script โดยตรงไม่ต้องใส่ ระบบจะใช้ google.script.run อัตโนมัติ)
    ===================================================================== */
-const CONFIG = { API_URL: '', APP_VERSION: '2.13.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+/* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
+   “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.14.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -2626,7 +2631,7 @@ const Profile = {
     const s = Auth.session; name = String(name || '').trim().slice(0, 40); if (!name) throw new Error('ใส่ชื่อที่แสดงก่อน');
     if (s.mode === 'local') { const users = Auth.localUsers(); if (users[s.user]) { users[s.user].display = name; Auth.saveLocalUsers(users); } }
     else { try { const r = await Backend.call('updateProfile', { display: name }); name = r.display || name; } catch (e) { throw this.oldServer(e); } }
-    s.display = name; Auth.saveSession(); this.relabel(s); Lib.renderSide();
+    s.display = name; Auth.saveSession(); this.relabel(s); Lib.renderSide(); Directory.note(s, true);
   },
   async rename(newName, pw) {
     const s = Auth.session, old = s.user, mode = s.mode;
@@ -2660,6 +2665,7 @@ const Profile = {
     }
     const remember = !!localStorage.getItem('lumi.session');
     this.relabel(sess, old); Auth.session = null; Auth.start(sess, remember);
+    if (mode === 'local' || !Directory.srv || Directory.srv.registry !== true) Directory.drop(old, mode, s.api || (Directory.srv && Directory.srv.url));
     await App.enter();
     if (copied) try { indexedDB.deleteDatabase(from); } catch (e) {}
     return sess;
@@ -2689,7 +2695,7 @@ const AdminApi = {
       if (users[nk]) throw new Error('ชื่อผู้ใช้นี้ถูกใช้แล้ว');
       await IDB.copy('lumi_local_' + k, 'lumi_local_' + nk);                // ข้อมูลสมุดย้ายตามไปด้วย
       u.salt = uid('s'); u.hash = await sha256hex(u.salt + d.newHash); users[nk] = u; delete users[k]; Auth.saveLocalUsers(users);
-      try { indexedDB.deleteDatabase('lumi_local_' + k); } catch (e) {} Auth.forget(k, 'local');
+      try { indexedDB.deleteDatabase('lumi_local_' + k); } catch (e) {} Auth.forget(k, 'local'); Directory.drop(k, 'local');
       return { user: pub(nk, u) };
     }
     if (action === 'adminReset') { u.salt = uid('s'); u.hash = await sha256hex(u.salt + d.newHash); }
@@ -2699,9 +2705,94 @@ const AdminApi = {
       if (d.status != null) { if (prot) throw new Error('ระงับบัญชีนี้ไม่ได้'); u.status = d.status === 'disabled' ? 'disabled' : 'active'; }
     } else if (action === 'adminDelete') {
       if (prot) throw new Error('ลบบัญชีนี้ไม่ได้');
-      delete users[k]; Auth.saveLocalUsers(users); try { indexedDB.deleteDatabase('lumi_local_' + k); } catch (e) {} Auth.forget(k, 'local'); return { deleted: k };
+      delete users[k]; Auth.saveLocalUsers(users); try { indexedDB.deleteDatabase('lumi_local_' + k); } catch (e) {} Auth.forget(k, 'local'); Directory.drop(k, 'local'); return { deleted: k };
     }
     Auth.saveLocalUsers(users); return { user: pub(k, u) };
+  }
+};
+
+/* =====================================================================
+   Directory — ทะเบียนรายชื่อกลาง
+   บัญชีที่เก็บข้อมูล “ในเครื่องนี้” หรือ “Google Sheets ของฉันเอง” ส่ง “เฉพาะรายชื่อ” ไปที่เซิร์ฟเวอร์หลัก
+   เพื่อให้ผู้ดูแลเห็นผู้ลงทะเบียนทั้งหมดในหน้า “จัดการบัญชี” — ไม่ส่งรหัสผ่าน ไม่ส่งข้อมูลสมุด และไม่ส่ง token ของบัญชีไปที่อื่น
+   ส่งไม่ได้ (ออฟไลน์/ยังไม่รู้จักเซิร์ฟเวอร์หลัก) → เก็บคิวไว้ในเครื่อง ส่งให้เองเมื่อพร้อม
+   ===================================================================== */
+const Directory = {
+  srv: null, busy: false,
+  okUrl(u) { return /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/|macros\/)s\/[\w-]+\/exec$/.test(u || ''); },
+  url() {
+    const c = String(CONFIG.REGISTRY_URL || '').trim(), l = localStorage.getItem('lumi.registry') || '';
+    return this.okUrl(c) ? c : this.okUrl(l) ? l : '';
+  },
+  where(api) { const m = /\/s\/([\w-]+)\/exec/.exec(api || ''); return m ? m[1].slice(-12) : ''; },
+  device() {
+    let d = localStorage.getItem('lumi.deviceId') || '';
+    if (!/^[\w-]{6,40}$/.test(d)) { d = uid('d'); localStorage.setItem('lumi.deviceId', d); }
+    return d;
+  },
+  deviceName() {
+    const ua = navigator.userAgent || '', ipadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    const os = /iPad/.test(ua) || ipadOS ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android' : 'แท็บเล็ต Android')
+      : /CrOS/.test(ua) ? 'Chromebook' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'อุปกรณ์';
+    const br = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung' : /\bLine\//.test(ua) ? 'LINE' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+    return (os + (br ? ' • ' + br : '')).slice(0, 60);
+  },
+  load(k, d) { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } },
+  queue() { return this.load('lumi.dirQueue', []); },
+  saveQ(q) { q.length ? localStorage.setItem('lumi.dirQueue', JSON.stringify(q.slice(-30))) : localStorage.removeItem('lumi.dirQueue'); },
+  sent() { return this.load('lumi.dirSent', {}); },
+  /* เซิร์ฟเวอร์บอกว่าเป็นทะเบียนกลาง (ping / me / adminList) → จำลิงก์ไว้ แล้วส่งรายชื่อที่ค้าง */
+  learn(r, ep) {
+    if (!r || typeof r.registry !== 'boolean') return;
+    const u = this.okUrl(ep) ? ep : this.okUrl(r.url) ? r.url : '';
+    if (ep === 'gas') r.registry ? localStorage.setItem('lumi.gasReg', '1') : localStorage.removeItem('lumi.gasReg');
+    if (!u) return;
+    if (r.registry) {
+      localStorage.setItem('lumi.registry', u);
+      const w = this.where(u); this.saveQ(this.queue().filter(x => !(x.mode === 'own' && x.where === w)));   // บัญชีในชีตหลักอยู่ในทะเบียนอยู่แล้ว
+      this.flush();
+    } else if (localStorage.getItem('lumi.registry') === u) localStorage.removeItem('lumi.registry');
+  },
+  /* หลังเข้าสู่ระบบ/เปลี่ยนชื่อ: บัญชีในเครื่อง → ส่งเลย • บัญชี Google Sheets → ส่งเฉพาะชีตที่ไม่ใช่เซิร์ฟเวอร์หลัก */
+  note(sess, force) {
+    sess = sess || Auth.session; if (!sess || !sess.user) return;
+    let mode = 'local', where = '';
+    if (sess.mode !== 'local') {
+      const srv = this.srv, api = sess.mode === 'url' ? sess.api || Backend.picked() : (srv && srv.url) || '';
+      if (srv && srv.registry === true) return;                     // บัญชีนี้อยู่ในชีตหลักอยู่แล้ว
+      if (!srv) return;                                             // รอคำตอบ me ก่อน (รู้ว่าชีตนี้ใช่เซิร์ฟเวอร์หลักไหม)
+      if (!api || api === this.url()) return;
+      where = this.where(api); if (!where) return; mode = 'own';
+    }
+    const k = mode + '|' + (where || this.device()) + '|' + sess.user;
+    const last = this.sent()[k]; if (!force && last && now() - last < 12 * 3600e3) return;   // ส่งซ้ำอย่างมากวันละ 2 ครั้ง
+    let info;
+    if (mode === 'local') { const u = Auth.localUsers()[sess.user] || {}; info = { created: u.created || 0, lastLogin: u.lastLogin || now(), logins: u.logins || 1, display: u.display || sess.display }; }
+    else info = { created: sess.created ? sess.at || now() : 0, lastLogin: now(), logins: sess.logins || 0, display: sess.display };
+    this.push(Object.assign({ k, user: sess.user, mode, where, deviceName: this.deviceName(), appVer: CONFIG.APP_VERSION }, info, { display: info.display || sess.user }));
+  },
+  /* บัญชีถูกลบ/เปลี่ยนชื่อ → เอาออกจากทะเบียนกลาง */
+  drop(user, mode, api) {
+    const where = mode === 'local' ? '' : this.where(api); if (mode !== 'local' && !where) return;
+    const m = mode === 'local' ? 'local' : 'own', k = m + '|' + (where || this.device()) + '|' + user;
+    const sent = this.sent(); delete sent[k]; localStorage.setItem('lumi.dirSent', JSON.stringify(sent));
+    this.push({ k, user, mode: m, where, remove: true });
+  },
+  push(e) { e.t = now(); this.saveQ(this.queue().filter(x => x.k !== e.k).concat(e)); this.flush(); },
+  async flush() {
+    const url = this.url(), gas = Backend.isGas() && localStorage.getItem('lumi.gasReg') === '1', q = this.queue();
+    if (this.busy || !q.length || !navigator.onLine || !(url || gas)) return;
+    this.busy = true;
+    try {
+      const entries = q.map(x => { const o = Object.assign({}, x); delete o.k; delete o.t; return o; });
+      await Backend.call1('directory', { token: undefined, device: this.device(), entries }, 25000, gas ? 'gas' : url);
+      const sent = this.sent(); q.forEach(x => { if (x.remove) delete sent[x.k]; else sent[x.k] = now(); });
+      localStorage.setItem('lumi.dirSent', JSON.stringify(sent));
+      this.saveQ(this.queue().filter(x => !q.some(y => y.k === x.k && y.t === x.t)));
+    } catch (e) {
+      if (e.code === 'NOTREG') { if (gas) localStorage.removeItem('lumi.gasReg'); else if (localStorage.getItem('lumi.registry') === url) localStorage.removeItem('lumi.registry'); }
+      else if (/ไม่รู้จักคำสั่ง/.test(e.message || '')) localStorage.removeItem('lumi.registry');      // เซิร์ฟเวอร์หลักยังเป็น Code.gs รุ่นเก่า
+    } finally { this.busy = false; }
   }
 };
 
@@ -3375,6 +3466,7 @@ const AuthView = {
     Backend.call('ping', {}, 20000, ep).then(r => {
       if (ep !== 'gas' && ep !== Backend.picked()) return;
       if (r.url && c === 'gas') localStorage.setItem('lumi.execUrl', r.url);
+      Directory.learn(r, ep);
       this.srv = String(r.sheet || '').slice(0, 40); if (!Auth.session) this.paintStore();
       if (r.registerOpen === false && this.tab === 'register' && Backend.mode() !== 'local') $('#authErr').textContent = 'ผู้ดูแลระบบปิดการลงทะเบียนชั่วคราว';
     }).catch(() => {});
@@ -3489,7 +3581,7 @@ const SheetSetup = {
       next.textContent = step === 0 ? 'เริ่มเลย' : 'ทำแล้ว ไปขั้นต่อไป';
       pane.innerHTML = ''; const head = (n, t, sub) => pane.append(h('div', { class: 'ss-h', html: `<span class="ss-n">${n}</span><div><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</div>` }));
       if (step === 0) {
-        pane.append(h('div', { class: 'ss-hero', html: '<div class="ss-art">☁️📒</div><div><b>เก็บสมุดโน้ตไว้ใน Google Drive ของคุณเอง</b><span>ฟรี • ใช้ได้ทุกอุปกรณ์ • ข้อมูลอยู่ในบัญชี Google ของคุณ ไม่ปนกับใคร (ผู้ดูแลแอพก็มองไม่เห็น)</span></div>' }));
+        pane.append(h('div', { class: 'ss-hero', html: '<div class="ss-art">☁️📒</div><div><b>เก็บสมุดโน้ตไว้ใน Google Drive ของคุณเอง</b><span>ฟรี • ใช้ได้ทุกอุปกรณ์ • ข้อมูลอยู่ในบัญชี Google ของคุณ ไม่ปนกับใคร (ผู้ดูแลแอพเห็นแค่ชื่อบัญชีในรายชื่อผู้ลงทะเบียน ไม่เห็นสมุดหรือรหัสผ่าน)</span></div>' }));
         pane.append(h('div', { class: 'ss-body', html: `<p>เราจะสร้าง “เซิร์ฟเวอร์ส่วนตัว” เล็ก ๆ ใน Google ของคุณ ด้วยการ<b>คัดลอก–วาง–กดปุ่ม</b> ไม่ต้องเขียนโค้ดเอง ทำตามทีละขั้น แอพจะช่วยคัดลอกโค้ด เปิดหน้าเว็บ และตรวจลิงก์ให้</p>
           <ul class="ss-check"><li>✅ มี<b>บัญชี Google (Gmail)</b> และจำรหัสผ่านได้</li><li>✅ ต่ออินเทอร์เน็ต</li><li>${mobile ? '⚠️ <b>แนะนำทำบนคอมพิวเตอร์หรือ iPad</b> — หน้าจอ Apps Script บนมือถือเล็กมาก (ทำบนคอมเสร็จแล้ว ค่อยเอาลิงก์มาใส่ในมือถือได้)' : '✅ ทำบนคอมพิวเตอร์หรือ iPad ได้สะดวกที่สุด'}</li></ul>
           <div class="ss-tip">💡 ระหว่างทำ แอพจะเปิดหน้าใหม่ให้ เมื่อทำเสร็จแต่ละขั้น <b>กลับมาที่แท็บนี้</b> แล้วกด “ทำแล้ว ไปขั้นต่อไป” — ถ้าเผลอปิด เปิดตัวช่วยนี้ใหม่จะกลับมาขั้นเดิมให้</div>` }));
@@ -11544,7 +11636,7 @@ const Pomo = {
    Admin — จัดการบัญชีผู้ใช้ทั้งหมด (เฉพาะผู้ดูแลระบบ)
    ===================================================================== */
 const AdminDialog = {
-  users: [], q: '', registerOpen: true, sort: 'recent',
+  users: [], outside: [], q: '', registerOpen: true, sort: 'recent', src: 'all', info: {},
   async open() {
     if (!Auth.isAdmin()) return toast('เฉพาะผู้ดูแลระบบเท่านั้น', 'err');
     const body = h('div', { html: '<div class="col" style="align-items:center;padding:30px"><div class="spinner"></div><div class="small muted">กำลังโหลดรายชื่อบัญชี…</div></div>' });
@@ -11554,14 +11646,24 @@ const AdminDialog = {
     await this.load();
   },
   async load() {
-    try { const r = await AdminApi.call('adminList'); this.users = r.users || []; this.registerOpen = r.registerOpen !== false; this.draw(); }
+    try {
+      const r = await AdminApi.call('adminList'); this.users = r.users || []; this.registerOpen = r.registerOpen !== false;
+      this.outside = Array.isArray(r.outside) ? r.outside : [];
+      this.info = { local: Backend.mode() === 'local', dir: 'outside' in r, registry: r.registry === true, url: r.url || '' };
+      if (!this.info.local) Directory.learn(r, Auth.session.mode === 'url' ? Auth.session.api : 'gas');
+      this.draw();
+    }
     catch (e) { this.body.innerHTML = ''; this.body.append(h('div', { class: 'empty' }, h('div', { class: 'art' }, '⚠️'), h('div', {}, 'โหลดรายชื่อไม่สำเร็จ: ' + e.message), h('div', { class: 'small' }, /ไม่รู้จักคำสั่ง/.test(e.message) ? 'อัปเดตไฟล์ Code.gs ใน Apps Script เป็นเวอร์ชัน 2.0 แล้ว Deploy ใหม่' : ''))); }
   },
+  /* ป้ายที่เก็บข้อมูลของแต่ละบัญชี */
+  srcLabel(src) { return { here: this.info.local ? '💾 ในเครื่องนี้' : '☁️ Google Sheets นี้', own: '☁️ Google Sheets ของเขาเอง', local: '📱 เก็บในเครื่องของเขา' }[src] || ''; },
   draw() {
     const b = this.body; b.innerHTML = ''; const me = Auth.session.user, dayAgo = now() - 864e5;
-    const U = this.users, weekAgo = now() - 7 * 864e5;
+    const U = this.users, O = this.outside || [], weekAgo = now() - 7 * 864e5, inf = this.info;
+    const ALL = U.map(u => Object.assign({ src: 'here' }, u)).concat(O.map(d => Object.assign({ src: d.mode === 'own' ? 'own' : 'local' }, d)));
     const stats = h('div', { class: 'admin-stats' });
-    [[U.length, 'บัญชีทั้งหมด'], [U.filter(u => u.created > weekAgo).length, 'ลงทะเบียนใหม่ 7 วัน'], [U.filter(u => u.lastLogin > dayAgo).length, 'เข้าใช้ใน 24 ชม.'], [U.filter(u => u.role === 'admin').length, 'ผู้ดูแลระบบ'], [U.filter(u => u.status === 'disabled').length, 'ถูกระงับ']]
+    (inf.registry ? [[ALL.length, 'ผู้ลงทะเบียนทั้งหมด'], [U.length, 'ใน Google Sheets นี้'], [O.filter(d => d.mode === 'own').length, 'Google Sheets ของตัวเอง'], [O.filter(d => d.mode !== 'own').length, 'เก็บในเครื่องของตัวเอง']] : [[U.length, 'บัญชีทั้งหมด']])
+      .concat([[ALL.filter(u => u.created > weekAgo).length, 'ลงทะเบียนใหม่ 7 วัน'], [ALL.filter(u => u.lastLogin > dayAgo).length, 'เข้าใช้ใน 24 ชม.'], [U.filter(u => u.role === 'admin').length, 'ผู้ดูแลระบบ'], [U.filter(u => u.status === 'disabled').length, 'ถูกระงับ']])
       .forEach(([n, l]) => stats.append(h('div', {}, h('b', {}, String(n)), h('span', {}, l))));
     const sw = h('button', { class: 'switch' + (this.registerOpen ? ' on' : ''), type: 'button', title: 'เปิด/ปิดการลงทะเบียน' });
     sw.onclick = async () => { try { const r = await AdminApi.call('adminConfig', { registerOpen: !this.registerOpen }); this.registerOpen = r.registerOpen; sw.classList.toggle('on', this.registerOpen); toast(this.registerOpen ? 'เปิดรับลงทะเบียนแล้ว' : 'ปิดการลงทะเบียนแล้ว — เฉพาะผู้ดูแลระบบสร้างบัญชีได้'); } catch (e) { toast(e.message, 'err'); } };
@@ -11570,14 +11672,15 @@ const AdminDialog = {
     const paint = () => {
       list.innerHTML = ''; const q = this.q.toLowerCase();
       const cmp = { recent: (a, b) => (b.role === 'admin') - (a.role === 'admin') || (b.lastLogin || 0) - (a.lastLogin || 0), new: (a, b) => (b.created || 0) - (a.created || 0), name: (a, b) => (a.display || a.user).localeCompare(b.display || b.user, 'th') }[this.sort];
-      const rows = U.filter(u => !q || u.user.includes(q) || (u.display || '').toLowerCase().includes(q)).sort(cmp);
+      const rows = ALL.filter(u => (this.src === 'all' || u.src === this.src) && (!q || u.user.includes(q) || (u.display || '').toLowerCase().includes(q) || (u.device || '').toLowerCase().includes(q))).sort(cmp);
       if (!rows.length) list.append(h('div', { class: 'small muted', style: { padding: '12px' } }, 'ไม่พบบัญชี'));
       rows.forEach(u => {
+        if (u.src !== 'here') return list.append(this.outRow(u, weekAgo));
         const off = u.status === 'disabled', self = u.user === me;
         const r = h('div', { class: 'urow' + (off ? ' off' : '') });
         r.append(h('div', { class: 'avatar' }, (u.display || u.user).slice(0, 1).toUpperCase()));
         const info = h('div', { class: 'uinfo' });
-        info.append(h('b', {}, u.display || u.user, u.role === 'admin' ? h('span', { class: 'role-badge' }, 'ADMIN') : '', self ? h('span', { class: 'pill me' }, 'คุณ') : '', u.created > weekAgo ? h('span', { class: 'pill me' }, 'ใหม่') : '', h('span', { class: 'pill ' + (off ? 'off' : 'ok') }, off ? 'ระงับ' : 'ใช้งาน')),
+        info.append(h('b', {}, u.display || u.user, u.role === 'admin' ? h('span', { class: 'role-badge' }, 'ADMIN') : '', self ? h('span', { class: 'pill me' }, 'คุณ') : '', u.created > weekAgo ? h('span', { class: 'pill me' }, 'ใหม่') : '', h('span', { class: 'pill ' + (off ? 'off' : 'ok') }, off ? 'ระงับ' : 'ใช้งาน'), inf.registry ? h('span', { class: 'pill src-here' }, this.srcLabel('here')) : ''),
           h('div', { class: 'tiny' }, `@${u.user} • สร้าง ${fmtDate(u.created) || '-'} • เข้าใช้ล่าสุด ${u.lastLogin ? fmtDate(u.lastLogin) : 'ยังไม่เคย'} • ${u.logins || 0} ครั้ง` + (u.items != null ? ` • ${u.items} รายการ` : '')));
         const more = h('button', { class: 'ibtn sm', html: icon('moreV', 'sm'), title: 'จัดการ' });
         more.onclick = () => menu(more, [
@@ -11596,10 +11699,52 @@ const AdminDialog = {
     search.oninput = () => { this.q = search.value.trim(); paint(); };
     const sortSeg = h('div', { class: 'seg', style: { flexWrap: 'wrap' } });
     [['recent', 'เข้าใช้ล่าสุด'], ['new', 'ลงทะเบียนล่าสุด'], ['name', 'ชื่อ ก–ฮ']].forEach(([v, l]) => { const bt = h('button', { type: 'button', class: this.sort === v ? 'on' : '' }, l); bt.onclick = () => { this.sort = v; $$('button', sortSeg).forEach(x => x.classList.toggle('on', x === bt)); paint(); }; sortSeg.append(bt); });
+    /* กรองตามที่เก็บข้อมูล (เฉพาะเซิร์ฟเวอร์หลักที่มีรายชื่อจากที่อื่น) */
+    const srcSeg = h('div', { class: 'seg', style: { flexWrap: 'wrap', marginTop: '10px' } });
+    if (!inf.registry) this.src = 'all';
+    else [['all', 'ทั้งหมด', ALL.length], ['here', 'ใน Sheets นี้', U.length], ['own', 'Sheets ของตัวเอง', O.filter(d => d.mode === 'own').length], ['local', 'ในเครื่องของตัวเอง', O.filter(d => d.mode !== 'own').length]]
+      .forEach(([v, l, n]) => { const bt = h('button', { type: 'button', class: this.src === v ? 'on' : '' }, `${l} (${n})`); bt.onclick = () => { this.src = v; $$('button', srcSeg).forEach(x => x.classList.toggle('on', x === bt)); paint(); }; srcSeg.append(bt); });
     paint();
-    b.append(stats, h('div', { class: 'set-row', style: { marginBottom: '10px' } }, h('div', { class: 'lbl', html: '<b>เปิดรับลงทะเบียน</b><span>ปิดไว้ = เฉพาะผู้ดูแลระบบสร้างบัญชีให้</span>' }), sw), search, h('div', { class: 'row', style: { justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', margin: '10px 0' } }, h('span', { class: 'small muted' }, `แสดง ${U.length} บัญชี • แตะ ⋮ เพื่อจัดการ`), sortSeg), list,
-      h('div', { class: 'small muted', style: { marginTop: '12px' }, html: Backend.mode() === 'local' ? '💾 รายการนี้คือบัญชีที่เก็บใน<b>เครื่องนี้</b> • บัญชี Google Sheets ดูได้เมื่อเข้าสู่ระบบด้วยบัญชีผู้ดูแลแบบ Google Sheets' : '☁️ รายการนี้คือทุกบัญชีที่ลงทะเบียนใน Google Sheets นี้ • คนที่ตั้งค่า “Google Sheets ของฉันเอง” หรือเก็บในเครื่องของตัวเอง ข้อมูลจะอยู่ที่ของเขา ไม่แสดงที่นี่' }));
+    const note = inf.local ? '💾 รายการนี้คือบัญชีที่เก็บใน<b>เครื่องนี้</b> • รายชื่อผู้ลงทะเบียนทั้งหมด (รวมคนที่ใช้ “Google Sheets ของฉันเอง” และเก็บในเครื่องของตัวเอง) ดูได้เมื่อเข้าสู่ระบบด้วยบัญชีผู้ดูแลบน<b>เซิร์ฟเวอร์หลัก</b>'
+      : inf.registry ? '☁️ แสดง<b>ผู้ลงทะเบียนทั้งหมด</b>: บัญชีใน Google Sheets นี้ (จัดการได้ครบ) + คนที่ตั้งค่า “Google Sheets ของฉันเอง” หรือเก็บในเครื่องของตัวเอง — สองกลุ่มหลัง<b>แสดงเฉพาะรายชื่อ</b> ข้อมูลสมุดและรหัสผ่านอยู่ที่ของเขา จึงรีเซ็ตรหัสผ่าน/ระงับ/ลบข้อมูลจากที่นี่ไม่ได้ • รายชื่อจากที่อื่นอัปเดตเมื่อเจ้าของเปิดแอพขณะออนไลน์'
+      : inf.dir ? '☁️ รายการนี้คือบัญชีใน Google Sheets นี้ (ชีตส่วนตัว) • รายชื่อผู้ลงทะเบียนทั้งหมดของแอพดูได้ที่เซิร์ฟเวอร์หลักของผู้ดูแลแอพ'
+      : '☁️ รายการนี้คือทุกบัญชีที่ลงทะเบียนใน Google Sheets นี้ • <b>อัปเดต Code.gs เป็นเวอร์ชัน 2.9.0</b> แล้ว Deploy ใหม่ เพื่อแสดงคนที่ตั้งค่า “Google Sheets ของฉันเอง” หรือเก็บในเครื่องของตัวเองด้วย (แสดงเฉพาะรายชื่อ ข้อมูลอยู่ที่ของเขา)';
+    const regUrl = inf.registry && inf.url && inf.url !== CONFIG.REGISTRY_URL ? h('div', { class: 'small muted', style: { marginTop: '8px' } }, 'ลิงก์ทะเบียนกลาง (ใส่ใน CONFIG.REGISTRY_URL ของ index.html ให้ทุกเครื่องส่งรายชื่อมาได้ทันที แม้ไม่เคยเปิดลิงก์นี้): ',
+      h('button', { class: 'btn sm ghost', html: icon('copy', 'sm') + 'คัดลอกลิงก์', onclick: async () => { try { await navigator.clipboard.writeText(inf.url); toast('คัดลอกลิงก์ทะเบียนกลางแล้ว'); } catch (e) { toast(inf.url, 'ok', 8000); } } })) : '';
+    b.append(stats, h('div', { class: 'set-row', style: { marginBottom: '10px' } }, h('div', { class: 'lbl', html: '<b>เปิดรับลงทะเบียน</b><span>ปิดไว้ = เฉพาะผู้ดูแลระบบสร้างบัญชีให้' + (inf.registry ? ' (มีผลกับ Google Sheets นี้)' : '') + '</span>' }), sw), search, srcSeg, h('div', { class: 'row', style: { justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', margin: '10px 0' } }, h('span', { class: 'small muted' }, `แสดง ${ALL.length} บัญชี • แตะ ⋮ เพื่อจัดการ`), sortSeg), list,
+      h('div', { class: 'small muted', style: { marginTop: '12px' }, html: note }), regUrl);
     hydrateIcons(b);
+  },
+  /* แถวผู้ลงทะเบียนที่เก็บข้อมูลที่อื่น — แสดงเฉพาะรายชื่อ (ข้อมูลอยู่ที่ของเขา) */
+  outRow(d, weekAgo) {
+    const own = d.mode === 'own', r = h('div', { class: 'urow outside' });
+    r.append(h('div', { class: 'avatar' }, (d.display || d.user).slice(0, 1).toUpperCase()));
+    const where = own ? `ชีต …${d.where}` + (d.device ? ` • ใช้จาก ${d.device}` : '') : (d.device || 'อุปกรณ์ไม่ทราบชื่อ');
+    r.append(h('div', { class: 'uinfo' },
+      h('b', {}, d.display || d.user, d.created > weekAgo ? h('span', { class: 'pill me' }, 'ใหม่') : '', h('span', { class: 'pill src-' + (own ? 'own' : 'local') }, this.srcLabel(own ? 'own' : 'local'))),
+      h('div', { class: 'tiny' }, `@${d.user} • ลงทะเบียน ${fmtDate(d.created) || '-'} • เข้าใช้ล่าสุด ${d.lastLogin ? fmtDate(d.lastLogin) : '-'} • ${d.logins || 0} ครั้ง • ${where} • ข้อมูลอยู่ที่ของเขา`)));
+    const more = h('button', { class: 'ibtn sm', html: icon('moreV', 'sm'), title: 'จัดการ' });
+    more.onclick = () => menu(more, [
+      { icon: 'info', label: 'รายละเอียด', run: () => this.outInfo(d) },
+      '-',
+      { icon: 'trash', label: 'ลบออกจากรายชื่อ', danger: true, run: () => this.outRemove(d) }
+    ], { alignRight: true });
+    r.append(more);
+    return r;
+  },
+  outInfo(d) {
+    const own = d.mode === 'own', row = (k, v) => h('div', {}, h('span', {}, k), h('b', {}, v || '-'));
+    modal({ title: (d.display || d.user) + ' (@' + d.user + ')', icon: 'user', body: h('div', { class: 'col' },
+      h('div', { class: 'creds info' }, row('ที่เก็บข้อมูล', this.srcLabel(own ? 'own' : 'local')), own ? row('Google Sheets', '…' + d.where) : '', row('อุปกรณ์', d.device),
+        row('ลงทะเบียนเมื่อ', fmtDate(d.created)), row('เข้าใช้ล่าสุด', d.lastLogin ? fmtDate(d.lastLogin) : ''), row('จำนวนครั้งที่เข้าใช้', String(d.logins || 0)),
+        row('ส่งรายชื่อครั้งล่าสุด', d.lastSeen ? fmtDate(d.lastSeen) : ''), row('เวอร์ชันแอพ', d.appVer)),
+      h('div', { class: 'small muted' }, own ? 'บัญชีนี้เก็บสมุดไว้ใน Google Sheets ของเจ้าของเอง — รหัสผ่านและข้อมูลอยู่ที่ชีตนั้น ผู้ดูแลชีตนั้น (คนแรกที่ลงทะเบียนในชีต) จัดการบัญชีได้เอง'
+        : 'บัญชีนี้เก็บสมุดไว้ในเครื่องของเจ้าของเท่านั้น — รหัสผ่านและข้อมูลอยู่ในอุปกรณ์นั้น จัดการจากที่นี่ไม่ได้')) });
+  },
+  async outRemove(d) {
+    if (!await confirmBox(`เอา @${d.user} ออกจากรายชื่อ?`, 'ลบเฉพาะรายชื่อในหน้านี้ — บัญชีและข้อมูลของเขาไม่ได้รับผลกระทบ (ถ้าเขาเปิดแอพอีก รายชื่อจะกลับมา)', 'ลบออกจากรายชื่อ', true)) return;
+    try { await AdminApi.call('adminDirRemove', { key: d.key }); this.outside = this.outside.filter(x => x.key !== d.key); toast('ลบออกจากรายชื่อแล้ว'); this.draw(); }
+    catch (e) { toast(e.message, 'err', 4000); }
   },
   async update(u, patch, msg) { try { const r = await AdminApi.call('adminUpdate', Object.assign({ target: u.user }, patch)); Object.assign(u, r.user || {}); toast(msg); this.draw(); } catch (e) { toast(e.message, 'err', 4000); } },
   async rename(u) { const n = await promptBox('ชื่อที่แสดงของ @' + u.user, u.display || ''); if (n) this.update(u, { display: n }, 'เปลี่ยนชื่อแล้ว'); },
@@ -11641,8 +11786,11 @@ const AdminDialog = {
   },
   exportCsv() {
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', d = t => t ? new Date(t).toLocaleString('th-TH') : '';
-    const rows = [['ชื่อผู้ใช้', 'ชื่อที่แสดง', 'สิทธิ์', 'สถานะ', 'ลงทะเบียนเมื่อ', 'เข้าใช้ล่าสุด', 'จำนวนครั้งที่เข้าใช้', 'จำนวนรายการ']]
-      .concat(this.users.slice().sort((a, b) => (b.created || 0) - (a.created || 0)).map(u => [u.user, u.display, u.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้ใช้', u.status === 'disabled' ? 'ระงับ' : 'ใช้งาน', d(u.created), d(u.lastLogin), u.logins || 0, u.items == null ? '' : u.items]));
+    const rows = [['ชื่อผู้ใช้', 'ชื่อที่แสดง', 'ที่เก็บข้อมูล', 'สิทธิ์', 'สถานะ', 'ลงทะเบียนเมื่อ', 'เข้าใช้ล่าสุด', 'จำนวนครั้งที่เข้าใช้', 'จำนวนรายการ', 'อุปกรณ์ / ชีต']]
+      .concat(this.users.map(u => Object.assign({ src: 'here' }, u)).concat((this.outside || []).map(o => Object.assign({ src: o.mode === 'own' ? 'own' : 'local' }, o)))
+        .sort((a, b) => (b.created || 0) - (a.created || 0))
+        .map(u => [u.user, u.display, this.srcLabel(u.src).replace(/^\S+\s/, ''), u.src !== 'here' ? '-' : u.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้ใช้', u.src !== 'here' ? '-' : u.status === 'disabled' ? 'ระงับ' : 'ใช้งาน',
+          d(u.created), d(u.lastLogin), u.logins || 0, u.items == null ? '' : u.items, u.src === 'own' ? 'ชีต …' + u.where + (u.device ? ' • ' + u.device : '') : u.device || '']));
     shareOrDownload('lumi-users-' + new Date().toISOString().slice(0, 10) + '.csv', new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   },
   async reset(u) {
@@ -11925,7 +12073,7 @@ const SettingsDialog = {
         pane.append(sec('ที่เก็บข้อมูลของบัญชีนี้',
           card('local', 'device', 'ในเครื่องนี้', 'เก็บใน IndexedDB ของเบราว์เซอร์ • ใช้ได้แม้ไม่มีเน็ต • ไม่ต้องตั้งค่าเซิร์ฟเวอร์ • เปิดได้เฉพาะเครื่องนี้'),
           card('cloud', 'cloud', 'Google Sheets', cloud ? 'ซิงค์ได้ทุกอุปกรณ์ • มีสำเนาในเครื่องให้ใช้ตอนออฟไลน์' + (Backend.short() ? ' • เซิร์ฟเวอร์ ' + esc(Backend.short()) : '') : 'ยังไม่ได้เชื่อมต่อ — กด “ตั้งค่าทีละขั้น” เพื่อสร้าง Google Sheets ของคุณเองในบัญชี Google ของคุณ (ฟรี ~5 นาที)'),
-          Backend.isGas() ? '' : row('Google Sheets ของฉันเอง', 'สร้างที่เก็บข้อมูลในบัญชี Google ของคุณเอง (ไม่ปนกับคนอื่น ผู้ดูแลแอพก็มองไม่เห็น) แล้วย้ายข้อมูลบัญชีนี้ไปเก็บที่นั่น — มีตัวช่วยบอกทีละขั้นตอน', h('button', { class: 'btn sm', html: icon('sparkles', 'sm') + 'ตัวช่วยตั้งค่า', onclick: () => { md.close(); SheetSetup.open(); } })),
+          Backend.isGas() ? '' : row('Google Sheets ของฉันเอง', 'สร้างที่เก็บข้อมูลในบัญชี Google ของคุณเอง (ไม่ปนกับคนอื่น ผู้ดูแลแอพเห็นแค่ชื่อบัญชี ไม่เห็นข้อมูล) แล้วย้ายข้อมูลบัญชีนี้ไปเก็บที่นั่น — มีตัวช่วยบอกทีละขั้นตอน', h('button', { class: 'btn sm', html: icon('sparkles', 'sm') + 'ตัวช่วยตั้งค่า', onclick: () => { md.close(); SheetSetup.open(); } })),
           h('div', { class: 'small muted', style: { padding: '6px 2px 0' }, html: 'แต่ละบัญชีเลือกที่เก็บของตัวเองได้ (บัญชีใครบัญชีมัน) • การย้ายจะ<b>คัดลอก</b>สมุด โฟลเดอร์ รูป และการตั้งค่าทั้งหมดไปที่ใหม่ แล้วสลับบัญชีไปใช้ที่ใหม่ทันที — ที่เดิมยังเก็บไว้เป็นสำเนาสำรอง ไม่มีอะไรถูกลบ' })));
         if (AutoBackup.ok()) {
           const d = AutoBackup.dir;
@@ -12606,15 +12754,13 @@ async function squareImage(src, size, q = 0.84) {
    WhatsNew — “มีอะไรใหม่” ของเวอร์ชันนี้ แสดงครั้งเดียวหลังอัปเดต (และดูซ้ำได้ใน ตั้งค่า → เกี่ยวกับ)
    ===================================================================== */
 const WhatsNew = {
-  title: 'จัดรูปแบบเอกสารอัจฉริยะ — เปลี่ยนไฟล์ไหนก็ได้เป็นเอกสารสวย อ่านง่าย ทำงานในเครื่อง 100%',
+  title: 'จัดการบัญชี: เห็นผู้ลงทะเบียนทั้งหมด ไม่ว่าเก็บข้อมูลที่ไหน',
   items: [
-    ['📄', 'เมนูใหม่ “จัดรูปแบบเอกสาร”', 'อยู่ถัดจาก “สรุปเนื้อหา” • ใส่ PDF • Word • PowerPoint • Excel/CSV • TXT/Markdown • รูปภาพ (OCR ไทย) • สมุดของฉัน • ลากวาง/เลือกหลายไฟล์/Ctrl+V/ค้นหาไฟล์ • ตรวจ-แก้ข้อความดิบได้ก่อนจัด'],
-    ['🧭', 'วิเคราะห์ + เลือกสไตล์ในคลิกเดียว', 'ตรวจหัวข้อ ตาราง รายการ และประเภทเอกสารให้อัตโนมัติ • เลือกโทน: ทางการ/กฎหมาย • รายงานธุรกิจ • สรุปอ่านสอบ • บทความ • คู่มือ • น่ารัก • แกลเลอรี 5 สไตล์ รวม “พิมพ์คำสั่งเพิ่มเติม” บอกสไตล์ด้วยคำพูดของคุณเอง'],
-    ['✏️', 'พรีวิวสด แก้ในหน้าได้ทันที', 'ดูแบบ A4 แบ่งหน้าจริงหรือแบบเว็บ • คลิกแก้ข้อความในหน้าตัวอย่าง • ปรับฟอนต์ (สารบรรณ Prompt Noto Sans Thai ลายมือ) ขนาด ระยะบรรทัด ขอบกระดาษ ชุดสีพาสเทล/มินต์/เหลือง/พีช/คลาสสิก • เปิด-ปิดไอคอน กล่องเน้น แถบสีหัวข้อ'],
-    ['📤', 'ส่งออกได้จริงทุกแบบ', 'PDF ตรงตามตัวอย่าง (ฟอนต์ไทย สี กล่อง ตาราง) • Word .docx ที่หัวข้อ/รายการ/ตาราง/กล่องเน้นแก้ต่อได้ • Markdown • HTML พร้อม CSS • บันทึกลงสมุดของฉัน'],
-    ['✨', 'ออฟไลน์เป็นหลัก • AI เป็นทางเลือก', 'จัดรูปแบบด้วยกฎในเครื่องทันทีแม้ไม่มีเน็ต • ต่อเน็ตแล้วกด “ให้ AI ช่วยจัดเกลาโครงสร้างเชิงลึก” ได้ (ใช้การตั้งค่า AI เดียวกับหน้าสรุปเนื้อหา)'],
+    ['🛡️', 'รายชื่อผู้ลงทะเบียนครบทุกคน', 'หน้า “จัดการบัญชี” ของผู้ดูแลแสดงบัญชีใน Google Sheets หลัก + คนที่ตั้งค่า “Google Sheets ของฉันเอง” + คนที่เก็บในเครื่องของตัวเอง พร้อมป้ายบอกที่เก็บ'],
+    ['🔒', 'ส่งแค่รายชื่อ ข้อมูลยังอยู่ที่ของเขา', 'ส่งเฉพาะชื่อผู้ใช้ ชื่อที่แสดง วันลงทะเบียน เข้าใช้ล่าสุด และชื่ออุปกรณ์ — ไม่ส่งรหัสผ่าน ไม่ส่งสมุด • ออฟไลน์อยู่จะส่งให้เองเมื่อกลับมาออนไลน์'],
+    ['🔎', 'กรอง ค้นหา ส่งออก', 'กรอง ทั้งหมด / ใน Sheets นี้ / Sheets ของตัวเอง / ในเครื่องของตัวเอง • ดูรายละเอียดอุปกรณ์ • CSV รวมทุกกลุ่มพร้อมคอลัมน์ที่เก็บข้อมูล'],
   ],
-  prev: ['2.12 — สรุปเนื้อหาอัจฉริยะ เตรียมสอบ', ['สรุปในเครื่องเป็นประโยคสมบูรณ์ ใช้ได้ทุกวิชา', 'ความละเอียด 30/50/80% ต่างกันจริง', '5 มุมมอง: โน้ต สไลด์ Mind Map แฟลชการ์ด ชีท 1 หน้า', 'เลือกเรียบเรียงด้วย AI ได้']],
+  prev: ['2.13 — จัดรูปแบบเอกสารอัจฉริยะ', ['เมนูใหม่ “จัดรูปแบบเอกสาร”: PDF • Word • PowerPoint • Excel • รูป (OCR) • สมุดของฉัน', 'เลือกสไตล์ ทางการ / ธุรกิจ / น่ารัก / มินิมอล หรือบอกเองด้วยคำพูด', 'พรีวิว A4 แก้ในหน้าได้ ส่งออก PDF • Word • Markdown • HTML', 'ทำงานในเครื่อง 100% เลือกให้ AI จัดเกลาได้']],
   /* “ไม่ต้องแสดงรายละเอียดการอัปเดตอีก” — จำทั้งในเครื่อง และในการตั้งค่าของบัญชี (ซิงค์ไปเครื่องอื่น) */
   off() { return localStorage.getItem('lumi.updQuiet') === '1' || !!(Auth.session && IDB.db && Store.settings.updQuiet); },
   setOff(v) {
@@ -12859,7 +13005,7 @@ const App = {
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => this.loadExtraFonts(), { timeout: 4000 });
     Bus.on('authExpired', () => { if (!Auth.session || Auth.session.mode === 'local') return; toast('เซสชันหมดอายุ — กรุณาเข้าสู่ระบบอีกครั้ง', 'err', 4000); this.logout(true); });
     document.addEventListener('visibilitychange', () => { if (!Auth.session) return; if (document.hidden) { Editor.doc && Editor.save(); Store.persistDirty.flush && Store.persistDirty.flush(); if (Sync.hasDirty()) Sync.run({ pull: false }); } else Sync.run(); });
-    window.addEventListener('online', () => { this.net(); if (!Auth.session) return; Sync.run(); if (Backend.mode() !== 'local') toast('กลับมาออนไลน์แล้ว — กำลังซิงค์งานของคุณ ☁️'); });
+    window.addEventListener('online', () => { this.net(); Directory.flush(); if (!Auth.session) return; Sync.run(); if (Backend.mode() !== 'local') toast('กลับมาออนไลน์แล้ว — กำลังซิงค์งานของคุณ ☁️'); });
     window.addEventListener('offline', () => { this.net(); if (Auth.session && Backend.mode() !== 'local') { Sync.setState('offline'); toast('ออฟไลน์อยู่ — งานยังบันทึกในเครื่องตามปกติ และจะซิงค์ให้เมื่อกลับมาออนไลน์', 'err', 4500); } });
     window.addEventListener('beforeunload', e => { if (Editor.doc && Editor.dirty) { Editor.save(); } if (Auth.session && Backend.mode() !== 'local' && Sync.hasDirty()) { e.preventDefault(); e.returnValue = ''; } });
     const s = Auth.restore();
@@ -12873,7 +13019,9 @@ const App = {
     const st = Store.settings, today = new Date().toISOString().slice(0, 10);
     if (st.streak.last !== today) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); Store.saveSettings({ streak: { last: today, n: st.streak.last === y ? st.streak.n + 1 : 1 } }); }
     Theme.apply(); Lib.view = 'home'; Lib.folder = null; Lib.show();
-    if (Backend.mode() !== 'local') Backend.call('me').then(r => { if (r.url) localStorage.setItem('lumi.execUrl', r.url); if (!Auth.session || Auth.session.user !== r.user) return; Object.assign(Auth.session, { role: r.role, display: r.display || Auth.session.display }); Auth.saveSession(); Lib.renderSide(); }).catch(() => {});
+    Directory.srv = null;
+    if (Backend.mode() === 'local') Directory.note(s); else Directory.flush();
+    if (Backend.mode() !== 'local') Backend.call('me').then(r => { if (r.url) localStorage.setItem('lumi.execUrl', r.url); if (!Auth.session || Auth.session.user !== r.user) return; Directory.srv = r; Directory.learn(r, Auth.session.mode === 'url' ? Auth.session.api : 'gas'); Directory.note(); Object.assign(Auth.session, { role: r.role, display: r.display || Auth.session.display }); Auth.saveSession(); Lib.renderSide(); }).catch(() => {});
     Sync.setState(Backend.mode() === 'local' ? 'local' : (Sync.hasDirty() ? 'pending' : 'ok')); this.net();
     // ขอพื้นที่จัดเก็บถาวร กันเบราว์เซอร์ล้าง IndexedDB เอง (Firefox จะถามผู้ใช้ จึงข้าม — เปิดเองได้ในตั้งค่า → ข้อมูล)
     if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});

@@ -17,12 +17,17 @@
  * เวอร์ชัน 2.6.0 — ใช้แบบสคริปต์เดี่ยว (script.new) ได้: สร้างไฟล์ Google Sheet ให้อัตโนมัติแล้วจำไว้ใน SHEET_ID
  *   ผู้ดูแลระบบเริ่มต้น: ชื่อผู้ใช้ boss54 (ดู README) — เข้าสู่ระบบครั้งแรกแล้วควรเปลี่ยนรหัสผ่านทันที
  * เวอร์ชัน 2.8.0 — เพิ่ม action: format สำหรับหน้า “จัดรูปแบบเอกสาร” (AI จัดเกลาโครงสร้างเชิงลึกแบบ JSON Schema, ไม่สรุป คงเนื้อหาครบ)
+ * เวอร์ชัน 2.9.0 — ทะเบียนรายชื่อกลาง (ชีต Directory): เซิร์ฟเวอร์หลัก (ที่มีบัญชีผู้ดูแล boss54) รับรายชื่อของผู้ที่ลงทะเบียน
+ *   แบบ “Google Sheets ของฉันเอง” หรือ “ในเครื่องนี้” (เฉพาะชื่อบัญชี/ชื่อที่แสดง/วันลงทะเบียน/เข้าใช้ล่าสุด — ไม่มีรหัสผ่าน ไม่มีข้อมูลสมุด)
+ *   แล้วแสดงในหน้า “จัดการบัญชี” ของผู้ดูแลรวมกับบัญชีในชีตนี้ • action ใหม่: directory, adminDirRemove • ping/me บอก registry
  *
  * โครงสร้างชีต:
  *   Users        : user | display | salt | hash | created | ver | role | status | lastLogin | logins
  *   i_<user>     : id | kind | updatedAt | srvAt | deleted | contentRev | meta(JSON)
  *   c_<user>     : id | rev | idx | total | data   (เนื้อหาสมุด แบ่งเป็นชิ้น ≤45,000 ตัวอักษร)
  *   a_<user>     : id | idx | total | data         (รูปภาพ/ไฟล์ — ไม่เปลี่ยนแปลง, id = hash)
+ *   Directory    : key | user | display | mode | where | device | created | firstSeen | lastSeen | lastLogin | logins | appVer
+ *                  (เฉพาะเซิร์ฟเวอร์หลัก — รายชื่อผู้ลงทะเบียนที่เก็บข้อมูลที่อื่น ไม่มีรหัสผ่าน/ข้อมูลสมุด)
  * ข้อมูลจะไม่ถูกลบอัตโนมัติ — ลบเฉพาะเมื่อผู้ใช้กด “ลบถาวร” (action: purge) เท่านั้น
  */
 
@@ -30,7 +35,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.8.0';
+var SERVER_VERSION = '2.9.0';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -138,14 +143,15 @@ function fail_(msg, code) { var e = new Error(msg); e.code = code || 'BAD'; thro
 
 function route_(req) {
   var a = req.action;
-  if (a === 'ping') return { sheet: ss_().getName(), ai: !!prop_('ANTHROPIC_API_KEY'), time: Date.now(), version: SERVER_VERSION, registerOpen: registerOpen_(), url: webAppUrl_() };
+  if (a === 'ping') return { sheet: ss_().getName(), ai: !!prop_('ANTHROPIC_API_KEY'), time: Date.now(), version: SERVER_VERSION, registerOpen: registerOpen_(), url: webAppUrl_(), registry: isRegistry_() };
+  if (a === 'directory') return directoryReport_(req);                       // รายชื่อจากแอพที่เก็บข้อมูลที่อื่น (ไม่ต้องมี token)
   if (a === 'login') return login_(req.username, req.passHash);
   if (a === 'register') return register_(req.username, req.display, req.passHash);
   if (a === 'auth') return auth_(req.username, req.passHash);              // แอพรุ่นเก่า (เข้าสู่ระบบหรือลงทะเบียนอัตโนมัติ)
   var user = verify_(req.token);
   if (a.indexOf('admin') === 0) return admin_(user, a, req);
   switch (a) {
-    case 'me': var me = findUser_(user); return { user: user, display: me ? me.display : user, role: me ? roleOf_(me) : 'user', url: webAppUrl_() };
+    case 'me': var me = findUser_(user); return { user: user, display: me ? me.display : user, role: me ? roleOf_(me) : 'user', url: webAppUrl_(), registry: isRegistry_() };
     case 'pull': return pull_(user, +req.since || 0);
     case 'push': return withUserLock_(user, function () { return push_(user, req); });
     case 'getContent': return { contents: getContent_(user, req.ids || []) };
@@ -342,6 +348,7 @@ function register_(username, display, passHash) {
     if (!allUsers_().length) fresh.role = 'admin';            // คนแรกของเซิร์ฟเวอร์ (เจ้าของชีต) เป็นผู้ดูแลระบบของชีตนั้น
     var u = appendUser_(fresh);
     touchLogin_(u);
+    if (key === ADMIN_USER) try { CacheService.getScriptCache().remove('isreg'); } catch (err) {}
     return session_(u, true);
   });
   try { itemsSheet_(key); } catch (err) {}                   // สร้างชีตข้อมูลนอกล็อก (สร้างเองภายหลังได้ถ้าพลาด)
@@ -363,7 +370,11 @@ function publicUser_(u) {
 function admin_(user, a, req) {
   var me = findUser_(user);
   if (!me || roleOf_(me) !== 'admin') fail_('เฉพาะผู้ดูแลระบบเท่านั้น', 'FORBIDDEN');
-  if (a === 'adminList') return { users: allUsers_().map(publicUser_), registerOpen: registerOpen_(), version: SERVER_VERSION };
+  if (a === 'adminList') {
+    var reg = isRegistry_();
+    return { users: allUsers_().map(publicUser_), registerOpen: registerOpen_(), version: SERVER_VERSION, registry: reg, url: webAppUrl_(), outside: reg ? directoryList_() : [] };
+  }
+  if (a === 'adminDirRemove') return withLock_(function () { return { removed: directoryRemove_(String(req.key || '')) }; });
   if (a === 'adminConfig') {
     if (req.registerOpen != null) PropertiesService.getScriptProperties().setProperty('REGISTER_OPEN', req.registerOpen ? 'true' : 'false');
     return { registerOpen: registerOpen_() };
@@ -423,6 +434,87 @@ function admin_(user, a, req) {
     fail_('ไม่รู้จักคำสั่ง ' + a);
   });
 }
+/* ---------------- ทะเบียนรายชื่อกลาง (Directory) ----------------
+   ผู้ที่ลงทะเบียนแบบ “Google Sheets ของฉันเอง” หรือ “ในเครื่องนี้” — แอพส่งเฉพาะรายชื่อมาที่เซิร์ฟเวอร์หลัก
+   ข้อมูลสมุด/รหัสผ่านอยู่ที่ของเขาเสมอ ที่นี่เก็บแค่ ชื่อผู้ใช้ ชื่อที่แสดง ที่เก็บ วันลงทะเบียน เข้าใช้ล่าสุด จำนวนครั้ง
+   เซิร์ฟเวอร์หลัก = ชีตที่มีบัญชีผู้ดูแลหลัก (boss54) • บังคับได้ด้วย Script property REGISTRY = true / false */
+var DIR_COLS = ['key', 'user', 'display', 'mode', 'where', 'device', 'created', 'firstSeen', 'lastSeen', 'lastLogin', 'logins', 'appVer'];
+var DIR_MAX = 5000;
+function isRegistry_() {
+  var p = prop_('REGISTRY'); if (p === 'true') return true; if (p === 'false') return false;
+  var c = CacheService.getScriptCache(), v = c.get('isreg');
+  if (v) return v === '1';
+  var u = null; try { u = findUser_(ADMIN_USER); } catch (err) {}
+  var yes = !!(u && roleOf_(u) === 'admin');
+  c.put('isreg', yes ? '1' : '0', 600);
+  return yes;
+}
+function dirSheet_() { return sheet_('Directory', DIR_COLS); }
+function dirClip_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
+function dirNum_(v) { v = +v; return isFinite(v) && v > 0 && v < 4102444800000 ? Math.round(v) : 0; }
+function directoryReport_(req) {
+  if (!isRegistry_()) fail_('เซิร์ฟเวอร์นี้ไม่ใช่ทะเบียนกลาง', 'NOTREG');
+  var list = Array.isArray(req.entries) ? req.entries.slice(0, 20) : [];
+  var dev = dirClip_(req.device, 40);
+  if (!/^[\w-]{6,40}$/.test(dev)) fail_('ข้อมูลอุปกรณ์ไม่ถูกต้อง');
+  var cache = CacheService.getScriptCache(), ck = 'dirn_' + dev, n = +(cache.get(ck) || 0);
+  if (n > 40) fail_('ส่งบ่อยเกินไป ลองใหม่ภายหลัง', 'BUSY');                       // กันสแปม: ≤ 40 ครั้ง / 10 นาที / อุปกรณ์
+  cache.put(ck, String(n + 1), 600);
+  var rows = [];
+  list.forEach(function (e) {
+    if (!e) return;
+    var user = dirClip_(e.user, 32).toLowerCase(), mode = e.mode === 'own' ? 'own' : e.mode === 'local' ? 'local' : '';
+    if (!USER_RE.test(user) || !mode) return;
+    var where = mode === 'own' ? dirClip_(e.where, 24) : '';
+    if (mode === 'own' && !/^[\w-]{4,24}$/.test(where)) return;
+    rows.push({ key: mode === 'own' ? 'own|' + where + '|' + user : 'local|' + dev + '|' + user, user: user, display: dirClip_(e.display, 40) || user, mode: mode, where: where,
+      device: dirClip_(e.deviceName, 60), created: dirNum_(e.created), lastLogin: dirNum_(e.lastLogin), logins: Math.min(1e6, Math.max(0, Math.round(+e.logins || 0))), appVer: dirClip_(e.appVer, 12),
+      remove: !!e.remove });
+  });
+  if (!rows.length) return { saved: 0 };
+  return withLock_(function () {
+    var sh = dirSheet_(), last = sh.getLastRow(), keys = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return dec_(r[0]); }) : [];
+    var t = Date.now(), saved = 0, del = [];
+    rows.forEach(function (r) {
+      var i = keys.indexOf(r.key);
+      if (r.remove) { if (i >= 0) { del.push(i + 2); keys[i] = ''; } return; }
+      if (i >= 0) {
+        var cur = sh.getRange(i + 2, 1, 1, DIR_COLS.length).getValues()[0];
+        var created = r.created || +dec_(cur[6]) || 0, first = +dec_(cur[7]) || t;
+        if (+dec_(cur[6]) && r.created && r.created > +dec_(cur[6])) created = +dec_(cur[6]);   // เก็บวันลงทะเบียนที่เก่าที่สุด
+        var lastLogin = Math.max(r.lastLogin, +dec_(cur[9]) || 0), logins = Math.max(r.logins, +dec_(cur[10]) || 0);
+        var devName = r.device || dec_(cur[5]);                // บัญชีชีตส่วนตัว: รวมชื่ออุปกรณ์ที่เคยใช้
+        if (r.mode === 'own' && r.device && dec_(cur[5]) && dec_(cur[5]).indexOf(r.device) < 0) devName = (r.device + ' • ' + dec_(cur[5])).slice(0, 60);
+        sh.getRange(i + 2, 1, 1, DIR_COLS.length).setValues([[enc_(r.key), enc_(r.user), enc_(r.display), enc_(r.mode), enc_(r.where), enc_(devName), enc_(String(created)), enc_(String(first)),
+          enc_(String(t)), enc_(String(lastLogin)), enc_(String(logins)), enc_(r.appVer)]]);
+      } else {
+        if (keys.length >= DIR_MAX) return;
+        sh.appendRow([enc_(r.key), enc_(r.user), enc_(r.display), enc_(r.mode), enc_(r.where), enc_(r.device), enc_(String(r.created || t)), enc_(String(t)), enc_(String(t)),
+          enc_(String(r.lastLogin)), enc_(String(r.logins)), enc_(r.appVer)]);
+        keys.push(r.key);
+      }
+      saved++;
+    });
+    if (del.length) deleteRows_(sh, del);
+    return { saved: saved, removed: del.length };
+  });
+}
+function directoryList_() {
+  var sh = dirSheet_(), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, DIR_COLS.length).getValues().map(function (v) {
+    return { key: dec_(v[0]), user: dec_(v[1]), display: dec_(v[2]), mode: dec_(v[3]), where: dec_(v[4]), device: dec_(v[5]), created: +dec_(v[6]) || 0,
+      firstSeen: +dec_(v[7]) || 0, lastSeen: +dec_(v[8]) || 0, lastLogin: +dec_(v[9]) || 0, logins: +dec_(v[10]) || 0, appVer: dec_(v[11]) };
+  }).filter(function (d) { return d.key && d.user; });
+}
+function directoryRemove_(key) {
+  if (!key) fail_('ไม่พบรายการ');
+  var sh = dirSheet_(), last = sh.getLastRow(); if (last < 2) return 0;
+  var r = sh.getRange(2, 1, last - 1, 1).createTextFinder(enc_(key)).matchEntireCell(true).matchCase(true).findNext();
+  if (!r) return 0;
+  sh.deleteRow(r.getRow());
+  return 1;
+}
+
 function secret_() {
   var p = PropertiesService.getScriptProperties(), s = p.getProperty('TOKEN_SECRET');
   if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('TOKEN_SECRET', s); }
