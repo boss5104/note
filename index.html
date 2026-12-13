@@ -1702,6 +1702,17 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
 .sx-c-exc{--sx-cl:#d1435b;--sx-cbg:color-mix(in srgb,#d1435b 11%,transparent);--sx-cfg:color-mix(in srgb,#d1435b 78%,var(--text))}
 .sx-c-step{--sx-cl:#7a4fd6;--sx-cbg:color-mix(in srgb,#7a4fd6 11%,transparent);--sx-cfg:color-mix(in srgb,#7a4fd6 75%,var(--text))}
 .sx-c-num{--sx-cl:#e07a1f;--sx-cbg:color-mix(in srgb,#e07a1f 12%,transparent);--sx-cfg:color-mix(in srgb,#e07a1f 75%,var(--text))}
+.sx-c-ex{--sx-cl:#1f8fc7;--sx-cbg:color-mix(in srgb,#1f8fc7 11%,transparent);--sx-cfg:color-mix(in srgb,#1f8fc7 75%,var(--text))}
+.sx-xline{margin:3px 0 1px;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,#d1435b 9%,transparent);border-left:3px solid #d1435b}
+.sx-xl{display:inline-block;font-size:11px;font-weight:700;color:#b02a44;background:color-mix(in srgb,#d1435b 14%,transparent);border-radius:6px;padding:0 6px;margin-right:6px}
+.sx-if{font-weight:600;color:color-mix(in srgb,#7a4fd6 70%,var(--text))}.sx-then{font-weight:700;color:var(--accent);margin:0 2px}
+.sx-det{margin:3px 0 0;padding-left:20px;font-size:.95em;color:var(--text2)}.sx-det li{margin:1px 0}
+.sx-sum{margin:0 0 6px 40px;color:var(--text2)}
+.sx-secmeta{display:flex;flex-direction:column;gap:2px;margin:-2px 0 6px 40px;font-size:12.5px;color:var(--text2)}
+.sx-secmeta i{font-style:normal;display:inline-block;padding:0 7px;margin:0 4px 2px 0;border-radius:999px;background:var(--sx-hl);color:var(--sx-hl-ink)}
+.sx-a-outline{margin:12px 0 4px;padding:10px 16px;border:1px dashed var(--line2);border-radius:14px}
+.sx-ol-h{font-weight:700;margin-bottom:2px}.sx-a-outline ol{margin:0;padding-left:22px}.sx-ol-k{color:var(--text3);font-size:.92em}
+.sx-ai-badge{font-weight:700;color:#7a4fd6}
 .sx-c-detail{--sx-cl:#6b7a90;--sx-cbg:color-mix(in srgb,#6b7a90 11%,transparent);--sx-cfg:color-mix(in srgb,#6b7a90 70%,var(--text))}
 .sx-sub{display:inline-block;font-size:11.5px;font-weight:600;color:var(--sx-cfg);margin-right:6px;padding:0 7px;border-radius:6px;background:var(--sx-cbg)}
 .sx-dt{color:var(--sx-term-ink)}
@@ -1749,6 +1760,9 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
 .sl-ul li::before{content:"";position:absolute;left:.3em;top:.62em;width:.42em;height:.42em;border-radius:50%;background:#2f6fdb}
 .sl-ol{counter-reset:sl}.sl-ol li{counter-increment:sl}.sl-ol li::before{content:counter(sl);position:absolute;left:0;top:.2em;width:1.2em;height:1.2em;border-radius:.35em;background:#2f6fdb;color:#fff;font-size:.8em;display:flex;align-items:center;justify-content:center;font-weight:700}
 .sl-ic{font-size:.85em;margin-right:.35em}
+.sl-lead{font-size:1.9em;line-height:1.45;color:#4b5d7a;margin:-.4em 0 .8em}
+.sl-x{display:block;font-size:.86em;margin-top:.15em;color:#a3243c}
+.sx-slide .sx-if{color:#5b36b8;font-weight:600}
 /* ไฮไลต์ห้ามตัดข้ามบรรทัดบนหน้ากระดาษ/สไลด์ — html2canvas ระบายพื้นหลังเป็นกรอบเดียวคลุมทั้งสองบรรทัดจนข้อความหาย */
 .sx-paper mark,.sx-slide mark{white-space:nowrap}
 .sx-slide mark{border-radius:.2em;padding:0 .15em}.sx-slide mark.sx-kw{background:#fff0a6;color:#3a2f00}.sx-slide mark.sx-term{background:#d5e6ff;color:#123a7a;font-weight:600}
@@ -1843,6 +1857,8 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
 .sh-box h4{margin:0 0 3px;font-size:1.12em;color:#123a7a}
 .sh-box ul{margin:0;padding-left:1.15em}.sh-box li{margin:0 0 .2em}
 .sh-def{border-color:#bcd3f7;background:#f6f9ff}.sh-rule{border-color:#b8e3db;background:#f4fbf9}.sh-exc{border-color:#f2c3cc;background:#fff7f8}
+.sh-core{border-color:#9dbcf0;background:#eef4ff}.sh-map{border-color:#d3dae6;background:#fafbfd}.sh-ex{border-color:#b6dcef;background:#f3fafe}.sh-det{border-color:#dfe3ea}
+.sh-box.cont h4{color:#4b5d7a}.sh-box.cont h4 small{font-weight:500;font-size:.85em}
 .sh-num{border-color:#f3d2ae;background:#fffaf3}.sh-warn{border-color:#f0c070;background:#fff8e6}.sh-step{border-color:#d6c8f3;background:#faf7ff}
 .sh-box .sx-tbl{margin:2px 0 0;border-radius:6px}.sh-box .sx-tbl table{font-size:.95em;line-height:1.4}.sh-box .sx-tbl th,.sh-box .sx-tbl td{padding:2px 5px}.sh-box .sx-tbl-h{display:none}
 .sh-foot{font-size:9px;color:#9aa6b8;text-align:right;padding-top:4px}
@@ -6867,8 +6883,8 @@ function StudyEngine() {
 
   /* ---------- รูปแบบประโยคสำคัญที่มักออกสอบ ---------- */
   const MONTHS = 'มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม|ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.|ธ\\.ค\\.|January|February|March|April|May|June|July|August|September|October|November|December';
-  const UNIT = '(?:%|เปอร์เซ็นต์|ร้อยละ|ปี|เดือน|สัปดาห์|วัน|ชั่วโมง|ชม\\.|นาที|วินาที|ล้านบาท|บาท|ล้าน|พันล้าน|แสน|หมื่น|พัน|กิโลกรัม|กิโลเมตร|กิโล|กรัม|ตัน|เมตร|เซนติเมตร|มิลลิเมตร|ลิตร|มิลลิลิตร|องศา(?:เซลเซียส)?|°C?|คน|ครั้ง|เท่า|ประการ|ชนิด|ประเภท|ระดับ|ขั้นตอน|ส่วน|(?:kg|km|cm|mm|ml|mg|m|g|s|h|min|hrs?|years?|months?|days?|times|percent)(?![a-zA-Z]))';
-  const NUM_SRC = `(?:มาตรา|ม\\.|section|article|§)\\s*[\\d๐-๙]+(?:\\/[\\d๐-๙]+)?(?:\\s*(?:วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า|\\s*[\\d๐-๙]+)|\\([\\d๐-๙]+\\)|อนุมาตรา\\s*[\\d๐-๙]+))*|(?:พ\\.ศ\\.|ค\\.ศ\\.)\\s*[\\d๐-๙]{4}|(?:ร้อยละ|เปอร์เซ็นต์|อัตรา)\\s*[\\d๐-๙][\\d๐-๙,.]*(?:\\s*ต่อ(?:ปี|เดือน|วัน))?|[\\d๐-๙]{1,2}\\s*(?:${MONTHS})\\s*(?:[\\d๐-๙]{4})?|(?:(?:อายุความ|ภายใน|ไม่เกิน|ไม่น้อยกว่า|อย่างน้อย|อย่างมาก|ตั้งแต่|เกินกว่า|นับแต่)\\s*)?[\\d๐-๙][\\d๐-๙,.]*(?:\\s*(?:-|–|ถึง)\\s*[\\d๐-๙][\\d๐-๙,.]*)?\\s*${UNIT}`;
+  const UNIT = '(?:%|เปอร์เซ็นต์|ร้อยละ|ปี|เดือน|สัปดาห์|วัน|ชั่วโมง|ชม\\.|นาที|วินาที|ล้านบาท|บาท|ล้าน|พันล้าน|แสน|หมื่น|พัน|กิโลกรัม|กิโลเมตร|กิโล|กรัม|ตัน|เมตร|เซนติเมตร|มิลลิเมตร|ลิตร|มิลลิลิตร|องศา(?:เซลเซียส|ฟาเรนไฮต์)?|°[CFK]?|โมล|โวลต์|แอมแปร์|วัตต์|จูล|นิวตัน|ปาสคาล|กิโลแคลอรี|แคลอรี|เฮิรตซ์|ล้านปี|พันปี|ศตวรรษ|ทศวรรษ|โมเลกุล|อะตอม|คน|ครั้ง|เท่า|ประการ|ชนิด|ประเภท|ระดับ|ขั้นตอน|ส่วน|(?:kg|km|cm|mm|ml|mg|mol|Hz|kHz|kW|kJ|kPa|mmHg|atm|kcal|mg\\/dL|m|g|s|h|V|W|J|N|Pa|K|min|hrs?|years?|months?|days?|times|percent)(?![a-zA-Z]))';
+  const NUM_SRC = `(?:คำพิพากษา)?(?:ศาล)?ฎีกา(?:ที่)?\\s*[\\d๐-๙]+\\/[\\d๐-๙]{2,4}|(?:มาตรา|ม\\.|section|article|§)\\s*[\\d๐-๙]+(?:\\/[\\d๐-๙]+)?(?:\\s*(?:วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า|\\s*[\\d๐-๙]+)|\\([\\d๐-๙]+\\)|อนุมาตรา\\s*[\\d๐-๙]+))*|(?:ปี\\s*)?(?:พ\\.ศ\\.|ค\\.ศ\\.)\\s*[\\d๐-๙]{4}|ปี\\s*[\\d๐-๙]{4}|(?:ร้อยละ|เปอร์เซ็นต์|อัตรา)\\s*[\\d๐-๙][\\d๐-๙,.]*(?:\\s*ต่อ(?:ปี|เดือน|วัน))?|[\\d๐-๙]{1,2}\\s*(?:${MONTHS})\\s*(?:[\\d๐-๙]{4})?|(?:(?:อายุความ|ภายใน|ไม่เกิน|ไม่น้อยกว่า|อย่างน้อย|อย่างมาก|ตั้งแต่|เกินกว่า|นับแต่)\\s*)?(?<![A-Za-z0-9])[\\d๐-๙][\\d๐-๙,.]*(?:\\s*(?:-|–|ถึง)\\s*[\\d๐-๙][\\d๐-๙,.]*)?\\s*${UNIT}(?![A-Za-z0-9])`;
   const NUM_RE = new RegExp(NUM_SRC, 'gi');
   const FORMULA = /[=≈≠≤≥±×÷√∑∫∆∂π]|[A-Za-z]\s*=\s*|\^\s*[\d(]|[\d)]\s*[+\-*/×÷]\s*[\d(]/;
   const RX = {
@@ -6876,10 +6892,12 @@ function StudyEngine() {
     rule: /(?<!ถูก)ต้อง|ห้าม|มิได้|หลักเกณฑ์|เงื่อนไข|องค์ประกอบ|มาตรา|พ\.ร\.บ\.|พระราชบัญญัติ|ประมวลกฎหมาย|รัฐธรรมนูญ|กฎกระทรวง|ระเบียบ|คำพิพากษา|พิพากษา|ฎีกา|บัญญัติ|มีสิทธิ|มีหน้าที่|ย่อม|ให้ถือว่า|ภายใต้บังคับ|โมฆะ|โมฆียะ|หลักการ|\b(?:shall|must|required|rule|principle|conditions?|law)\b/i,
     exc: /เว้นแต่|ยกเว้น|ข้อยกเว้น|อย่างไรก็ตาม|อย่างไรก็ดี|แต่ทั้งนี้|นอกจาก|ไม่รวมถึง|ไม่ใช้บังคับ|มิให้ใช้บังคับ|\b(?:unless|except|exception|however)\b/i,
     step: /^(?:\(?[\d๐-๙]{1,2}[.)]|[ก-ฮ][.)]|\([ก-ฮ]\))\s|ประการแรก|ประการที่|ขั้นตอนที่|ขั้นที่|ลำดับที่|ขั้นแรก|ขั้นต่อไป|ขั้นสุดท้าย|ประการสุดท้าย|ต่อมา|ท้ายที่สุด|\b(?:first(?:ly)?|second(?:ly)?|third(?:ly)?|finally|step \d)\b/i,
-    key: /สรุปได้ว่า|สรุปว่า|โดยสรุป|ข้อสังเกต|ข้อควรระวัง|ควรระวัง|ระวัง|สำคัญ|ออกสอบ|ข้อสอบ|จำไว้|ต้องจำ|หัวใจ|จุดเน้น|มักสับสน|\b(?:key point|important|note that|remember|caution|warning)\b/i,
+    key: /สรุปได้ว่า|สรุปว่า|โดยสรุป|ข้อสังเกต|ข้อควรระวัง|ควรระวัง|ระวัง|สำคัญ|ออกสอบ|ข้อสอบ|จำไว้|ต้องจำ|หัวใจ|จุดเน้น|มักสับสน|สับสนกับ|มักเข้าใจผิด|เข้าใจผิด|ผิดบ่อย|พลาดบ่อย|\b(?:key point|important|note that|remember|caution|warning)\b/i,
+    ex: /^(?:ตัวอย่าง|ยกตัวอย่าง|เช่น(?=\s)|กรณีศึกษา|สมมติ|โจทย์|for example|e\.g\.|example)|ฎีกา(?:ที่)?\s*[\d๐-๙]+\/|คำพิพากษาศาลฎีกา|\b(?:case study)\b/i,
+    cause: /ทำให้|ส่งผลให้|ส่งผลต่อ|เป็นผลให้|มีผลให้|ก่อให้เกิด|นำไปสู่|เป็นสาเหตุ|สาเหตุ(?:ของ|เกิดจาก|มาจาก)|เกิดจาก|เพราะ|เนื่องจาก|จึง(?=[ก-๛])|\b(?:causes?|leads? to|results? in|because|therefore|due to)\b/i,
     cmp: /แตกต่างจาก|ต่างจาก|ต่างกับ|แตกต่างกัน|เปรียบเทียบ|เทียบกับ|ในขณะที่|ขณะที่|ตรงกันข้าม|ข้อดี|ข้อเสีย|จุดแข็ง|จุดอ่อน|\bvs\.?|\bversus\b|\bcompared (?:to|with)\b|\bwhereas\b|\bunlike\b|\badvantages?\b|\bdisadvantages?\b|\bpros\b|\bcons\b/i
   };
-  const TAG_ORDER = ['def', 'exc', 'rule', 'step', 'num', 'detail'];
+  const TAG_ORDER = ['def', 'exc', 'ex', 'rule', 'step', 'num', 'detail'];
 
   /* ---------- ทำความสะอาดข้อความ ---------- */
   const PUA = { 0xF700: 0x0E10, 0xF701: 0x0E34, 0xF702: 0x0E35, 0xF703: 0x0E36, 0xF704: 0x0E37, 0xF705: 0x0E48, 0xF706: 0x0E49, 0xF707: 0x0E4A, 0xF708: 0x0E4B, 0xF709: 0x0E4C, 0xF70A: 0x0E48, 0xF70B: 0x0E49, 0xF70C: 0x0E4A, 0xF70D: 0x0E4B, 0xF70E: 0x0E4C, 0xF70F: 0x0E0D, 0xF710: 0x0E31, 0xF711: 0x0E4D, 0xF712: 0x0E47, 0xF713: 0x0E48, 0xF714: 0x0E49, 0xF715: 0x0E4A, 0xF716: 0x0E4B, 0xF717: 0x0E4C, 0xF718: 0x0E38, 0xF719: 0x0E39, 0xF71A: 0x0E3A };
@@ -6933,9 +6951,21 @@ function StudyEngine() {
   }
 
   /* ---------- ตัดคำ ---------- */
+  /* คำทับศัพท์ (ไมโทคอนเดรีย ไกลโคลิซิส ไซโทพลาซึม) ตัวตัดคำมักหั่นเป็นท่อนสั้นไร้ความหมาย (ไม|โท|คอน|เด|รีย)
+     → รวมท่อนคำไทยสั้น (≤ 3 ตัวอักษร ไม่ใช่คำไวยากรณ์) ที่ติดกันตั้งแต่ 3 ท่อนขึ้นไปกลับเป็นคำเดียว */
+  const FRAG = w => w.length <= 3 && /^[\u0E00-\u0E7F]+$/.test(w) && !STOP.has(w);
+  function mergeFrags(a) {
+    if (a.length < 3) return a;
+    const out = []; let i = 0;
+    while (i < a.length) {
+      let j = i; while (j < a.length && FRAG(a[j])) j++;
+      if (j - i >= 3) { out.push(a.slice(i, j).join('')); i = j; } else { out.push(a[i]); i++; }
+    }
+    return out;
+  }
   function runs(s) {                                            // คืนกลุ่มคำที่ติดกัน (ไม่มีวรรค/เครื่องหมายคั่น) สำหรับสร้างวลี n-gram
     const out = []; let cur = [], space = false;
-    const push = () => { if (cur.length) out.push(cur); cur = []; };
+    const push = () => { if (cur.length) out.push(mergeFrags(cur)); cur = []; };
     if (SEG_W) {
       for (const seg of SEG_W.segment(s)) {
         const w = seg.segment;
@@ -6955,24 +6985,34 @@ function StudyEngine() {
   const joinTok = arr => arr.reduce((a, w) => a + (a && !(TH_END.test(a) && TH_START.test(w)) ? ' ' : '') + w, '');
   const isContent = w => w.length > 1 && !STOP.has(w) && !/^[\d๐-๙.,]+$/.test(w) && /[a-zก-ฮ]/i.test(w);
 
-  /* ---------- แบ่งประโยค (Intl.Segmenter + กฎภาษาไทย) ---------- */
+  /* ---------- แบ่งประโยค (Intl.Segmenter + กฎภาษาไทย) ----------
+     ภาษาไทยใช้ "ช่องว่าง" คั่นประโยค/อนุประโยค → แยกที่ช่องว่างแล้วรวมกลับเป็น "หนึ่งความคิดที่สมบูรณ์"
+     • ไม่ตัดหน้า/หลังคำเชื่อม (และ หรือ ซึ่ง โดย ตาม มาตรา …) → ไม่มีประโยคขาดกลางความ
+     • ตัดเมื่อจบด้วยคำลงท้ายภาษาพูด (ครับ/ค่ะ) หรือเริ่มประโยคใหม่ชัดเจน (ทีนี้ ส่วน อย่างไรก็ตาม ถ้า …) */
   const ABBR = /(?:[ก-ฮ]{1,2}\.){1,4}(?=\s*[\d๐-๙ก-๛(])|\b(?:e\.g|i\.e|etc|vs|Mr|Mrs|Ms|Dr|Prof|No|Fig|cf|al|approx|Inc|Ltd|Co|St|Jr|Sr)\.|\d\.\d/g;
-  function splitThaiLong(s) {
-    const parts = s.split(/ +/), out = []; let cur = '';
-    for (const p of parts) {
-      if (!p) continue;
-      if (!cur) { cur = p; continue; }
-      const lastP = cur.slice(cur.lastIndexOf(' ') + 1);
-      const brk = cur.length >= 90 && lastP.length >= 12 && !/(?:เมื่อ|ถ้า|หาก|แม้|กรณีที่|ทั้งที่|เพราะ|เนื่องจาก|ระหว่าง)/.test(lastP) && p.length >= 10 && !CONT_START.test(p) && !CONT_END.test(cur) && IS_TH.test(p[0]);
-      if (brk || (cur.length >= 260 && !CONT_START.test(p) && !CONT_END.test(cur))) { out.push(cur); cur = p; } else cur += ' ' + p;
+  const SAY_END = /(?:ครับ|ครับผม|ค่ะ|คะ|นะคะ|จ้ะ|จ้า|นะฮะ)$/;
+  const NEW_SENT = /^(?:ทีนี้|ต่อมา|ต่อไป(?!นี้)|ถัดมา|ส่วน(?!ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม)|อย่างไรก็ตาม|อย่างไรก็ดี|ดังนั้น|นอกจากนี้|ทั้งนี้|ตัวอย่างเช่น|ยกตัวอย่าง|สรุป(?:ก็)?(?:คือ|ว่า|ได้ว่า)|โดยสรุป|ถ้า|หาก|ในกรณีที่|กรณีที่|อันนี้|ข้อนี้|เรื่องนี้|จุดนี้|ตรงนี้|ตัวนี้|โอเค|เอาล่ะ|เอาละ|จำไว้|ข้อสังเกต|ข้อควรระวัง|หมายเหตุ|ฎีกาที่|คำพิพากษา|สวัสดี|วันนี้|สัปดาห์หน้า|ครั้งหน้า|คาบหน้า|มีใคร|ขอบคุณ|เดี๋ยว|คราวนี้)/;
+  const SENT_DONE = /(?:ได้|แล้ว|ไม่ได้|ก็ได้|เสียก็ได้|เป็นโมฆะ|เป็นโมฆียะ|สมบูรณ์|ทันที|ด้วย|เท่านั้น|เป็นต้น|ตามลำดับ|[\d๐-๙]+(?:\s*\S{1,10})?|[.!?)”"’])$/;
+  const SENT_STRONG = /(?:ก็ได้|ไม่ได้|เสียก็ได้|ได้แล้ว|เป็นโมฆะ|เป็นโมฆียะ|ทันที|เท่านั้น|เป็นต้น|ตามลำดับ|(?:มาตรา|ม\.)\s*[\d๐-๙]+(?:\/[\d๐-๙]+)?|[.!?)”"’])$/;
+  function splitThai(p) {
+    const parts = p.split(/ +/).filter(Boolean), out = []; let cur = '';
+    for (const c of parts) {
+      if (!cur) { cur = c; continue; }
+      let brk;
+      if (SAY_END.test(cur)) brk = !CONT_START.test(c) || NEW_SENT.test(c);                 // ภาษาพูด: “…ครับ” = จบประโยค
+      else if (NEW_SENT.test(c) && SENT_STRONG.test(cur) && cur.length >= 18) brk = true;      // “…ก็ได้ | ถ้า…” = ประโยคใหม่
+      else if (CONT_END.test(cur)) brk = false;                                                  // ท้ายเป็นคำเชื่อม → ยังไม่จบ
+      else if (NEW_SENT.test(c) && cur.length >= 18 && (SENT_DONE.test(cur) || cur.length >= 40)) brk = true;
+      else if (CONT_START.test(c)) brk = cur.length >= 320;
+      else brk = (cur.length >= 170 && c.length >= 10 && IS_TH.test(c[0])) || cur.length >= 320;
+      if (brk) { out.push(cur); cur = c; } else cur += ' ' + c;
     }
     if (cur) out.push(cur);
-    /* ท่อนสุดท้ายสั้นเกินไป → รวมกับก่อนหน้า */
-    if (out.length > 1 && out[out.length - 1].length < 24) { const l = out.pop(); out[out.length - 1] += ' ' + l; }
+    if (out.length > 1 && out[out.length - 1].length < 14 && !SAY_END.test(out[out.length - 2])) { const l = out.pop(); out[out.length - 1] += ' ' + l; }
     return out;
   }
   function sentences(par) {
-    const prot = par.replace(ABBR, m => m.replace(/\./g, '․'));
+    const prot = par.replace(ABBR, m => m.replace(/\./g, '\uE000'));
     let pieces = [];
     if (SEG_S) for (const x of SEG_S.segment(prot)) { const t = x.segment.trim(); if (t) pieces.push(t); }
     else pieces = prot.split(/(?<=[.!?。！？])\s+/);
@@ -6980,8 +7020,77 @@ function StudyEngine() {
     const merged = [];
     for (const p of pieces) { if (merged.length && (p.length < 8 || merged[merged.length - 1].length < 8)) merged[merged.length - 1] += ' ' + p; else merged.push(p); }
     const out = [];
-    for (const p of merged) (IS_TH.test(p) && p.length > 170 ? splitThaiLong(p) : [p]).forEach(x => out.push(x.replace(/․/g, '.').trim()));
+    for (const p of merged) (IS_TH.test(p) && / /.test(p) ? splitThai(p) : [p]).forEach(x => out.push(x.replace(/\uE000/g, '.').trim()));
     return out.filter(Boolean);
+  }
+
+  /* ---------- เรียบเรียงภาษาพูดให้เป็นภาษาสรุป (ใช้ได้ทุกวิชา) ----------
+     ตัดคำทักทาย/คำเกริ่น/เรื่องในห้องเรียน • ตัดคำลงท้ายและคำฟุ่มเฟือย • ประโยค “อันนี้ออกสอบ จำไว้” → ไม่แสดง แต่ทำเครื่องหมายจุดเน้นให้ประโยคก่อนหน้า
+     • “วันนี้เราจะเรียนเรื่อง X” → ชื่อเรื่อง • “ทีนี้มาดูเรื่อง X” → หัวข้อใหม่ */
+  const PARTS = new Set(['ครับ', 'ค่ะ', 'คะ', 'ครับผม', 'จ้ะ', 'จ้า', 'ฮะ', 'เนอะ', 'เนาะ', 'นะครับ', 'นะคะ', 'นะจ๊ะ', 'นะจ้ะ', 'นะฮะ', 'เนี่ย', 'เนี้ย', 'อ่ะ', 'เอ่อ', 'อืม', 'เออ', 'อ่า']);
+  const HEDGE_RE = /(?:^|\s)(?:แบบว่า|คือแบบ|อะไร(?:ประมาณ|แบบ|อย่าง)(?:นี้|เนี้ย|งี้)|อย่างเงี้ย|อย่างงี้|ไรงี้|โอเค(?:นะ)?|ok(?:ay)?)(?=\s|$)/gi;
+  const LEAD_TALK = /^(?:(?:โอเค|เอาล่ะ|เอาละ|ทีนี้|คราวนี้|แล้วก็|และก็|คือว่า|ก็คือว่า|ก็คือ|ซึ่งก็คือ|ต่อไป(?:นะ)?|นักศึกษา(?:ทุกคน)?|ทุกคน|น้อง\s?ๆ|พวกเรา(?:ทุกคน)?|ทั้งนี้|นอกจากนี้|อีกทั้ง|และ|ซึ่ง)(?:\s+|(?=[ก-ฮเ-ไ]))?)+/;
+  const META_TOK = new Set(('อันนี้ อัน นี้ ข้อนี้ ข้อ ตรงนี้ ตรง จุดนี้ จุด เรื่องนี้ เรื่อง ตัวนี้ ตัว มาตรานี้ ซึ่ง และ นักศึกษา ทุกคน ทุก คน พวกเรา เรา ต้อง ควร ไว้ นะ ครับ ค่ะ คะ น้อง ให้ ได้ ดี แม่น มาก บ่อย เลย ด้วย ทั้ง ประการ ออก สอบ ข้อสอบ ชอบ ถาม จำ ท่อง สำคัญ เน้น ย้ำ ระวัง จด อยาก ขอ ผม ครู อาจารย์ เป็น ที่ จริง ๆ จริงๆ มัก แน่นอน แน่ๆ เด็ดขาด กัน อีก ที ครั้ง ไหม มั้ย ก็ นั้น ทุกปี ปี มี โอกาส สูง').split(' '));
+  const EMPH_TOK = /^(?:สอบ|ข้อสอบ|จำ|ท่อง|สำคัญ|เน้น|ระวัง)$/;
+  const CHAT = /^(?:สวัสดี|ขอบคุณ|ขอบใจ|ยินดีต้อนรับ|อรุณสวัสดิ์)|เช็[คก]ชื่อ|(?:ได้ยิน|เห็น)(?:ชัด)?(?:กัน)?(?:ไหม|มั้ย|ทุกคน)|(?:เข้าใจ|โอเค|ตาม(?:ทัน)?|ทัน)(?:กัน)?(?:นะ)?(?:ไหม|มั้ย|หรือเปล่า|รึเปล่า|ใช่ไหม)|(?:มี)?ใคร(?:มี)?(?:คำถาม|สงสัย)|(?:มี)?(?:คำถาม|ข้อสงสัย)(?:อะไร)?(?:ไหม|มั้ย)|^(?:เริ่ม|พัก|เลิก|จบ)(?:กัน)?(?:เลย|ก่อน|เบรก|เบรค|คลาส|เรียน|แค่นี้|ตรงนี้|ได้)|(?:วันนี้|คาบนี้)?(?:พอ|จบ)(?:แค่|เพียง)?(?:นี้|เท่านี้)(?:ก่อน)?|(?:สัปดาห์|อาทิตย์|คาบ|ครั้ง|คราว)(?:หน้า|ต่อไป)(?:เรา|จะ)|การบ้าน|ส่งงาน|ส่งรายงาน|(?:เปิด|พลิก|ไปที่|ดู)(?:ไป)?(?:ที่)?(?:สไลด์|หน้า|ชีท|หนังสือ)(?:ถัดไป|ต่อไป|ที่\s*[\d๐-๙]+)|ไมค์|เสียง(?:ดัง|ชัด|เบา)|ฝากไว้(?:ด้วย)?(?:นะ)?$|^(?:ไม่มี|มี|ได้|โอเค|ครับ|ค่ะ|งั้น|เอ้า)(?:นะ|เนอะ|ใช่ไหม|แล้ว)?$|^งั้น(?:เรา)?(?:ไป|มา|ต่อ|จบ|พอ|เลิก)/;
+  const TOPIC = /^(?:(?:ทีนี้|ต่อไป|ต่อมา|ถัดไป|ถัดมา|โอเค|เอาล่ะ|เอาละ|วันนี้|คราวนี้|คาบนี้|บทนี้|ต่อจากนี้)\s*)*(?:(?:เรา|ผม|ครู|อาจารย์|ดิฉัน)\s*)?(?:ก็)?(?:จะ)?(?:ขอ)?(?:มา|ไป|เข้าสู่|ขึ้น)?\s*(?:ดู|เรียน|พูด(?:ถึง)?|คุย|ว่ากัน|ศึกษา|เข้าสู่|อธิบาย|รู้จัก|ทำความรู้จัก(?:กับ)?)?\s*(?:ใน)?(?:เรื่อง|หัวข้อ|ประเด็น|บท)(?:ที่\s*[\d๐-๙]+)?(?:ของ)?\s*(.{2,48}?)\s*(?:กัน(?:ต่อ)?|ต่อ|กันบ้าง|บ้าง)?$/;
+  function tokens(t) { if (!SEG_W) return t.split(/(\s+)/).filter(Boolean).map(x => ({ w: x, word: /\S/.test(x) })); return Array.from(SEG_W.segment(t), x => ({ w: x.segment, word: !!x.isWordLike || /[^\s]/.test(x.segment) && !/^\s+$/.test(x.segment) })); }
+  /* คำลงท้าย/คำอุทาน → ตัดทิ้งเฉพาะเมื่อเป็น “คำเดี่ยว” (ไม่ตัด “นะ” ใน ฐานะ/ชนะ) */
+  function dropParticles(t) {
+    const tk = tokens(t), out = [];
+    for (let i = 0; i < tk.length; i++) {
+      const w = tk[i].w;
+      if (PARTS.has(w)) continue;
+      if (w === 'นะ' || w === 'จ๊ะ') { const nx = tk[i + 1]; if (!nx || /^\s+$/.test(nx.w) || PARTS.has(nx.w)) continue; }
+      out.push(w);
+    }
+    return out.join('');
+  }
+  function isMeta(t) {
+    const tk = tokens(t).filter(x => /\S/.test(x.w)); let emph = false;
+    if (!tk.length) return false;
+    for (const x of tk) { const w = x.w.toLowerCase(); if (/^[\d๐-๙]+$/.test(w)) continue; if (!META_TOK.has(w)) return false; if (EMPH_TOK.test(w)) emph = true; }
+    return emph;
+  }
+  function polish(t) {
+    let s = dropParticles(String(t || '')).replace(HEDGE_RE, ' ').replace(/\s+/g, ' ').trim();
+    s = s.replace(/ซึ่งก็คือ|ก็คือว่า|นั่นก็คือ|ก็คือ/g, 'คือ').replace(/ได้มีการ/g, 'ได้').replace(/เป็นอย่างมาก/g, 'มาก').replace(/ในปัจจุบันนี้/g, 'ในปัจจุบัน');
+    s = s.replace(LEAD_TALK, '').replace(/^(?:ดังนั้น|ฉะนั้น)\s*(?=ดังนั้น)/, '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^ส่วน(?!ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม|เกิน|ขาด|ลด|เพิ่ม|ร่วม|โค้ง|ประสม|หน้า|หลัง)(?=[^\s]{2,30}\s*(?:หมายถึง|หมายความว่า|คือ|เป็น|มี|จะ|ต้อง|เกิด|ใช้))/, '');   // “ส่วนอุปทาน หมายถึง” → “อุปทาน หมายถึง”
+    return s.replace(/^[,;:\s]+|[,;:\s]+$/g, '');
+  }
+  const ANAPH = /^(?:อันนี้|ข้อนี้|ตรงนี้|จุดนี้|ตัวนี้|มาตรานี้|ซึ่งอันนี้)\s*/;
+  /* แปลงย่อหน้าภาษาพูด → [{text,key}] หรือ {topic} (หัวข้อใหม่) */
+  function talk(par, prev) {
+    const out = [];
+    for (const raw of sentences(par)) {
+      const chunks = raw.split(/ +/).filter(Boolean); let key = false, inMeta = false, inChat = false;
+      const kept = chunks.filter(c => {
+        const c2 = dropParticles(c).trim();
+        if (!c2) return false;
+        if (isMeta(c2)) { key = inMeta = true; return false; }
+        if (inChat && (c2.length <= 8 || /^[\d๐-๙]+$/.test(c2))) return false;      // “…อ่านบทที่ | 4 | มาด้วย”
+        inChat = false;
+        if (inMeta && tokens(c2).every(x => !/\S/.test(x.w) || /^[\d๐-๙]+$/.test(x.w) || META_TOK.has(x.w))) return false;   // “…จำให้ได้ทั้ง | 5 | ข้อ”
+        inMeta = false;
+        if (c2.length < 60 && CHAT.test(c2)) { inChat = true; return false; }
+        return true;
+      });
+      const flat = dropParticles(kept.join(' ')).replace(/\s+/g, ' ').trim();
+      const tm = flat.length <= 80 && !/หมายถึง|หมายความว่า|ได้แก่|ประกอบด้วย/.test(flat) && flat.match(TOPIC);
+      if (tm && /^(?:.*?)(?:เรื่อง|หัวข้อ|ประเด็น|บท)/.test(flat)) { const tp = polish(tm[1]).replace(/(?:กัน|ต่อ|บ้าง)$/, '').trim(); if (tp.length >= 2) { out.push({ topic: tp, today: /^(?:วันนี้|คาบนี้|บทนี้)/.test(flat) }); continue; } }
+      let text = polish(kept.join(' '));
+      const last = out.length && out[out.length - 1].text != null ? out[out.length - 1] : (!out.length ? prev : null);
+      if (!text || text.replace(/[^A-Za-zก-๛]/g, '').length < 6) { if (key && last) last.key = true; continue; }
+      if (CHAT.test(text) && text.length < 70) continue;
+      /* “อันนี้มักสับสนกับ…” = ขยายความประโยคก่อน → ต่อท้ายด้วย “ซึ่ง” */
+      if (ANAPH.test(text) && last && last.text && last.text.length + text.length < 360) { last.text += ' ซึ่ง' + text.replace(ANAPH, ''); last.key = last.key || key || RX.key.test(text); continue; }
+      /* “แต่มีข้อยกเว้น(นะ)” / “ข้อยกเว้นคือ” → ไม่ใช่เนื้อหาในตัวเอง แต่บอกว่าประโยคถัดไปคือข้อยกเว้น */
+      if (last && last.excNext) { delete last.excNext; if (!/^(?:เว้นแต่|ยกเว้น|ข้อยกเว้น)/.test(text)) text = 'ข้อยกเว้น: ' + text; }
+      if (/^(?:แต่|อย่างไรก็ตาม)?\s*(?:ว่า)?\s*(?:ก็)?(?:จะ)?มี(?:ข้อ)?(?:ยกเว้น|ข้อยกเว้น)(?:อยู่)?(?:\s*(?:บ้าง|ด้วย|นะ|เหมือนกัน|อยู่บ้าง|ดังนี้|คือ))?[:：]?$/.test(text)) { (last || (out.push({ text: '', key: false, ghost: true }), out[out.length - 1])).excNext = true; continue; }
+      out.push({ text, key });
+    }
+    return out.filter(u => !u.ghost);
   }
 
   /* ---------- อ่านโครงสร้าง: หัวข้อ / รายการ / ตาราง / ตัวบอกหน้า ---------- */
@@ -7017,7 +7126,7 @@ function StudyEngine() {
       const t = b.text, nx = nextContent(i), pv = prevBlock(i);
       const titleish = t.length <= 60 && !/[.!?。,;]$/.test(t) && !/หมายถึง|หมายความว่า|(?:^|\s)คือ\s|ได้แก่/.test(t) && /[A-Za-zก-ฮ]/.test(t);
       if (CHAP_RE.test(t) && t.length <= 90) { Object.assign(b, { t: 'h', lv: /^(?:บทที่|บท|ภาค|Chapter|Part|หน่วย|Unit|Module)/i.test(t) ? 1 : 2 }); return; }
-      if (b.t === 'li' && /^[\d๐-๙]{1,2}(?:\.[\d๐-๙]{1,2})*[.)]?$/.test(b.mark) && titleish && t.length <= 50 && nx && nx.t === 'p' && nx.text.length > t.length * 1.6) {
+      if (b.t === 'li' && !(pv && pv.t === 'li') && /^[\d๐-๙]{1,2}(?:\.[\d๐-๙]{1,2})*[.)]?$/.test(b.mark) && titleish && t.length <= 50 && nx && nx.t === 'p' && nx.text.length > t.length * 1.6) {
         Object.assign(b, { t: 'h', lv: b.mark.split('.').filter(Boolean).length >= 2 ? 3 : 2, text: b.mark.replace(/[.)]$/, '') + '. ' + t }); return;
       }
       const fresh = !pv || /^(gap|h|src|mark)$/.test(pv.t) || (t.length <= 32 && (t.match(/ /g) || []).length <= 3 && nx && nx.text.length >= t.length * 2);
@@ -7060,6 +7169,8 @@ function StudyEngine() {
     const list = [];
     for (const e of T.values()) {
       if (e.n > 1 && e.tf < 2) continue;
+      if (/^(?:เป็น|ได้|มี|ให้|ทำ|โดย|จะ|ต้อง)(?:การ|ความ)?$|^การใด|\s?ๆ$|^(?:ชอบ|บอก|เส้น|ซื้อ|กำหนด|เปลี่ยน|รวม|หมาย|ขั้น|ตอน|สร้าง|แบ่ง|ชนิด|ประเภท|ลักษณะ|วิธี|ผล|เหตุ|ค่า|หลัก|ได้รับ|นำ|ตัว|แทน|สูง|ต่ำ|มี|เพิ่ม|ลด)$/.test(e.term)) continue;     // คำกริยา/คำเชื่อมทั่วไป ไม่ใช่คำสำคัญที่ต้องจำ
+
       if (e.n === 1 && e.tf < 2 && !defs.has(e.term) && !head.includes(e.term)) continue;
       const idf = Math.log((units + 1) / (e.df + 0.5)) + 1;
       let sc = Math.log(1 + e.tf) * 1.6 * idf * (1 + 0.28 * (e.n - 1)) * Math.min(1.5, 0.55 + e.term.replace(/\s/g, '').length / 9);
@@ -7083,8 +7194,8 @@ function StudyEngine() {
 
   /* ---------- นิยาม / รายการ ---------- */
   const DEF_RE = /^(.{2,70}?)\s*(หมายถึง|หมายความว่า|มีความหมายว่า|หมายความถึง|คือ|ได้แก่|แบ่งออกเป็น|แบ่งได้เป็น|แบ่งเป็น|จำแนกเป็น|จำแนกได้เป็น|ประกอบด้วย|ประกอบไปด้วย|มีองค์ประกอบ(?:ดังนี้)?|นิยามว่า|refers? to|is defined as|means|consists? of|is composed of|includes?)\s*[:：]?\s*(.{4,})$/i;
-  const LEAD_JUNK = /^(?:ส่วน(?=ข้อ|การ|ความ)|ดังนั้น|ซึ่ง|โดย|ทั้งนี้|อย่างไรก็ตาม|นอกจากนี้|และ|แต่|กล่าวคือ|สรุปได้ว่า|โดยสรุป|ในส่วนของ|สำหรับ|ใน(?:ทาง)?(?:กฎหมาย|วิชา|ทางวิทยาศาสตร์|ทางเศรษฐศาสตร์)[^ ]*|คำว่า|ที่เรียกว่า|the term|in [a-z]+,?)\s*/i;
-  const BAD_TERM = /^(?:ข้อดี|ข้อเสีย|ข้อสังเกต|ข้อควรระวัง|หมายเหตุ|ตัวอย่าง|สรุป|จุดแข็ง|จุดอ่อน|important|note|notes|advantages?|disadvantages?|examples?|summary|warning|caution|tips?|key point|remember|สิ่ง(?:ที่)?(?:สำคัญ)?|ปัญหา|นั่น|นี่|เหตุผล|ข้อสรุป|คำตอบ|ผล|สาเหตุ|เป้าหมาย|ประเด็น|หลักสำคัญ|ความจริง|ทั้งหมด|ที่|ซึ่ง|ได้|มัน|เขา|เรา|it|this|that|there|which|what|they|he|she)$/i;
+  const LEAD_JUNK = /^(?:ส่วน(?=ข้อ|การ|ความ)|ดังนั้น|ซึ่ง(?=\s)|โดย(?=\s)|ทั้งนี้|นอกจากนี้|และ(?=\s)|กล่าวคือ|สรุปได้ว่า|โดยสรุป|ในส่วนของ|สำหรับ|ใน(?:ทาง)?(?:กฎหมาย|วิชา|ทางวิทยาศาสตร์|ทางเศรษฐศาสตร์)[^ ]*|คำว่า|ที่เรียกว่า|the term|in [a-z]+,?)\s*/i;
+  const BAD_TERM = /^(?:ข้อยกเว้น|ยกเว้น|เงื่อนไข|หลักเกณฑ์|ข้อจำกัด|ข้อเท็จจริง|ประเด็น|คำถาม|คำตอบ|ข้อดี|ข้อเสีย|ข้อสังเกต|ข้อควรระวัง|หมายเหตุ|ตัวอย่าง|สรุป|จุดแข็ง|จุดอ่อน|important|note|notes|advantages?|disadvantages?|examples?|summary|warning|caution|tips?|key point|remember|สิ่ง(?:ที่)?(?:สำคัญ)?|ปัญหา|นั่น|นี่|เหตุผล|ข้อสรุป|คำตอบ|ผล|สาเหตุ|เป้าหมาย|ประเด็น|หลักสำคัญ|ความจริง|ทั้งหมด|ที่|ซึ่ง|ได้|มัน|เขา|เรา|it|this|that|there|which|what|they|he|she)$/i;
   function findDef(s) {
     const txt = s.text.replace(/^[-–•●○◦▪■◆►▶✓✔*+]\s*/, '');
     let m = txt.match(/^(.{6,}?)\s*(?:เรียกว่า|is called|is known as)\s*["“'‘]?([^"”'’,.]{2,40})["”'’]?\s*[.]?$/i);
@@ -7104,11 +7215,12 @@ function StudyEngine() {
   /* “ดังกล่าว”, “คดีนี้”, “กรณีข้างต้น” ฯลฯ เป็นคำอ้างถึง ไม่ใช่คำนิยามที่ต้องจำ */
   function vagueTerm(t) { const k = t.toLowerCase().replace(/\s+/g, ''); return STOP.has(k) || /^(?:ดัง|เช่น|ตาม)|(?:ดังกล่าว|ข้างต้น|ต่อไปนี้|ดังนี้|เช่นนี้|เช่นนั้น)$|^(?:\S{0,12})(?:นี้|นั้น)$/.test(k) || /^[\d๐-๙()\s.,]+$/.test(k); }
   function tidyTerm(t) {
-    t = t.replace(LEAD_JUNK, '').replace(/^["“'‘(]+|["”'’)]+$/g, '').trim();
+    t = t.replace(LEAD_JUNK, '').replace(/^ส่วน(?!ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม|เกิน|ขาด|ลด|เพิ่ม|ร่วม|โค้ง|ประสม|หน้า|หลัง)(?=[ก-๛]{3,})/, '').replace(/^["“'‘(]+|["”'’)]+$/g, '').trim();
     if (t.length > 28 && t.includes(' ')) t = t.split(' ').filter(Boolean).pop();       // "ในทางกฎหมาย นิติกรรม" → "นิติกรรม"
     return t.replace(/[,:;]+$/, '').trim();
   }
   function splitItems(def) {
+    def = def.replace(/^(?:[\d๐-๙]+|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด)\s*(?:แบบ|ประเภท|ประการ|ชนิด|ส่วน|ขั้นตอน|ขั้น|กลุ่ม|ลักษณะ|องค์ประกอบ|ข้อ|อย่าง)\s*(?:คือ|ได้แก่|ดังนี้|ดังต่อไปนี้)?\s*[:：]?\s*/, '');
     let items = def.split(/\s*(?:\(?[\d๐-๙]{1,2}\)|[\d๐-๙]{1,2}\.(?!\d)|\([ก-ฮ]\)|[ก-ฮ]\.\s)\s*/).map(x => x.trim()).filter(x => x.length > 1);
     if (items.length < 2) items = def.split(/\s*(?:,|、|;|และ(?=\s*\S+$)|และ\s|หรือ\s)\s*/).map(x => x.trim()).filter(x => x.length > 1);
     if (items.length < 2 && IS_TH.test(def)) { const sp = def.split(/ +/).filter(x => x.length > 1); if (sp.length >= 2 && sp.length <= 8 && sp.every(x => x.length <= 30)) items = sp; }
@@ -7120,15 +7232,15 @@ function StudyEngine() {
   const SUBJ_CUT = /\s|(?:คือ|เป็น|มี|จะ|ต้อง|ได้|ใช้|เกิด|ทำ|ไม่|ย่อม|นั้น|นี้|จึง|ก็|อาจ|สามารถ)(?=[ก-๛])| (?:is|are|has|have|was|were|can|uses?|requires?)\b/;
   function subj(cl) {
     cl = cl.replace(/^(?:ส่วน|ในขณะที่|ขณะที่|แต่|whereas|while|but|however,?)\s*/i, '').replace(/^(?:ข้อควรระวัง|ข้อสังเกต|หมายเหตุ|สรุป|จำไว้ว่า|note:?)\s*/i, '').replace(LEAD_JUNK, '').trim();
-    const m = cl.search(SUBJ_CUT); let s = (m > 1 ? cl.slice(0, m) : cl.slice(0, 24)).trim();
-    if (s.length > 26) s = s.slice(0, 24) + '…';
-    return s;
+    const m = cl.search(SUBJ_CUT); let s = (m > 1 ? cl.slice(0, m) : cl).trim();
+    if (s.length > 26) { let acc = ''; for (const w of words(s)) { if ((acc + w).length > 24) break; acc += w; } s = acc || s.split(' ')[0]; }   // ตัดที่ขอบคำเท่านั้น ไม่มี “…”
+    return s.replace(/(?:นั้น|นี้|ดังกล่าว)$/, '').trim();
   }
   function cellText(c, A, B) {
     c = c.replace(/^(?:ส่วน|ในขณะที่|ขณะที่|แต่|whereas|while)\s*/i, '').replace(/^(?:ข้อควรระวัง|ข้อสังเกต|หมายเหตุ|สรุป)\s*/, '').trim();
     const m = c.match(/^.{0,60}?(?:แตกต่างจาก|ต่างจาก|ต่างกับ|differs? from|unlike).{0,40}?(?:ตรงที่|เพราะ|คือ|โดย|in that|because)\s*(.{6,})$/i);
     if (m) c = m[1];
-    return c.length > 170 ? c.slice(0, 168).replace(/\s+\S*$/, '') + '…' : c;
+    return compress(c, 170);
   }
   function tables(blocks, sents, sections, kwW) {
     const out = [];
@@ -7223,7 +7335,12 @@ function StudyEngine() {
     const ds = depth.map(x => x.d), mean = ds.reduce((a, b) => a + b, 0) / (ds.length || 1), sd = Math.sqrt(ds.reduce((a, b) => a + (b - mean) ** 2, 0) / (ds.length || 1));
     const maxSec = Math.min(8, Math.max(2, Math.round(n / 10))), minGap = Math.max(5, Math.floor(n / (maxSec + 2)));
     const cand = depth.filter(x => x.d > mean + sd * 0.4).sort((a, b) => b.d - a.d), cuts = [0];
-    for (const c of cand) { if (cuts.length >= maxSec) break; if (cuts.every(x => Math.abs(x - c.i) >= minGap) && n - c.i >= minGap) cuts.push(c.i); }
+    for (const c0 of cand) {
+      if (cuts.length >= maxSec) break;
+      let ci = c0.i;                                     // ห้ามตัดกลางรายการ → ถอยไปก่อนประโยคนำของรายการ หรือเลื่อนไปหลังรายการ
+      if (sents[ci] && sents[ci].li) { let a = ci; while (a > 0 && sents[a].li) a--; let b = ci; while (b < n && sents[b].li) b++; ci = (ci - a <= b - ci) ? a : b; }
+      if (ci > 0 && ci < n && cuts.every(x => Math.abs(x - ci) >= minGap) && n - ci >= minGap) cuts.push(ci);
+    }
     return cuts.sort((a, b) => a - b);
   }
 
@@ -7234,13 +7351,38 @@ function StudyEngine() {
     opts = opts || {};
     const t0 = Date.now();
     const text = normalize(rawText);
-    const blocks = parse(text);
+    let blocks = parse(text);
+    /* ภาษาพูด → ภาษาสรุป (ใช้ได้ทุกวิชา): ตัดคำทักทาย/คำเกริ่น/คำลงท้าย • “มาดูเรื่อง X” = หัวข้อใหม่ • “อันนี้ออกสอบ” = จุดเน้นของประโยคก่อนหน้า */
+    let talkTitle = '';
+    {
+      const hasHead = blocks.some(b => b.t === 'h' && !b.soft), xb = []; let prevU = null;
+      blocks.forEach(b => {
+        if (b.t === 'li') {
+          const t = polish(b.text);
+          if (!t || isMeta(t)) { if (prevU) prevU.key = true; return; }
+          b.text = t; prevU = null; xb.push(b); return;
+        }
+        if (b.t !== 'p') { xb.push(b); return; }
+        let cur = null;
+        talk(b.text, prevU).forEach(u => {
+          if (u.topic) {
+            if (u.today && !talkTitle) { talkTitle = u.topic; return; }
+            xb.push({ t: 'h', lv: hasHead ? 3 : 2, text: u.topic, ref: b.ref, src: b.src, soft: hasHead, topic: true }); cur = null; return;
+          }
+          if (!cur) { cur = { t: 'p', text: '', ref: b.ref, src: b.src, units: [] }; xb.push(cur); }
+          cur.units.push(u); prevU = u;
+        });
+        if (cur) { cur.text = cur.units.map(u => u.text).join(' '); if (b.intro) cur.intro = true; }
+      });
+      blocks = xb;
+    }
     /* หัวเรื่อง */
     const hs = blocks.filter(b => b.t === 'h');
     let title = '';
-    const top = hs.filter(b => b.lv <= 2 && !b.soft);
+    const top = hs.filter(b => b.lv <= 2 && !b.soft && !b.topic);
     if (top.length && blocks.indexOf(top[0]) < 6) title = top[0].text;
-    if (!title) { const f = blocks.find(b => b.t === 'p' || b.t === 'h'); if (f && f.text.length <= 70 && !/[.!?]$/.test(f.text)) title = f.text; }
+    if (!title && talkTitle) title = talkTitle;
+    if (!title) { const f = blocks.find(b => b.t === 'p' || b.t === 'h'); if (f && f.text.length <= 70 && !/[.!?]$/.test(f.text) && !f.units) title = f.text; }
     if (!title) title = opts.name || 'สรุปบทเรียน';
     title = title.replace(/^#+\s*/, '').slice(0, 90);
     /* ระดับหัวข้อที่ใช้แบ่งส่วน */
@@ -7266,12 +7408,12 @@ function StudyEngine() {
       if (sec < 0 || pendSrc) { newSec(pendSrc, b.ref, 0, b.src); pendSrc = ''; }
       if (b.t === 'table') { b.sec = sec; b.secTitle = sections[sec].title; return; }
       if (b.t === 'li') liIdx++; else liIdx = 0;
-      const parts = b.t === 'li' && b.text.length < 260 ? [b.text] : sentences(b.text);
-      parts.forEach((p, k) => {
-        const s = { i: sents.length, text: p, ref: b.ref || '', src: b.src || '', sec, sub, li: b.t === 'li', mark: b.t === 'li' ? b.mark : '', liIdx: b.t === 'li' ? liIdx : 0, intro: b.t === 'li' && intro ? intro : '', lead: k === 0 && b.t === 'p' };
+      const parts = b.units ? b.units : b.t === 'li' && b.text.length < 260 ? [{ text: b.text }] : sentences(b.text).map(x => ({ text: polish(x) || x }));
+      parts.forEach((u, k) => {
+        const s = { i: sents.length, text: u.text, ref: b.ref || '', src: b.src || '', sec, sub, li: b.t === 'li', mark: b.t === 'li' ? b.mark : '', liIdx: b.t === 'li' ? liIdx : 0, intro: b.t === 'li' && intro ? intro : '', lead: k === 0 && b.t === 'p', emph: !!u.key, u };
         sents.push(s);
       });
-      if (b.intro) intro = b.text.replace(/[:：]$/, '');
+      if (b.intro) intro = (b.units ? b.units[b.units.length - 1].text : b.text).replace(/[:：]$/, '');
       else if (b.t !== 'li') intro = null;
     });
     /* ไม่มีหัวข้อ → แบ่งตามความต่อเนื่องของเนื้อหา */
@@ -7316,12 +7458,14 @@ function StudyEngine() {
       if (s.def || RX.def.test(t)) tags.push('def');
       if (RX.exc.test(t)) tags.push('exc');
       if (RX.rule.test(t)) tags.push('rule');
-      if (RX.step.test(t) || (s.li && /[\d๐-๙]/.test(s.mark))) tags.push('step');
+      if (RX.step.test(t) || (s.li && /[\d๐-๙]/.test(s.mark) && !/ปัจจัย|องค์ประกอบ|ประเภท|ลักษณะ|สาเหตุ|ข้อดี|ข้อเสีย|ประโยชน์|หลักการ|เงื่อนไข|ชนิด|ตัวอย่าง|คุณสมบัติ|หน้าที่|ผลกระทบ|ความสำคัญ|ปัญหา|factor|type|feature/i.test(s.intro || ''))) tags.push('step');
       NUM_RE.lastIndex = 0; const hasNum = NUM_RE.test(plain); NUM_RE.lastIndex = 0;
       if (hasNum) tags.push('num');
       if (FORMULA.test(plain) && /[A-Za-z\d]/.test(plain)) tags.push('formula');
-      if (RX.key.test(t)) tags.push('key');
+      if (RX.key.test(t) || s.emph) tags.push('key');
       if (RX.cmp.test(t)) tags.push('cmp');
+      if (RX.ex.test(plain)) tags.push('ex');
+      if (RX.cause.test(t)) tags.push('cause');
       s.tags = tags;
     });
     sents.forEach(s => {
@@ -7335,8 +7479,10 @@ function StudyEngine() {
       if (T.includes('step')) sc += 0.12;
       if (T.includes('num')) sc += 0.2;
       if (T.includes('formula')) sc += 0.2;
-      if (T.includes('key')) sc += 0.32;
+      if (T.includes('key')) sc += s.emph ? 0.45 : 0.32;
       if (T.includes('cmp')) sc += 0.12;
+      if (T.includes('ex')) sc += 0.1;
+      if (T.includes('cause')) sc += 0.1;
       if (len < 22) sc *= 0.55; else if (len > 380) sc *= 0.72;
       if (s.noise) sc *= 0.15;
       s.score = +sc.toFixed(4);
@@ -7355,7 +7501,7 @@ function StudyEngine() {
     const model = {
       v: 1, title, auto, srcCount,
       sections: sections.map(x => ({ title: x.title, ref: x.ref, subs: x.subs.slice(0, 12), auto: !!x.auto })),
-      sents: sents.map(s => ({ i: s.i, text: s.text, ref: s.ref, src: s.src, sec: s.sec, sub: s.sub, li: s.li, mark: s.mark, score: s.score, cat: s.cat, tags: s.tags, noise: s.noise, pos: s.pos, toks: s.runs.flat().filter(isContent).slice(0, 40), grams: (s.grams || []).filter(g => kwW.has(g)) })),
+      sents: sents.map(s => ({ i: s.i, text: s.text, ref: s.ref, src: s.src, sec: s.sec, sub: s.sub, li: s.li, mark: s.mark, intro: s.intro || '', liIdx: s.liIdx, emph: !!s.emph, score: s.score, cat: s.cat, tags: s.tags, noise: s.noise, pos: s.pos, toks: s.runs.flat().filter(isContent).slice(0, 40), grams: (s.grams || []).filter(g => kwW.has(g)) })),
       defs, lists: lists.filter(l => l.items.length >= 2), keywords: kws, tables: tbl,
       stats: { chars: text.length, words: sents.reduce((a, s) => a + s.nTok, 0), sents: sents.length, sections: sections.length, ms: 0 }
     };
@@ -7364,16 +7510,81 @@ function StudyEngine() {
   }
 
   /* =====================================================================
+     ย่อแบบ “ประโยคสมบูรณ์” — ไม่ตัดกลางคำ/กลางประโยค ไม่มี “…” เด็ดขาด
+     ตัดได้เฉพาะส่วนขยายท้ายประโยค (ตัวอย่าง วงเล็บ ซึ่ง/โดย/เพื่อ/เพราะ …) และไม่ตัดข้อยกเว้น/เลขมาตรา/ตัวเลขทิ้ง
+     ถ้าหาจุดตัดที่ยังได้ใจความครบไม่ได้ → คืนทั้งประโยค (ยาวดีกว่าขาด)
+     ===================================================================== */
+  const EX_TAIL = /(?:\s+|^)(?:ตัวอย่างเช่น|ยกตัวอย่างเช่น|ยกตัวอย่าง|เช่น|อาทิเช่น|อาทิ|for example|e\.g\.)\s.*$/i;
+  const CUT_BEFORE = /^(?:ซึ่ง(?!เป็นโมฆ)|โดย(?!ชอบ|ตรง|สุจริต|ไม่)|เพื่อ(?:ให้)?|เช่น|อาทิ|ตัวอย่าง|กล่าวคือ|ทั้งนี้|นอกจากนี้|อีกทั้ง|รวมถึง|รวมทั้ง|ตลอดจน|เพราะ|เนื่องจาก|ด้วยเหตุนี้|อันเป็น|เป็นต้น|ทำให้|ส่งผลให้|นั่นคือ|หรือที่เรียกว่า|which|because|for example|such as|including)/i;
+  const NO_CUT_BEFORE = /^(?:เว้นแต่|ยกเว้น|แต่(?!ละ)|อย่างไรก็ตาม|อย่างไรก็ดี|มิฉะนั้น|ตาม(?:มาตรา|ประมวล|พ\.ร\.บ|กฎหมาย|ข้อ)|มาตรา|ภายใน|ไม่เกิน|ไม่น้อยกว่า|นับแต่|unless|except)/i;
+  const DONE_END = /(?:ได้|แล้ว|ไม่ได้|ก็ได้|เป็นโมฆะ|เป็นโมฆียะ|สมบูรณ์|ทันที|เท่านั้น|เสมอ|ด้วย|(?:มาตรา|ม\.)\s*[\d๐-๙]+(?:\/[\d๐-๙]+)?(?:\s*(?:วรรค\S+|\([\d๐-๙]+\)))*|[\d๐-๙]+\s*\S{0,8}|[)”"’.!?])$/;
+  function compress(t, max, o) {
+    o = o || {};
+    let u = String(t || '').replace(BULLET_RE, '$2').replace(LEAD_JUNK, '').replace(/\s+/g, ' ').trim();
+    if (!max || u.length <= max) return u;
+    if (o.ex !== false) { const v = u.replace(EX_TAIL, '').trim(); if (v.length >= 20 && v.length < u.length && !CONT_END.test(v)) u = v; }
+    if (u.length > max) { const v = u.replace(/\s*\((?![^)]*(?:มาตรา|ม\.|ฎีกา|[\d๐-๙]))[^()]{3,}\)/g, '').replace(/\s+/g, ' ').trim(); if (v.length >= 20) u = v; }
+    if (u.length <= max) return u;
+    const lim = max * (o.slack || 1.2); let best = -1;
+    for (let i = u.indexOf(' '); i > 0; i = u.indexOf(' ', i + 1)) {
+      const left = u.slice(0, i).replace(/[,;:]+$/, '').trim(), right = u.slice(i + 1).trim();
+      if (left.length > lim) break;
+      if (left.length < Math.min(20, max * 0.35) || CONT_END.test(left) || NO_CUT_BEFORE.test(right)) continue;
+      if (CUT_BEFORE.test(right) || (/[,;]$/.test(u.slice(0, i)) && !IS_TH.test(right[0])) || (DONE_END.test(left) && !CONT_START.test(right))) best = i;
+    }
+    return best > 0 ? u.slice(0, best).replace(/[\s,;:(–-]+$/, '').trim() : u;
+  }
+  /* หลัก + ข้อยกเว้น */
+  const EXC_SPLIT = /^(.{12,}?)\s*((?:เว้นแต่|ยกเว้น(?:แต่)?|แต่ทั้งนี้|อย่างไรก็ตาม|อย่างไรก็ดี|แต่ถ้า|แต่หาก|unless|except(?: when| if)?)\s*.{4,})$/i;
+  function splitExc(t) { const m = String(t || '').match(EXC_SPLIT); if (!m || CONT_END.test(m[1].trim())) return null; return { main: m[1].trim().replace(/[,;]$/, ''), exc: m[2].trim() }; }
+  /* เงื่อนไข → ผล  (ถ้า/หาก/เมื่อ/กรณีที่ X  →  Y) */
+  const COND_CONT = /^(?:และ|หรือ|ของ|ใน|ที่|ซึ่ง|ตาม|โดย|ภายใน|แก่|กับ|ต่อ|จาก|เพื่อ|ไม่|มิ|ได้|แล้ว|นั้น|นี้|ด้วย|เกิน|กว่า|[\d๐-๙(])/;
+  function splitCond(t) {
+    const m = String(t || '').replace(LABEL_RE, '').match(/^(ถ้า|หาก|เมื่อ|ในกรณีที่|กรณีที่|if|when)\s*(.+)$/i); if (!m) return null;
+    const rest = m[2];
+    for (let i = rest.indexOf(' '); i > 0; i = rest.indexOf(' ', i + 1)) {
+      const a = rest.slice(0, i).trim(), b = rest.slice(i + 1).trim();
+      if (a.length < 6) continue; if (a.length > 140) break;
+      if (CONT_END.test(a) || COND_CONT.test(b) || b.length < 8) continue;
+      return { if: m[1] + a, then: b };
+    }
+    return null;
+  }
+  /* เหตุ → ผล (ใช้ได้ทุกวิชา: วิทยาศาสตร์ เศรษฐศาสตร์ ประวัติศาสตร์ …) */
+  const LABEL_RE = /^(?:ข้อยกเว้น|ข้อควรระวัง|ข้อสังเกต|หมายเหตุ|จำไว้ว่า|สรุป)\s*[:：]\s*/;
+  function splitCause(t) {
+    t = String(t || '').replace(LABEL_RE, '');
+    let m = t.match(/^(.{8,140}?)\s*(ทำให้|ส่งผลให้|เป็นผลให้|มีผลให้|ก่อให้เกิด|นำไปสู่)\s*(.{6,})$/);
+    if (m && !CONT_END.test(m[1])) return { q: `${m[1].trim()} ส่งผลอย่างไร?`, a: `${m[2]}${m[3].trim()}` };
+    m = t.match(/^(.{10,160}?)\s*(?:เพราะ(?:ว่า)?|เนื่องจาก)\s*(.{6,})$/);
+    if (m && !CONT_END.test(m[1]) && !/^(?:เพราะ|เนื่องจาก)/.test(t)) return { q: `เพราะเหตุใด${/^[A-Za-z]/.test(m[1]) ? ' ' : ''}${m[1].trim()}?`, a: `เพราะ${m[2].trim()}` };
+    return null;
+  }
+  /* ข้อความสั้นสำหรับ Mind Map / ชีท — สั้นแต่ยังได้ใจความครบในตัว */
+  function headline(s, max) {
+    max = max || 70;
+    const d = s.def;
+    if (d && d.term && d.def) return d.items && d.items.length > 1 ? `${d.term}: ${d.items.length} ${/ขั้น/.test(d.verb || '') ? 'ขั้นตอน' : 'ประการ'}` : `${d.term} = ${compress(d.def, max, { slack: 1.3 })}`;
+    const x = splitExc(s.text); if (x) return compress(x.main, max, { slack: 1.3 });
+    return compress(s.text, max, { slack: 1.3 });
+  }
+  function gist(t, max) { return compress(t, max || 90); }      // ชื่อเดิม (มุมมองเรียกใช้) — ตอนนี้ไม่ตัดกลางประโยคแล้ว
+
+  /* =====================================================================
      build — เลือกประโยคตามระดับความยาว แล้วจัดเป็นผลลัพธ์สำหรับทุกมุมมอง (เร็ว: เรียกซ้ำได้ทันที)
+     30% = แก่นล้วน (ย่อส่วนขยาย/ตัวอย่าง) • 50% = หลัก + เงื่อนไข + ข้อยกเว้น • 80% = ครบทุกแง่มุม รวมตัวอย่าง/กรณีศึกษา ประโยคเต็ม
      ===================================================================== */
   function jacc(a, b) { if (!a.length || !b.length) return 0; const A = new Set(a); let n = 0; const B = new Set(b); B.forEach(x => { if (A.has(x)) n++; }); return n / (A.size + B.size - n); }
+  const LVOF = r => r < 0.4 ? 0 : r < 0.7 ? 1 : 2;
+  function shapeText(t, lv) { return lv === 2 ? t : compress(t, lv === 0 ? 170 : 280, { ex: lv === 0 }); }
   function build(model, ratio) {
     ratio = Math.max(0.1, Math.min(1, ratio || 0.5));
-    const S = model.sents, cand = S.filter(s => !s.noise);
-    const k = Math.min(cand.length, Math.max(Math.min(3, cand.length), Math.round(cand.length * ratio)));
+    const lv = LVOF(ratio), S = model.sents, cand = S.filter(s => !s.noise);
+    const adj = s => s.score + (lv === 0 ? ((s.tags.includes('ex') && !s.tags.includes('key') ? -0.2 : 0) + (s.cat === 'detail' ? -0.08 : 0)) : lv === 2 && s.tags.includes('ex') ? 0.1 : 0);
+    const k = Math.min(cand.length, Math.max(Math.min(3, cand.length), Math.round(cand.length * (lv === 2 ? 0.92 : ratio))));
     /* 1) ครอบคลุมทุกหัวข้อ: ประโยคดีที่สุดของแต่ละหัวข้อก่อน  2) ที่เหลือเรียงตามคะแนน  3) ตัดประโยคซ้ำความหมาย */
-    const bestOf = new Map(); cand.forEach(s => { const b = bestOf.get(s.sec); if (!b || s.score > b.score) bestOf.set(s.sec, s); });
-    const order = Array.from(bestOf.values()).sort((a, b) => b.score - a.score).concat(cand.slice().sort((a, b) => b.score - a.score));
+    const bestOf = new Map(); cand.forEach(s => { const b = bestOf.get(s.sec); if (!b || adj(s) > adj(b)) bestOf.set(s.sec, s); });
+    const order = Array.from(bestOf.values()).sort((a, b) => adj(b) - adj(a)).concat(cand.slice().sort((a, b) => adj(b) - adj(a)));
     const picked = new Set(), bySec = new Map(), all = [];
     for (const s of order) {
       if (picked.size >= k) break; if (picked.has(s.i)) continue;
@@ -7382,54 +7593,72 @@ function StudyEngine() {
       if (all.some(o => jacc(o.toks, s.toks) >= 0.85)) continue;      // ประโยคเดียวกันที่ซ้ำข้ามหน้า/ข้ามไฟล์
       picked.add(s.i); same.push(s); bySec.set(s.sec, same); all.push(s);
     }
-    const P = S.filter(s => picked.has(s.i));
-    /* หัวข้อ + กลุ่มประเภท */
+    /* จุดเน้นที่อาจารย์ย้ำ/มักออกสอบ/ข้อควรระวัง → เก็บเสมอทุกระดับ (ไม่เกิน 1/3 ของเนื้อหา) */
+    cand.filter(s => s.tags.includes('key') && !picked.has(s.i)).sort((a, b) => adj(b) - adj(a)).slice(0, Math.max(2, Math.round(cand.length / 3))).forEach(s => picked.add(s.i));
+    /* รายการลำดับขั้น/องค์ประกอบที่มีประโยคนำ → ถ้าเลือกข้อหนึ่ง ให้ได้ครบทั้งชุด (ระดับ 50% ขึ้นไป) */
+    /* ลำดับขั้นตอน (≤ 6 ข้อ) คือโครงสร้างหลักของเรื่อง → เก็บทุกระดับ */
+    S.filter(s => s.li && s.intro && !s.noise && s.tags.includes('step') && S.filter(o => o.intro === s.intro).length <= 6).forEach(s => picked.add(s.i));
+    S.filter(s => picked.has(s.i) && s.li && s.intro && (lv >= 1 || S.filter(o => o.intro === s.intro).length <= 6)).forEach(s => S.forEach(o => { if (o.li && o.intro === s.intro && o.sec === s.sec && !o.noise) picked.add(o.i); }));
+    /* สำเนาสำหรับแสดงผล: ข้อความปรับตามระดับ (ไม่แก้ต้นฉบับ — สลับระดับได้ทันที) */
+    const P = S.filter(s => picked.has(s.i)).map(s => Object.assign({}, s, { full: s.text, text: shapeText(s.text, lv) }));
+    /* หัวข้อ + กลุ่มประเภท + คำสำคัญประจำหัวข้อ + ความเชื่อมโยงระหว่างหัวข้อ */
+    const kwW = new Map(model.keywords.map(x => [x.term, x.w])), titleL = String(model.title || '').toLowerCase();
+    const secKw = model.sections.map((x, si) => {
+      const c = new Map(); S.filter(s => s.sec === si).forEach(s => (s.grams || []).forEach(g => { if (kwW.has(g) && !titleL.includes(g)) c.set(g, (c.get(g) || 0) + kwW.get(g)); }));
+      return Array.from(c.entries()).sort((a, b) => b[1] - a[1]).map(e => e[0]).filter((g, i, arr) => !arr.slice(0, i).some(o => o.includes(g) || g.includes(o))).slice(0, 6);
+    });
     const sections = model.sections.map((x, si) => {
-      const g = { def: [], rule: [], exc: [], step: [], num: [], detail: [] };
-      P.filter(s => s.sec === si).forEach(s => g[s.cat].push(s));
-      const all = P.filter(s => s.sec === si);
-      return { i: si, title: x.title, ref: x.ref, auto: x.auto, subs: x.subs, groups: g, sents: all, score: all.reduce((a, s) => a + s.score, 0) };
+      const g = { def: [], rule: [], exc: [], step: [], ex: [], num: [], detail: [] };
+      const mine = P.filter(s => s.sec === si); mine.forEach(s => (g[s.cat] || g.detail).push(s));
+      return { i: si, title: x.title, ref: x.ref, auto: x.auto, subs: x.subs, groups: g, sents: mine, score: mine.reduce((a, s) => a + s.score, 0), keys: secKw[si].filter(t => !String(x.title || '').toLowerCase().includes(t)).slice(0, lv === 0 ? 3 : 5), links: [] };
     }).filter(x => x.sents.length);
-    /* ภาพรวม */
-    const ov = P.filter(s => s.text.length >= 30 && s.text.length <= 260).sort((a, b) => (b.score + (b.pos === 0 ? 0.2 : 0) + (b.tags.includes('key') ? 0.15 : 0)) - (a.score + (a.pos === 0 ? 0.2 : 0) + (a.tags.includes('key') ? 0.15 : 0)));
-    const overview = [], usedSec = new Set();
-    for (const s of ov) { if (overview.length >= (ratio < 0.4 ? 3 : ratio < 0.7 ? 4 : 5)) break; if (usedSec.has(s.sec) && usedSec.size < sections.length) continue; usedSec.add(s.sec); overview.push(s); }
-    overview.sort((a, b) => a.i - b.i);
+    sections.forEach(a => sections.forEach(b => {
+      if (a === b || a.links.length >= 2) return;
+      const via = secKw[a.i].slice(0, 5).find(t => secKw[b.i].slice(0, 6).includes(t));
+      if (via) a.links.push({ n: sections.indexOf(b) + 1, title: b.title, via });
+    }));
+    /* ภาพรวม: ประโยคสังเคราะห์ “แผนที่บทเรียน” + ใจความหลักของแต่ละหัวข้อ */
+    const overview = [];
+    const named = sections.filter(x => x.title && !/^ส่วนที่ \d+$/.test(x.title));
+    if (named.length >= 2) overview.push({ i: -1, synth: true, text: `เนื้อหาแบ่งเป็น ${named.length} ประเด็นหลัก ได้แก่ ${named.map((x, n) => `(${n + 1}) ${x.title}`).join(' ')}`, tags: [], ref: '' });
+    const ov = P.filter(s => s.text.length >= 30 && s.text.length <= 300).sort((a, b) => (adj(b) + (b.pos === 0 ? 0.2 : 0) + (b.tags.includes('key') ? 0.15 : 0) + (b.def ? 0.1 : 0)) - (adj(a) + (a.pos === 0 ? 0.2 : 0) + (a.tags.includes('key') ? 0.15 : 0) + (a.def ? 0.1 : 0)));
+    const usedSec = new Set(), nOv = lv === 0 ? 3 : lv === 1 ? 4 : 6, ovS = [];
+    for (const s of ov) { if (ovS.length >= nOv) break; if (usedSec.has(s.sec) && usedSec.size < sections.length) continue; usedSec.add(s.sec); ovS.push(s); }
+    ovS.sort((a, b) => a.i - b.i).forEach(s => overview.push(Object.assign({}, s, { text: compress(s.full, lv === 2 ? 220 : 170, { ex: true }) })));
     /* จุดเน้นออกสอบ */
-    const fW = s => s.score + (s.tags.includes('key') ? 0.5 : 0) + (s.tags.includes('exc') ? 0.35 : 0) + (s.tags.includes('rule') ? 0.15 : 0) + (s.tags.includes('num') ? 0.15 : 0);
-    const focus = P.filter(s => ['key', 'exc', 'rule', 'num', 'formula'].some(t => s.tags.includes(t))).sort((a, b) => fW(b) - fW(a)).slice(0, ratio < 0.4 ? 6 : ratio < 0.7 ? 9 : 14).sort((a, b) => a.i - b.i);
+    const fW = s => adj(s) + (s.tags.includes('key') ? 0.5 : 0) + (s.emph ? 0.3 : 0) + (s.tags.includes('exc') ? 0.35 : 0) + (s.tags.includes('rule') ? 0.15 : 0) + (s.tags.includes('num') ? 0.15 : 0);
+    const focus = P.filter(s => ['key', 'exc', 'rule', 'num', 'formula'].some(t => s.tags.includes(t))).sort((a, b) => fW(b) - fW(a)).slice(0, lv === 0 ? 6 : lv === 1 ? 10 : 16).sort((a, b) => a.i - b.i);
     /* คำสำคัญ / นิยาม */
-    const keywords = model.keywords.slice(0, ratio < 0.4 ? 12 : ratio < 0.7 ? 18 : 28);
+    const keywords = model.keywords.slice(0, lv === 0 ? 12 : lv === 1 ? 18 : 28);
     const dAll = model.defs.slice().sort((a, b) => (S[b.sid].score - S[a.sid].score));
     const nd = Math.max(Math.min(dAll.length, 5), Math.round(dAll.length * Math.min(1, ratio + 0.2)));
     const defIds = new Set(dAll.slice(0, nd).map(d => d.sid));
-    const defs = model.defs.filter(d => defIds.has(d.sid));
+    const defs = model.defs.filter(d => defIds.has(d.sid)).map(d => Object.assign({}, d, { def: shapeText(d.def, lv) }));
     /* ตัวเลข / สูตร */
     const numbers = [];
     P.forEach(s => {
       if (!s.tags.includes('num') && !s.tags.includes('formula')) return;
       NUM_RE.lastIndex = 0; const spans = []; let m;
-      while ((m = NUM_RE.exec(s.text))) { if (m[0].trim().length > 1) spans.push(m[0].trim()); if (spans.length > 3) break; }
+      while ((m = NUM_RE.exec(s.full))) { const v = m[0].trim(); if (v.length > 1 && !spans.includes(v)) spans.push(v); if (spans.length > 3) break; }
       numbers.push({ sid: s.i, text: s.text, spans, formula: s.tags.includes('formula'), ref: s.ref });
     });
-    /* โจทย์ปิดคำ (Active Recall) */
+    /* โจทย์ปิดคำ (Active Recall) — ใช้ประโยคเต็ม คำตอบต้องอยู่ในประโยคเสมอ */
     const kwList = model.keywords.map(x => x.term).sort((a, b) => b.length - a.length);
-    const clozes = [];
-    const nCloze = ratio < 0.4 ? 8 : ratio < 0.7 ? 12 : 20;
-    const clozeOrder = P.slice().sort((a, b) => (b.score + (b.def ? 0.3 : 0) + (b.tags.includes('num') ? 0.2 : 0)) - (a.score + (a.def ? 0.3 : 0) + (a.tags.includes('num') ? 0.2 : 0)));
+    const clozes = [], nCloze = lv === 0 ? 8 : lv === 1 ? 12 : 20;
+    const clozeOrder = S.filter(s => picked.has(s.i)).sort((a, b) => (b.score + (b.def ? 0.3 : 0) + (b.tags.includes('num') ? 0.2 : 0)) - (a.score + (a.def ? 0.3 : 0) + (a.tags.includes('num') ? 0.2 : 0)));
     const ansN = new Map();
     for (const s of clozeOrder) {
       if (clozes.length >= nCloze) break;
       const c = makeCloze(s, model, kwList, ansN); if (!c) continue;
-      const k = c.answer.toLowerCase(); if ((ansN.get(k) || 0) >= 2) continue;
-      ansN.set(k, (ansN.get(k) || 0) + 1); clozes.push(c);
+      const kk = c.answer.toLowerCase(); if ((ansN.get(kk) || 0) >= 2) continue;
+      ansN.set(kk, (ansN.get(kk) || 0) + 1); clozes.push(c);
     }
     clozes.sort((a, b) => a.sid - b.sid);
     /* แฟลชการ์ด */
-    const cards = makeCards(model, P, sections, defs, clozes, ratio);
+    const cards = makeCards(model, P, sections, defs, clozes, lv);
     const tablesOut = model.tables.filter(t => sections.some(x => x.i === t.sec) || t.kind === 'native');
     return {
-      title: model.title, ratio, auto: model.auto, srcCount: model.srcCount,
+      title: model.title, ratio, lv, auto: model.auto, srcCount: model.srcCount,
       stats: Object.assign({}, model.stats, { picked: P.length, cand: cand.length }),
       keywords, overview, sections, focus, defs, numbers, clozes, cards, tables: tablesOut, lists: model.lists
     };
@@ -7444,44 +7673,64 @@ function StudyEngine() {
     if (!ans) { NUM_RE.lastIndex = 0; const m = NUM_RE.exec(t); NUM_RE.lastIndex = 0; if (m && m[0].trim().length >= 2) { ans = m[0].trim(); at = t.indexOf(ans, m.index); } }
     if (!ans) {
       const lt = t.toLowerCase();
-      const best = s.grams.map(g => ({ g, w: ((model.keywords.find(k => k.term === g) || {}).w || 0) / (1 + (used.get(g) || 0) * 2) })).filter(x => x.g.length >= 2 && x.g.length < t.length * 0.45).sort((a, b) => b.w - a.w || b.g.length - a.g.length)[0];
-      const cand = best ? best.g : kwList.find(k => lt.includes(k) && k.length < t.length * 0.45);
-      if (cand) { at = lt.indexOf(cand); if (at >= 0) ans = t.substr(at, cand.length); }
+      const list = s.grams.map(g => ({ g, w: ((model.keywords.find(k => k.term === g) || {}).w || 0) / (1 + (used.get(g) || 0) * 2) })).filter(x => x.g.length >= 2 && x.g.length < t.length * 0.45).sort((a, b) => b.w - a.w || b.g.length - a.g.length).map(x => x.g)
+        .concat(kwList.filter(k => lt.includes(k) && k.length < t.length * 0.45));
+      /* คำตอบต้องเป็นคำ/วลีที่ “ยืนได้เอง” — ไม่ใช่คำทั่วไปสั้น ๆ ที่ติดกับคำอื่น (สินค้า|กิฟเฟน, ถ้า|ราคา) หรือคำแรกของบรรทัดรายการ */
+      for (const cand of list) {
+        const p = lt.indexOf(cand); if (p < 0) continue;
+        const pre = t[p - 1] || ' ', post = t[p + cand.length] || ' ';
+        if (s.li && p === 0 && t.length < 70) continue;
+        if (IS_TH.test(cand) && ((cand.length <= 6 && IS_TH.test(post)) || (cand.length <= 5 && (IS_TH.test(pre) || IS_TH.test(post))) || (cand.length <= 7 && IS_TH.test(pre) && IS_TH.test(post)))) continue;
+        at = p; ans = t.substr(p, cand.length); break;
+      }
     }
     if (!ans || at < 0 || t.length < 20) return null;
+    /* คำทับศัพท์ที่ตัวตัดคำแยกผิด (ไม|โทคอนเดรีย) → ขยายคำตอบให้เต็มคำ ไม่เว้นช่องว่างกลางคำ */
+    if (SEG_W && IS_TH.test(ans)) {
+      const tk = Array.from(SEG_W.segment(t), x => ({ i: x.index, w: x.segment }));
+      const small = x => x && x.w.length <= 2 && IS_TH.test(x.w) && !STOP.has(x.w) && !/\s/.test(x.w);
+      let a = at, b = at + ans.length;
+      for (let g = 0; g < 3; g++) { const p = tk.find(x => x.i + x.w.length === a); if (small(p)) a = p.i; else break; }
+      for (let g = 0; g < 3; g++) { const n = tk.find(x => x.i === b); if (small(n)) b = n.i + n.w.length; else break; }
+      if (!tk.some(x => x.i === a) && a > 0) return null;
+      at = a; ans = t.slice(a, b);
+    }
     return { sid: s.i, before: t.slice(0, at), answer: ans, after: t.slice(at + ans.length), ref: s.ref, sec: s.sec };
   }
-  function makeCards(model, P, sections, defs, clozes, ratio) {
+  /* แฟลชการ์ดเชิงลึก: นิยาม • องค์ประกอบ • ข้อยกเว้น • เงื่อนไข→ผล • เหตุ→ผล • เปรียบเทียบ • หลักเกณฑ์ • ขั้นตอน • เติมคำ
+     คละประเภทแบบวนรอบ (ไม่ให้มีแต่การ์ดนิยาม) • คำตอบเป็นประโยคเต็มเสมอ */
+  function makeCards(model, P, sections, defs, clozes, lv) {
     const cards = [], seen = new Set();
-    const add = c => { const k = (c.q + '|' + c.a).toLowerCase().slice(0, 160); if (seen.has(k)) return; seen.add(k); c.id = 'c' + cards.length + '_' + (c.q.length + c.a.length); cards.push(c); };
+    const add = c => { if (!c.q || !c.a) return; const k = (c.q + '|' + c.a).toLowerCase().slice(0, 160); if (seen.has(k)) return; seen.add(k); cards.push(c); };
     const secT = i => (model.sections[i] || {}).title || '';
     defs.forEach(d => {
       if (d.kind === 'list' && d.items) add({ kind: 'list', q: `“${d.term}” ${/แบ่ง|จำแนก/.test(d.verb || '') ? 'แบ่งออกเป็นอะไรบ้าง' : /ประกอบ|องค์ประกอบ/.test(d.verb || '') ? 'ประกอบด้วยอะไรบ้าง' : 'ได้แก่อะไรบ้าง'}?`, a: d.items.map((x, i) => `${i + 1}. ${x}`).join('\n'), ref: d.ref, sec: secT(d.sec) });
       else add({ kind: 'def', q: /^[A-Za-z]/.test(d.term) ? `What is “${d.term}”? / “${d.term}” หมายถึงอะไร?` : `“${d.term}” หมายถึงอะไร?`, a: d.def, ref: d.ref, sec: secT(d.sec) });
     });
     model.lists.forEach(l => { if (l.items.length >= 2 && l.items.length <= 12) add({ kind: 'list', q: `${l.intro.replace(/(?:มี)?ดังนี้$|ดังต่อไปนี้$/, '').trim()} — มีอะไรบ้าง?`, a: l.items.map((x, i) => `${i + 1}. ${x}`).join('\n'), ref: l.ref, sec: secT(l.sec) }); });
-    clozes.forEach(c => add({ kind: 'cloze', q: `${c.before}＿＿＿＿${c.after}`, a: c.answer, full: c.before + c.answer + c.after, ref: c.ref, sec: secT(c.sec) }));
-    sections.forEach(x => {
-      const r = x.groups.rule.concat(x.groups.exc).slice(0, 3);
-      if (r.length >= 2 && x.title) add({ kind: 'rule', q: `หลักเกณฑ์ / ข้อยกเว้นสำคัญของ “${x.title}” มีอะไรบ้าง?`, a: r.map(s => '• ' + s.text).join('\n'), ref: r[0].ref, sec: x.title });
-      const st = x.groups.step; if (st.length >= 3 && x.title) add({ kind: 'step', q: `ลำดับ / ขั้นตอนของ “${x.title}” เป็นอย่างไร?`, a: st.slice(0, 8).map((s, i) => `${i + 1}. ${s.text.replace(BULLET_RE, '$2')}`).join('\n'), ref: st[0].ref, sec: x.title });
+    P.forEach(s => {
+      const t = s.full || s.text, sec = secT(s.sec);
+      const x = splitExc(t);
+      if (x && x.main.length <= 220) add({ kind: 'exc', q: `หลักทั่วไป: “${x.main}” — มีข้อยกเว้นหรือข้อจำกัดอย่างไร?`, a: x.exc, full: t, ref: s.ref, sec });
+      const c = splitCond(x ? x.main : t);
+      if (c) add({ kind: 'cond', q: `${c.if} — ผลเป็นอย่างไร?`, a: c.then, full: t, ref: s.ref, sec });
+      else if (s.tags.includes('cause')) { const w = splitCause(x ? x.main : t); if (w) add({ kind: 'why', q: w.q, a: w.a, full: t, ref: s.ref, sec }); }
     });
-    model.tables.filter(t => t.kind === 'pair').forEach(t => add({ kind: 'cmp', q: `${t.cols[1]} ต่างจาก ${t.cols[2]} อย่างไร?`, a: t.rows.map(r => `• ${r[0]}: ${r[1] || '—'}  ↔  ${r[2] || '—'}`).join('\n'), ref: t.ref, sec: '' }));
-    const cap = ratio < 0.4 ? 18 : ratio < 0.7 ? 30 : 50;
-    const pr = { def: 0, list: 1, cmp: 2, rule: 3, cloze: 4, step: 5 };
-    return cards.slice().sort((a, b) => pr[a.kind] - pr[b.kind]).slice(0, cap);
+    model.tables.filter(t => t.kind === 'pair').forEach(t => add({ kind: 'cmp', q: `${t.cols[1]} แตกต่างจาก ${t.cols[2]} อย่างไร?`, a: t.rows.map(r => `• ${r[0]}: ${r[1] || '—'}  ↔  ${r[2] || '—'}`).join('\n'), ref: t.ref, sec: '' }));
+    sections.forEach(x => {
+      const r = x.groups.rule.concat(x.groups.exc).slice(0, lv === 2 ? 5 : 3);
+      if (r.length >= 2 && x.title) add({ kind: 'rule', q: `หลักเกณฑ์ / เงื่อนไขสำคัญของ “${x.title}” มีอะไรบ้าง?`, a: r.map(s => '• ' + s.text).join('\n'), ref: r[0].ref, sec: x.title });
+      const st = x.groups.step; if (st.length >= 3 && x.title && !st.every(s => s.intro && model.lists.some(l => l.intro === s.intro))) add({ kind: 'step', q: `ลำดับ / ขั้นตอนของ “${x.title}” เป็นอย่างไร?`, a: st.slice(0, 8).map((s, i) => `${i + 1}. ${s.text.replace(BULLET_RE, '$2')}`).join('\n'), ref: st[0].ref, sec: x.title });
+    });
+    clozes.forEach(c => add({ kind: 'cloze', q: `${c.before}＿＿＿＿${c.after}`, a: c.answer, full: c.before + c.answer + c.after, ref: c.ref, sec: secT(c.sec) }));
+    /* คละประเภท: วนหยิบทีละชนิดตามลำดับความสำคัญ */
+    const cap = lv === 0 ? 16 : lv === 1 ? 30 : 60, kinds = ['def', 'list', 'exc', 'cond', 'cmp', 'why', 'rule', 'step', 'cloze'];
+    const q = kinds.map(k => cards.filter(c => c.kind === k)), out = [];
+    while (out.length < cap && q.some(a => a.length)) q.forEach(a => { if (a.length && out.length < cap) out.push(a.shift()); });
+    out.forEach((c, i) => { c.id = 'c' + i + '_' + (c.q.length + c.a.length); });
+    return out;
   }
-  /* ย่อประโยคให้สั้นพอสำหรับสไลด์/แผนผัง */
-  function gist(t, max) {
-    max = max || 90;
-    t = String(t || '').replace(BULLET_RE, '$2').replace(LEAD_JUNK, '').trim();
-    if (t.length <= max) return t;
-    let cut = t.lastIndexOf(' ', max);
-    if (cut < max * 0.55 && SEG_W) { let acc = 0; for (const x of SEG_W.segment(t)) { if (acc + x.segment.length > max) break; acc += x.segment.length; } cut = acc; }
-    if (cut < max * 0.4) cut = max;
-    return t.slice(0, cut).replace(/[\s,;:(–-]+$/, '') + '…';
-  }
-  return { analyze, build, gist, normalize, sentences, words, fixThai, NUM_SRC, version: 1 };
+  return { analyze, build, gist, compress, headline, splitExc, splitCond, normalize, sentences, words, fixThai, NUM_SRC, version: 2 };
 }
 
 /* =====================================================================
@@ -8183,10 +8432,10 @@ const StudyRun = {
 /* ---------- ค่าคงที่ร่วม ---------- */
 const SX_LV = [{ r: 0.3, t: 'กระชับ', d: '30%' }, { r: 0.5, t: 'ปานกลาง', d: '50%' }, { r: 0.8, t: 'ละเอียดเจาะลึก', d: '80%' }];
 const SX_TABS = [['notes', '📒', 'โน้ตสรุป'], ['slides', '🖥️', 'สไลด์'], ['map', '🧠', 'Mind Map'], ['cards', '🃏', 'แฟลชการ์ด'], ['sheet', '📄', 'ชีทสรุป 1 หน้า']];
-const SX_CAT = { def: ['📘', 'นิยาม / ความหมาย'], rule: ['⚖️', 'หลักเกณฑ์ / เงื่อนไข'], exc: ['🚫', 'ข้อยกเว้น'], step: ['🪜', 'ลำดับ / ขั้นตอน'], num: ['🔢', 'ตัวเลข • ระยะเวลา • สูตร'], detail: ['📌', 'รายละเอียดสำคัญ'] };
-const SX_ORDER = ['def', 'rule', 'exc', 'step', 'num', 'detail'];
+const SX_CAT = { def: ['📘', 'นิยาม / ความหมาย'], rule: ['⚖️', 'หลักการ / หลักเกณฑ์ / เงื่อนไข'], exc: ['🚫', 'ข้อยกเว้น / ข้อจำกัด'], step: ['🪜', 'ลำดับ / ขั้นตอน'], num: ['🔢', 'ตัวเลข • มาตรา • ระยะเวลา • สูตร'], ex: ['💡', 'ตัวอย่าง • กรณีศึกษา • ฎีกา'], detail: ['📌', 'รายละเอียดสำคัญ'] };
+const SX_ORDER = ['def', 'rule', 'exc', 'step', 'num', 'ex', 'detail'];
 const SX_COLORS = ['#2f6fdb', '#0f9d8a', '#7a4fd6', '#e07a1f', '#d1435b', '#1f8fc7', '#5a8f29', '#b8569f', '#c28a00', '#4b5d7a'];
-const SX_KIND = { def: 'นิยาม', list: 'องค์ประกอบ / รายการ', cmp: 'เปรียบเทียบ', rule: 'หลักเกณฑ์', cloze: 'เติมคำ', step: 'ขั้นตอน' };
+const SX_KIND = { def: 'นิยาม', list: 'องค์ประกอบ / รายการ', cmp: 'เปรียบเทียบ', rule: 'หลักเกณฑ์', cloze: 'เติมคำ', step: 'ขั้นตอน', exc: 'ข้อยกเว้น', cond: 'เงื่อนไข → ผล', why: 'เหตุ → ผล', apply: 'ประยุกต์ใช้' };
 const sxDate = () => new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
 const sxChunk = (a, n) => { const out = []; if (a.length > n && a.length <= n + 2) n = Math.ceil(a.length / 2); for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
 const sxHash = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); };
@@ -8226,8 +8475,9 @@ function sxHL(B, M) {
     /* คำที่เคยไฮไลต์แล้ว: จองช่วงไว้เฉย ๆ (ไม่ระบาย) กันไม่ให้คำสั้นกว่าไปไฮไลต์ครึ่งคำข้างใน */
     const once = (t, c) => { const k = t.toLowerCase(), i = find(t); if (i < 0) return false; if (seen.has(k)) { add(i, i + t.length, ''); return false; } if (!add(i, i + t.length, c)) return false; seen.add(k); return true; };
     let n = 0; const max = Math.min(1, o.max == null ? 1 : o.max);
-    for (const t of terms) { if (o.terms === false || n >= 1) { if (seen.has(t.toLowerCase())) once(t); continue; } if (once(t, 'sx-term')) n++; }
-    for (const t of kws) { if (n >= max) { if (seen.has(t.toLowerCase())) once(t); continue; } if (once(t, 'sx-kw')) n++; }
+    const long = t => o.maxLen && t.length > o.maxLen;
+    for (const t of terms) { if (o.terms === false || n >= 1 || long(t)) { if (seen.has(t.toLowerCase())) once(t); continue; } if (once(t, 'sx-term')) n++; }
+    for (const t of kws) { if (n >= max || long(t)) { if (seen.has(t.toLowerCase())) once(t); continue; } if (once(t, 'sx-kw')) n++; }
     if (o.num !== false) { num.lastIndex = 0; let m, g = 0; while ((m = num.exec(text)) && g++ < 12) { const v = m[0].trim(); if (!m[0].length) { num.lastIndex++; continue; } const s = m.index + m[0].indexOf(v); if (v.length >= 2) add(s, s + v.length, 'sx-num'); } }
     marks.sort((a, b) => a[0] - b[0]);
     let out = '', p = 0;
@@ -8252,32 +8502,55 @@ function sxMeta(B) {
    StudyView — 5 มุมมองสำหรับอ่านทบทวน (สลับได้ทันทีโดยไม่ต้องประมวลผลใหม่)
    ===================================================================== */
 const StudyView = {
-  /* ---------- 1) โน้ตสรุปแบบมีโครงสร้าง ---------- */
+  /* ---------- 1) โน้ตสรุปแบบมีโครงสร้าง ----------
+     ภาพรวม → โครงสร้างเนื้อหา → หัวข้อ (คำสำคัญ • ความเชื่อมโยง) → หมวด (นิยาม/หลักการ/ข้อยกเว้น/ขั้นตอน/ตัวเลข/ตัวอย่าง)
+     ทุกบรรทัดเป็นประโยคสมบูรณ์ — ข้อยกเว้น “เว้นแต่ …” แยกเป็นบรรทัดย่อย • เงื่อนไข “ถ้า … ➜ ผล” */
+  noteItem(B, hl, s, c) {
+    const E = StudyRun.E(), d = s.def;
+    let body;
+    if (d && d.kind === 'list' && d.items && d.items.length > 1) body = `<b class="sx-dt">${esc(d.term)}</b> ${esc(d.verb || 'ได้แก่')}<ol class="sx-items">${d.items.map(x => `<li>${hl(x, { max: 1 })}</li>`).join('')}</ol>`;
+    else {
+      const x = c !== 'exc' ? E.splitExc(s.text) : null, k = !x && c !== 'def' ? E.splitCond(s.text) : null;
+      if (x) body = `${hl(x.main)}<div class="sx-xline"><span class="sx-xl">ข้อยกเว้น</span>${hl(x.exc)}</div>`;
+      else if (k) body = `<span class="sx-if">${hl(k.if)}</span> <span class="sx-then" aria-label="ผลคือ">➜</span> ${hl(k.then)}`;
+      else body = hl(s.text);
+    }
+    if (s.detail && s.detail.length) body += `<ul class="sx-det">${s.detail.map(t => `<li>${hl(t, { max: 1 })}</li>`).join('')}</ul>`;
+    return (s.sub ? `<span class="sx-sub">${esc(s.sub)}</span>` : '') + body + sxRef((B.srcCount > 1 && s.src ? s.src + (s.ref ? ' • ' : '') : '') + (s.ref || ''));
+  },
+  secTitle(B, x, n) { return x.title || (B.sections.length > 1 ? 'เนื้อหาส่วนที่ ' + (n + 1) : 'เนื้อหาหลัก'); },
   noteAtoms(B, M, hl) {
     const A = [], add = (cls, html, glue) => A.push({ cls, html, glue: !!glue });
-    add('sx-a-title', `<div class="sx-kick">สรุปบทเรียนเพื่อเตรียมสอบ • ${sxDate()}</div><h1>${esc(B.title)}</h1><div class="sx-meta">${esc(sxMeta(B))}</div>${B.keywords.length ? `<div class="sx-kws"><b>คำสำคัญ:</b> ${B.keywords.slice(0, 14).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` : ''}<div class="sx-legend"><mark class="sx-term">คำที่ถูกนิยาม</mark><mark class="sx-kw">คำสำคัญ</mark><b class="sx-num">ตัวเลข / มาตรา / ระยะเวลา</b></div>`);
-    if (B.overview.length) {
-      add('sx-a-h2 sx-ov-h', '<h2>🎯 ภาพรวม (Executive Overview)</h2>', true);
-      B.overview.forEach((s, i, a) => add('sx-a-ov' + (i === a.length - 1 ? ' last' : ''), `<p>${hl(s.text)}</p>`));
+    add('sx-a-title', `<div class="sx-kick">สรุปบทเรียนเพื่อเตรียมสอบ • ${sxDate()}${B.ai ? ' • <span class="sx-ai-badge">✨ เรียบเรียงด้วย AI</span>' : ''}</div><h1>${esc(B.title)}</h1><div class="sx-meta">${esc(sxMeta(B))}</div>${B.keywords.length ? `<div class="sx-kws"><b>คำสำคัญ:</b> ${B.keywords.slice(0, 14).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` : ''}<div class="sx-legend"><mark class="sx-term">คำที่ถูกนิยาม</mark><mark class="sx-kw">คำสำคัญ</mark><b class="sx-num">ตัวเลข / มาตรา / ระยะเวลา</b></div>`);
+    const outline = B.sections.length >= 2;
+    const ov = B.overview.filter(s => !(outline && s.synth));
+    if (ov.length) {
+      add('sx-a-h2 sx-ov-h', '<h2>🎯 ภาพรวม — แก่นของเรื่อง</h2>', true);
+      ov.forEach((s, i, a) => add('sx-a-ov' + (i === a.length - 1 ? ' last' : ''), `<p>${hl(s.text)}</p>`));
     }
-    const item = s => {
-      const d = s.def;
-      const body = d && d.kind === 'list' && d.items && d.items.length > 1
-        ? `<b class="sx-dt">${esc(d.term)}</b> ${esc(d.verb || 'ได้แก่')}<ol class="sx-items">${d.items.map(x => `<li>${hl(x, { max: 1 })}</li>`).join('')}</ol>`
-        : hl(s.text);
-      return (s.sub ? `<span class="sx-sub">${esc(s.sub)}</span>` : '') + body + sxRef((B.srcCount > 1 && s.src ? s.src + (s.ref ? ' • ' : '') : '') + (s.ref || ''));
-    };
+    if (outline) add('sx-a-outline', `<div class="sx-ol-h">🗂️ โครงสร้างเนื้อหา (${B.sections.length} หัวข้อ)</div><ol>${B.sections.map((x, n) => `<li><b>${esc(this.secTitle(B, x, n))}</b>${x.keys && x.keys.length ? `<span class="sx-ol-k"> — ${x.keys.slice(0, 4).map(esc).join(' • ')}</span>` : ''}</li>`).join('')}</ol>`);
     B.sections.forEach((x, n) => {
-      add('sx-a-h2', `<h2><span class="sx-n">${n + 1}</span><span>${esc(x.title || (B.sections.length > 1 ? 'เนื้อหาส่วนที่ ' + (n + 1) : 'เนื้อหาหลัก'))}</span>${sxRef(x.ref)}</h2>${x.subs && x.subs.length ? `<div class="sx-subs">${x.subs.slice(0, 8).map(esc).join(' • ')}</div>` : ''}`, true);
+      let head = `<h2><span class="sx-n">${n + 1}</span><span>${esc(this.secTitle(B, x, n))}</span>${sxRef(x.ref)}</h2>`;
+      if (x.summary) head += `<p class="sx-sum">${hl(x.summary)}</p>`;
+      const meta = [];
+      if (x.subs && x.subs.length) meta.push(`<span>📑 ${x.subs.slice(0, 8).map(esc).join(' • ')}</span>`);
+      if (x.keys && x.keys.length) meta.push(`<span>🔑 ${x.keys.slice(0, 6).map(k => `<i>${esc(k)}</i>`).join('')}</span>`);
+      if (x.links && x.links.length) meta.push(`<span>🔗 เชื่อมโยงกับ ${x.links.slice(0, 3).map(l => `หัวข้อ ${l.n} “${esc(l.title)}”${l.via ? ` (ผ่านเรื่อง “${esc(l.via)}”)` : ''}`).join(', ')}</span>`);
+      if (meta.length) head += `<div class="sx-secmeta">${meta.join('')}</div>`;
+      add('sx-a-h2', head, true);
       SX_ORDER.forEach(c => {
-        const g = x.groups[c]; if (!g.length) return;
+        const g = x.groups[c]; if (!g || !g.length) return;
         add(`sx-a-h3 sx-c-${c}`, `<h3>${SX_CAT[c][0]} ${SX_CAT[c][1]}</h3>`, true);
-        g.forEach((s, i) => add(`sx-a-li sx-c-${c}` + (i === g.length - 1 ? ' last' : ''), item(s)));
+        g.forEach((s, i) => add(`sx-a-li sx-c-${c}` + (i === g.length - 1 ? ' last' : ''), this.noteItem(B, hl, s, c)));
       });
     });
+    if (B.comparisons && B.comparisons.length) {
+      add('sx-a-h2', '<h2>⚖️ เปรียบเทียบให้เห็นความต่าง</h2>', true);
+      B.comparisons.forEach((t, i, a) => add('sx-a-li sx-c-rule' + (i === a.length - 1 ? ' last' : ''), `<b>${esc(t.a)}</b> ↔ <b>${esc(t.b)}</b>: ${hl(t.text)}`));
+    }
     if (B.focus.length) {
       add('sx-a-h2 sx-focus-h', '<h2>⚠️ จุดเน้นออกสอบบ่อย & ข้อควรระวัง</h2>', true);
-      const tag = s => s.tags.includes('exc') ? '🚫 ข้อยกเว้น' : s.tags.includes('key') ? '⭐ จุดสังเกต' : s.tags.includes('num') || s.tags.includes('formula') ? '🔢 ต้องจำ' : '⚖️ หลักเกณฑ์';
+      const tag = s => s.tags.includes('exc') ? '🚫 ข้อยกเว้น' : s.tags.includes('key') ? '⭐ จุดสังเกต' : s.tags.includes('num') || s.tags.includes('formula') ? '🔢 ต้องจำ' : s.tags.includes('ex') ? '💡 กรณีศึกษา' : '⚖️ หลักการ';
       B.focus.forEach((s, i, a) => add('sx-a-focus' + (i === a.length - 1 ? ' last' : ''), `<span class="sx-tag">${tag(s)}</span>${hl(s.text)}${sxRef(s.ref)}`));
     }
     if (B.tables.length) {
@@ -8302,32 +8575,76 @@ const StudyView = {
     return { el, kind: 'a4', atoms, md: () => StudyOut.mdNotes(B), html: () => StudyOut.htmlNotes(B, M) };
   },
 
-  /* ---------- 2) สไลด์นำเสนอ 16:9 ---------- */
+  /* ---------- 2) สไลด์นำเสนอ 16:9 ----------
+     หนึ่งหัวข้อ = หนึ่งชุดสไลด์ • bullet เป็นประโยคสมบูรณ์ที่กระชับ (ตัดตัวอย่าง/วงเล็บเสริมออก ไม่ตัดกลางประโยค)
+     สไลด์ไหนยาวเกินกรอบแม้ย่อตัวอักษรแล้ว → แบ่งเป็นสไลด์ “(ต่อ)” อัตโนมัติ (ทั้งบนจอและตอนส่งออก) */
+  slideItem(hl, s, c) {
+    const E = StudyRun.E(), d = s.def, ic = c ? `<span class="sl-ic" title="${SX_CAT[c][1]}">${SX_CAT[c][0]}</span>` : '';
+    if (d && d.items && d.items.length > 1) return `${ic}<b>${esc(d.term)}</b> ${esc(d.verb || 'ได้แก่')} ${d.items.map((x, j) => `(${j + 1}) ${hl(E.compress(x, 60), { max: 1 })}`).join(' ')}`;
+    const x = c !== 'exc' ? E.splitExc(s.text) : null;
+    if (x) return `${ic}${hl(E.compress(x.main, 130, { ex: true }), { max: 2 })}<span class="sl-x">🚫 ${hl(E.compress(x.exc, 110, { ex: true }), { max: 1 })}</span>`;
+    const k = c !== 'def' ? E.splitCond(s.text) : null;
+    if (k && s.text.length > 60) return `${ic}<span class="sx-if">${hl(E.compress(k.if, 90), { max: 1 })}</span> ➜ ${hl(E.compress(k.then, 110, { ex: true }), { max: 1 })}`;
+    return ic + hl(E.compress(s.text, 150, { ex: true }), { max: 2 });
+  },
   slideList(B, M) {
     const E = StudyRun.E(), hl = sxHL(B, M), L = [];
-    const bul = (title, items, ref, cls) => L.push({ cls: 'sl-bul ' + (cls || ''), title, html: `<h2>${esc(title)}${sxRef(ref)}</h2><ul class="sl-ul">${items.map(x => `<li>${x}</li>`).join('')}</ul>` });
-    L.push({ cls: 'sl-cover', title: B.title, html: `<div class="sl-kick">สรุปบทเรียน • ${sxDate()}</div><h1>${esc(B.title)}</h1><p class="sl-sub">${esc(sxMeta(B))}</p><div class="sl-chips">${B.keywords.slice(0, 8).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` });
-    if (B.sections.length > 1) L.push({ cls: 'sl-bul sl-agenda', title: 'หัวข้อในบทนี้', html: `<h2>🗂️ หัวข้อในบทนี้</h2><ol class="sl-ol">${B.sections.slice(0, 10).map(x => `<li>${esc(E.gist(x.title || 'เนื้อหา', 70))}</li>`).join('')}</ol>` });
-    if (B.overview.length) bul('🎯 ภาพรวม', B.overview.slice(0, 5).map(s => hl(E.gist(s.text, 140), { max: 2 })));
-    B.sections.forEach((x, n) => {
+    const plain = x => String(x).replace(/<[^>]+>/g, '').length;
+    /* แบ่ง bullet เป็นชุดละ ≤ 5 ข้อ และ ≤ ~460 ตัวอักษร (ชุดสุดท้ายไม่เหลือข้อเดียวโดด ๆ) */
+    const pack = items => {
+      const out = []; let cur = [], n = 0;
+      items.forEach(it => { const l = plain(it); if (cur.length && (cur.length >= 5 || n + l > 460)) { out.push(cur); cur = []; n = 0; } cur.push(it); n += l; });
+      if (cur.length) { if (cur.length === 1 && out.length && out[out.length - 1].length >= 3) cur.unshift(out[out.length - 1].pop()); out.push(cur); }
+      return out;
+    };
+    const bul = (title, items, o = {}) => pack(items).forEach((ch, k) => L.push({ t: 'bul', cls: 'sl-bul ' + (o.cls || ''), title: title + (k ? ' (ต่อ)' : ''), ref: o.ref || '', lead: k ? '' : (o.lead || ''), items: ch, ol: !!o.ol }));
+    L.push({ cls: 'sl-cover', title: B.title, html: `<div class="sl-kick">สรุปบทเรียน • ${sxDate()}${B.ai ? ' • ✨ AI' : ''}</div><h1>${esc(B.title)}</h1><p class="sl-sub">${esc(sxMeta(B))}</p><div class="sl-chips">${B.keywords.slice(0, 8).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` });
+    if (B.sections.length > 1) bul('🗂️ หัวข้อในบทนี้', B.sections.map((x, n) => esc(this.secTitle(B, x, n))), { ol: true, cls: 'sl-agenda' });
+    const ov = B.overview.filter(s => !(B.sections.length > 1 && s.synth));
+    if (ov.length) bul('🎯 ภาพรวม', ov.map(s => hl(E.compress(s.text, 160, { ex: true }), { max: 2 })));
+    if (B.aiSlides && B.aiSlides.length) B.aiSlides.forEach(s => bul(s.title, s.bullets.map(b => hl(b, { max: 2 })), { lead: s.lead ? hl(s.lead, { max: 1 }) : '' }));
+    else B.sections.forEach((x, n) => {
       const items = [];
-      SX_ORDER.forEach(c => x.groups[c].forEach(s => items.push(`<span class="sl-ic" title="${SX_CAT[c][1]}">${SX_CAT[c][0]}</span>${hl(E.gist(sxLeaf(s), 130), { max: 2 })}`)));
-      sxChunk(items, 5).forEach((ch, k) => bul(`${n + 1}. ${E.gist(x.title || 'เนื้อหาหลัก', 60)}${k ? ' (ต่อ)' : ''}`, ch, x.ref));
+      SX_ORDER.forEach(c => (x.groups[c] || []).forEach(s => items.push(this.slideItem(hl, s, c))));
+      const lead = x.summary ? hl(E.compress(x.summary, 170), { max: 1 }) : x.keys && x.keys.length ? '🔑 ' + x.keys.slice(0, 5).map(esc).join(' • ') : '';
+      if (items.length) bul(`${n + 1}. ${this.secTitle(B, x, n)}`, items, { ref: x.ref, lead });
     });
-    B.tables.forEach(t => L.push({ cls: 'sl-tbl', title: t.title, html: `<h2>📊 ${esc(E.gist(t.title, 70))}</h2>${sxTable(Object.assign({}, t, { title: '' }), hl, { rows: 5, gist: 80, noNote: true })}` }));
-    if (B.focus.length) sxChunk(B.focus, 5).forEach((ch, k) => bul('⚠️ จุดเน้นออกสอบ' + (k ? ' (ต่อ)' : ''), ch.map(s => hl(E.gist(s.text, 135), { max: 2 })), '', 'sl-warn'));
-    if (B.numbers.length) bul('🔢 ตัวเลข • มาตรา • ระยะเวลาที่ต้องจำ', B.numbers.slice(0, 5).map(x => (x.spans.length ? `<b class="sl-pill">${esc(x.spans.slice(0, 2).join(' • '))}</b> ` : '') + hl(E.gist(x.text, 105), { max: 1 })));
+    B.tables.forEach(t => L.push({ cls: 'sl-tbl', title: t.title, html: `<h2>📊 ${esc(t.title)}</h2>${sxTable(Object.assign({}, t, { title: '' }), hl, { rows: 5, gist: 80, noNote: true })}` }));
+    if (B.focus.length) bul('⚠️ จุดเน้นออกสอบ & ข้อควรระวัง', B.focus.map(s => hl(E.compress(s.text, 150, { ex: true }), { max: 2 })), { cls: 'sl-warn' });
+    if (B.numbers.length) bul('🔢 ตัวเลข • มาตรา • ระยะเวลาที่ต้องจำ', B.numbers.slice(0, 10).map(x => (x.spans.length ? `<b class="sl-pill">${esc(x.spans.slice(0, 2).join(' • '))}</b> ` : '') + hl(E.compress(x.text, 120, { ex: true }), { max: 1 })));
     L.push({ cls: 'sl-end', title: 'สรุปท้ายบท', html: `<h2>✅ สรุปท้ายบท — คำสำคัญที่ต้องจำ</h2><div class="sl-chips big">${B.keywords.slice(0, 16).map(k => `<span>${esc(k.term)}</span>`).join('')}</div><p class="sl-sub">ทบทวนต่อด้วยแฟลชการ์ด 🃏 ${B.cards.length} ใบ และชีทสรุป 1 หน้า 📄</p>` });
     return L;
   },
-  slideEl(s, i, n, title) { return h('div', { class: 'sx-slide ' + s.cls, html: `<div class="sl-in">${s.html}</div><div class="sl-foot"><span>${esc(StudyRun.E().gist(title, 60))}</span><span>${i + 1} / ${n}</span></div>` }); },
+  slideHTML(s) {
+    if (s.t !== 'bul') return s.html;
+    const tag = s.ol ? 'ol class="sl-ol"' : 'ul class="sl-ul"';
+    return `<h2>${esc(s.title)}${sxRef(s.ref)}</h2>${s.lead ? `<div class="sl-lead">${s.lead}</div>` : ''}<${tag}>${s.items.map(x => `<li>${x}</li>`).join('')}</${s.ol ? 'ol' : 'ul'}>`;
+  },
+  slideEl(s, i, n, title) { return h('div', { class: 'sx-slide ' + s.cls, html: `<div class="sl-in">${this.slideHTML(s)}</div><div class="sl-foot"><span>${esc(title)}</span><span>${i + 1} / ${n}</span></div>` }); },
+  /* ย่อตัวอักษรทีละขั้นจนพอดีกรอบ (ไม่ต่ำกว่า 74%) — คืนค่า true ถ้าพอดี */
   fitSlide(sl) {
-    const inn = sl.querySelector('.sl-in'); if (!inn) return;
+    const inn = sl.querySelector('.sl-in'); if (!inn) return true;
     let k = 1; inn.style.fontSize = '';
-    while (inn.scrollHeight > inn.clientHeight + 2 && k > 0.62) { k -= 0.06; inn.style.fontSize = k + 'em'; }
+    while (inn.scrollHeight > inn.clientHeight + 2 && k > 0.76) { k -= 0.04; inn.style.fontSize = k + 'em'; }
+    return inn.scrollHeight <= inn.clientHeight + 2;
+  },
+  /* วัดจริงที่ขนาดสไลด์มาตรฐาน แล้วแบ่งสไลด์ที่ยังล้นเป็นสองสไลด์ (ไม่มีข้อความถูกซ่อน/ตัดขาด) */
+  splitSlides(L) {
+    const host = StudyOut.host(), out = [];
+    const st = h('div', { class: 'sx-stage', style: { width: StudyOut.SLIDE.w + 'px', height: StudyOut.SLIDE.h + 'px', '--sw': StudyOut.SLIDE.w + 'px', aspectRatio: 'auto', maxWidth: 'none' } });
+    host.append(st);
+    const fits = s => { const el = this.slideEl(s, 0, 1, ''); st.replaceChildren(el); return this.fitSlide(el); };
+    const go = (s, depth) => {
+      if (s.t !== 'bul' || s.items.length < 2 || depth > 5 || fits(s)) return out.push(s);
+      const half = Math.ceil(s.items.length / 2), base = s.title.replace(/ \(ต่อ\)$/, '');
+      go(Object.assign({}, s, { items: s.items.slice(0, half) }), depth + 1);
+      go(Object.assign({}, s, { items: s.items.slice(half), lead: '', title: base + ' (ต่อ)' }), depth + 1);
+    };
+    try { L.forEach(s => go(s, 0)); } finally { st.remove(); }
+    return out;
   },
   slides(B, M) {
-    const L = this.slideList(B, M); let i = 0;
+    const L = this.splitSlides(this.slideList(B, M)); let i = 0;
     const el = h('div', { class: 'sx-slides' });
     const stage = h('div', { class: 'sx-stage' }), wrap = h('div', { class: 'sx-stage-wrap' }, stage);
     const cnt = h('span', { class: 'sx-scount' });
@@ -8377,17 +8694,31 @@ const StudyView = {
     };
   },
 
-  /* ---------- 3) Mind Map / แผนผังความคิด ---------- */
+  /* ---------- 3) Mind Map / แผนผังความคิด ----------
+     หัวเรื่อง → หัวข้อ → หมวด → ประเด็น (ข้อความสั้นแต่ครบใจความ) → เงื่อนไข/ผล • ข้อยกเว้น • องค์ประกอบ */
+  mapNode(s) {
+    const E = StudyRun.E(), d = s.def;
+    if (d && d.items && d.items.length > 1) return { t: `${d.term}: ${d.items.length} ${/ขั้น/.test(d.verb || '') ? 'ขั้นตอน' : 'ประการ'}`, ref: s.ref, k: d.items.map(x => ({ t: E.compress(x, 64, { ex: true }) })) };
+    const x = E.splitExc(s.text);
+    if (x) return { t: E.compress(x.main, 76, { ex: true }), ref: s.ref, k: [{ t: '🚫 ' + E.compress(x.exc, 76, { ex: true }), x: 1 }] };
+    const c = E.splitCond(s.text);
+    if (c && s.text.length > 64) return { t: '⚡ ' + E.compress(c.if, 68), ref: s.ref, k: [{ t: '➜ ' + E.compress(c.then, 76, { ex: true }) }] };
+    if (d && d.term && d.def && d.term.length <= 40) return { t: d.term, ref: s.ref, k: [{ t: E.compress(d.def, 84, { ex: true }) }] };
+    const n = { t: E.headline(s, 76), ref: s.ref };
+    if (s.detail && s.detail.length) n.k = s.detail.slice(0, 4).map(t => ({ t: E.compress(t, 70, { ex: true }) }));
+    return n;
+  },
   mapData(B) {
-    const E = StudyRun.E(), root = { t: B.title, k: [] };
+    if (B.aiMap) return B.aiMap;
+    const E = StudyRun.E(), root = { t: B.title, k: [] }, lim = B.lv === 0 ? 5 : B.lv === 2 ? 10 : 7;
     B.sections.forEach((x, n) => {
-      const br = { t: x.title || (B.sections.length > 1 ? 'ส่วนที่ ' + (n + 1) : 'เนื้อหาหลัก'), ref: x.ref, c: SX_COLORS[n % SX_COLORS.length], k: [] };
-      SX_ORDER.forEach(c => { const g = x.groups[c]; if (g.length) br.k.push({ t: SX_CAT[c][0] + ' ' + SX_CAT[c][1], k: g.slice(0, 7).map(s => ({ t: E.gist(sxLeaf(s), 90), ref: s.ref })) }); });
+      const br = { t: this.secTitle(B, x, n), ref: x.ref, c: SX_COLORS[n % SX_COLORS.length], k: [] };
+      SX_ORDER.forEach(c => { const g = x.groups[c] || []; if (g.length) br.k.push({ t: SX_CAT[c][0] + ' ' + SX_CAT[c][1], k: g.slice(0, lim).map(s => this.mapNode(s)) }); });
       if (br.k.length === 1) br.k = br.k[0].k;
-      root.k.push(br);
+      if (br.k.length) root.k.push(br);
     });
-    if (B.tables.length) root.k.push({ t: '📊 เปรียบเทียบ', c: '#1f8fc7', k: B.tables.slice(0, 5).map(t => ({ t: E.gist(t.title.replace(/^เปรียบเทียบ\s*/, ''), 60), k: t.rows.slice(0, 4).map(r => ({ t: E.gist(r.filter(Boolean).join(' ↔ '), 90) })) })) });
-    if (B.focus.length) root.k.push({ t: '⚠️ จุดเน้นออกสอบ', c: '#e8590c', k: B.focus.slice(0, 7).map(s => ({ t: E.gist(s.text, 90), ref: s.ref })) });
+    if (B.tables.length) root.k.push({ t: '📊 เปรียบเทียบ', c: '#1f8fc7', k: B.tables.slice(0, 5).map(t => ({ t: t.title.replace(/^เปรียบเทียบ\s*/, ''), k: t.rows.slice(0, 5).map(r => ({ t: r.filter(Boolean).map(v => E.compress(v, 50, { ex: true })).join(' ↔ ') })) })) });
+    if (B.focus.length) root.k.push({ t: '⚠️ จุดเน้นออกสอบ', c: '#e8590c', k: B.focus.slice(0, lim).map(s => ({ t: E.compress(s.text, 84, { ex: true }), ref: s.ref })) });
     if (B.keywords.length) root.k.push({ t: '🔑 คำสำคัญ', c: '#c28a00', k: [{ t: B.keywords.slice(0, 12).map(k => k.term).join(' • ') }] });
     return root;
   },
@@ -8497,54 +8828,108 @@ const StudyView = {
     };
   },
 
-  /* ---------- 5) ชีทสรุป 1 หน้า A4 ---------- */
+  /* ---------- 5) ชีทสรุป 1 หน้า A4 ----------
+     กล่องตามหมวด → วัดความสูงจริงของทุกบรรทัด → แบ่ง 3 คอลัมน์ให้สูงเท่ากันที่สุด (กล่องยาวแตกข้ามคอลัมน์พร้อมหัว “(ต่อ)”)
+     → ขยาย/ย่อตัวอักษรให้เต็มหน้าพอดี (ไม่เหลือที่ว่างเกิน) → ถ้ายังล้นที่ตัวอักษรเล็กสุด ค่อยตัดรายการที่สำคัญน้อยที่สุด */
   sheetBoxes(B, M) {
-    const E = StudyRun.E(), hl = sxHL(B, M), boxes = [];
-    const box = (cls, title, items, pr) => { if (items.length) boxes.push({ cls, title, items, pr }); };
+    const E = StudyRun.E(), hl = sxHL(B, M), boxes = [], C = (t, n) => E.compress(t, n, { ex: true }), H = (t, o) => hl(t, Object.assign({ max: 1, maxLen: 22 }, o || {}));
+    const box = (cls, title, items, pr) => { items = items.filter(Boolean); if (items.length) boxes.push({ cls, title, items, pr }); };
+    if (B.aiSheet && B.aiSheet.length) {
+      B.aiSheet.forEach((b, i) => box('sh-' + (b.kind || 'det'), b.title, b.items.map(x => H(x)), i < 2 ? 1 : i < 5 ? 2 : 3));
+      B.tables.slice(0, 2).forEach(t => boxes.push({ cls: 'sh-tbl', title: '📊 ' + t.title, table: sxTable(Object.assign({}, t, { title: '' }), hl, { rows: 5, gist: 46, noNote: true }), items: [], pr: 3 }));
+      return boxes;
+    }
     B.defs.forEach(d => hl.mark && hl.mark(d.term));
-    box('sh-def', '📘 นิยามสำคัญ', B.defs.map(d => `<b>${esc(d.term)}</b> — ${d.items && d.items.length > 1 ? d.items.map((x, j) => `(${j + 1}) ${esc(E.gist(x, 50))}`).join(' ') : hl(E.gist(d.def, 120), { terms: false, max: 1 })}`), 1);
-    const all = s => B.sections.flatMap(x => x.groups[s]);
-    box('sh-rule', '⚖️ หลักเกณฑ์ & เงื่อนไข', all('rule').map(s => hl(E.gist(s.text, 120), { max: 1 })), 2);
-    box('sh-exc', '🚫 ข้อยกเว้น', all('exc').map(s => hl(E.gist(s.text, 120), { max: 1 })), 2);
-    const nums = []; B.numbers.forEach(x => { if (x.spans.length) nums.push(`<b class="sx-num">${esc(x.spans.slice(0, 2).join(' • '))}</b> ${hl(E.gist(x.text, 80), { num: false, max: 0 })}`); });
-    box('sh-num', '🔢 ตัวเลข • มาตรา • สูตร', nums, 1);
-    box('sh-step', '🪜 ลำดับ / ขั้นตอน', all('step').map(s => hl(E.gist(s.text, 100), { max: 1 })), 3);
-    box('sh-warn', '⚠️ จุดเน้นออกสอบ', B.focus.filter(s => !s.tags.includes('rule') || s.tags.includes('key')).map(s => hl(E.gist(s.text, 110), { max: 1 })), 2);
-    box('sh-det', '📌 รายละเอียดอื่น', all('detail').map(s => hl(E.gist(s.text, 100), { max: 1 })), 4);
-    B.tables.slice(0, 2).forEach(t => boxes.push({ cls: 'sh-tbl', title: '📊 ' + E.gist(t.title, 50), table: sxTable(Object.assign({}, t, { title: '' }), hl, { rows: 4, gist: 46, noNote: true }), items: [], pr: 3 }));
+    const all = c => B.sections.flatMap(x => x.groups[c] || []);
+    const core = B.overview.filter(s => !s.synth).slice(0, 3);
+    box('sh-core', '🎯 แก่นของเรื่อง', core.map(s => H(C(s.text, 150))), 1);
+    if (B.sections.length >= 3) box('sh-map', '🗂️ โครงสร้างเนื้อหา', B.sections.map((x, n) => `<b>${n + 1}. ${esc(this.secTitle(B, x, n))}</b>${x.keys && x.keys.length ? ` — ${x.keys.slice(0, 3).map(esc).join(' • ')}` : ''}`), 3);
+    box('sh-def', '📘 นิยามสำคัญ', B.defs.map(d => `<b>${esc(d.term)}</b> — ${d.items && d.items.length > 1 ? d.items.map((x, j) => `(${j + 1}) ${esc(C(x, 60))}`).join(' ') : H(C(d.def, 130), { terms: false })}`), 1);
+    const rules = all('rule'), excs = all('exc').slice();
+    /* ข้อยกเว้นที่ซ่อนอยู่ในประโยคหลักการ (“… เว้นแต่ …”) → แยกไปไว้กล่องข้อยกเว้นด้วย */
+    box('sh-rule', '⚖️ หลักการ & เงื่อนไข', rules.map(s => { const x = E.splitExc(s.text); if (x) { excs.push({ text: x.exc, ref: s.ref, from: C(x.main, 60) }); return H(C(x.main, 130)); } const k = E.splitCond(s.text); return k && s.text.length > 60 ? `${H(C(k.if, 80))} ➜ ${H(C(k.then, 100))}` : H(C(s.text, 140)); }), 2);
+    box('sh-exc', '🚫 ข้อยกเว้น & ข้อจำกัด', excs.map(s => H(C(s.text, 130))), 2);
+    box('sh-step', '🪜 ลำดับ / ขั้นตอน', all('step').map(s => H(C(s.text, 110))), 2);
+    const nums = []; B.numbers.forEach(x => { if (x.spans.length) nums.push(`<b class="sx-num">${esc(x.spans.slice(0, 2).join(' • '))}</b> ${H(C(x.text, 90), { num: false, max: 0 })}`); });
+    box('sh-num', '🔢 ตัวเลข • มาตรา • สูตร', nums, 2);
+    box('sh-warn', '⚠️ จุดเน้นออกสอบ', B.focus.filter(s => s.tags.includes('key') || s.tags.includes('exc') || !s.tags.includes('rule')).map(s => H(C(s.text, 120))), 1);
+    box('sh-ex', '💡 ตัวอย่าง • กรณีศึกษา', all('ex').map(s => H(C(s.text, 110))), 4);
+    box('sh-det', '📌 รายละเอียดอื่น', all('detail').map(s => H(C(s.text, 110))), 4);
+    B.tables.slice(0, 2).forEach(t => boxes.push({ cls: 'sh-tbl', title: '📊 ' + t.title, table: sxTable(Object.assign({}, t, { title: '' }), hl, { rows: 5, gist: 46, noNote: true }), items: [], pr: 3 }));
     return boxes;
   },
   sheetPage(B, M) {
     const boxes = this.sheetBoxes(B, M);
     const page = h('div', { class: 'sx-paper sx-page sx-sheet' });
-    const draw = (bs, fs) => {
+    const shell = fs => {
       page.style.setProperty('--fs', fs + 'px');
       page.innerHTML = `<div class="sh-head"><div><div class="sh-kick">ชีทสรุป 1 หน้า • One-Page Cheat Sheet</div><h1>${esc(B.title)}</h1></div><div class="sh-date">${esc(sxDate())}</div></div>
         ${B.keywords.length ? `<div class="sh-kws">${B.keywords.slice(0, 18).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` : ''}
         <div class="sh-cols"><div class="sh-col"></div><div class="sh-col"></div><div class="sh-col"></div></div>
-        <div class="sh-foot">สร้างด้วย Lumi Note • สรุปในเครื่อง 100%</div>`;
-      /* วางกล่องตามลำดับลงคอลัมน์ที่เตี้ยที่สุด (masonry) — กล่องไม่ถูกตัดข้ามคอลัมน์ */
-      const cols = Array.from(page.querySelectorAll('.sh-col'));
-      bs.forEach((b, i) => {
-        const el = h('section', { class: 'sh-box ' + b.cls }); el.innerHTML = `<h4>${esc(b.title)}</h4>${b.table || ''}${b.items.length ? `<ul>${b.items.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
-        const c = page.isConnected ? cols.reduce((a, x) => x.offsetHeight < a.offsetHeight ? x : a) : cols[i % 3]; c.append(el);
-      });
+        <div class="sh-foot">สร้างด้วย Lumi Note${B.ai ? ' • เรียบเรียงด้วย AI' : ' • สรุปในเครื่อง 100%'}</div>`;
+      return Array.from(page.querySelectorAll('.sh-col'));
     };
-    /* ย่อขนาดตัวอักษร (11 → 6.5px) จนพอดีหน้า A4 แล้วค่อยตัดรายการที่สำคัญน้อยที่สุดออก */
-    const fits = () => { const c = page.querySelector('.sh-cols'); return c && Array.from(c.children).every(x => x.offsetHeight <= c.clientHeight + 1) && c.scrollWidth <= c.clientWidth + 1; };
+    const boxEl = (b, items, cont) => { const el = h('section', { class: 'sh-box ' + b.cls + (cont ? ' cont' : '') }); el.innerHTML = `<h4>${esc(b.title)}${cont ? ' <small>(ต่อ)</small>' : ''}</h4>${!cont && b.table ? b.table : ''}${items.length ? `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`; return el; };
+    /* วัดความสูง (หน่วย px ของหน้า ไม่ขึ้นกับการย่อขยายบนจอ) */
+    const measure = (bs, col) => bs.map(b => {
+      const el = boxEl(b, b.items, false); col.append(el);
+      const k = (el.getBoundingClientRect().height / el.offsetHeight) || 1, mb = parseFloat(getComputedStyle(el).marginBottom) || 0;
+      const ul = el.querySelector(':scope > ul'), lis = ul ? Array.from(ul.children) : [];
+      const hs = lis.map((li, j) => ((lis[j + 1] ? lis[j + 1].getBoundingClientRect().top : ul.getBoundingClientRect().bottom) - li.getBoundingClientRect().top) / k);
+      const head = el.offsetHeight + mb - hs.reduce((a, v) => a + v, 0);
+      el.remove(); const ce = boxEl(b, [], true); col.append(ce); const contHead = ce.offsetHeight + mb; ce.remove();
+      return { head, contHead, hs };
+    });
+    /* จัดลงคอลัมน์ตามลำดับ (ความสูงคอลัมน์ไม่เกิน cap) — คืนรายการชิ้นส่วนต่อคอลัมน์ */
+    const pack = (U, cap) => {
+      const cols = [[]]; let used = 0;
+      const nextCol = () => { cols.push([]); used = 0; };
+      U.forEach((u, bi) => {
+        if (!u.hs.length) { if (used && used + u.head > cap) nextCol(); cols[cols.length - 1].push({ bi, from: 0, to: 0 }); used += u.head; return; }
+        let j = 0, first = true, guard = 200;
+        while (j < u.hs.length && guard-- > 0) {
+          const hd = first ? u.head : u.contHead; let k = j, hh = used + hd;
+          while (k < u.hs.length && hh + u.hs[k] <= cap) { hh += u.hs[k]; k++; }
+          if (k === j && used > 0) { nextCol(); continue; }
+          if (k === j) { k = j + 1; hh = used + hd + u.hs[j]; }
+          if (first && used > 0 && k - j === 1 && u.hs.length - j >= 3) { nextCol(); continue; }   // ไม่ทิ้งหัวกล่องไว้กับรายการเดียวท้ายคอลัมน์
+          cols[cols.length - 1].push({ bi, from: j, to: k, cont: !first }); used = hh; j = k; first = false;
+          if (j < u.hs.length) nextCol();
+        }
+      });
+      return cols;
+    };
+    const solve = (U, colH) => {
+      if (pack(U, colH).length > 3) return null;
+      let lo = 0, hi = colH;
+      for (let g = 0; g < 18 && hi - lo > 2; g++) { const mid = (lo + hi) / 2; if (pack(U, mid).length <= 3) hi = mid; else lo = mid; }
+      const plan = pack(U, hi); while (plan.length < 3) plan.push([]);
+      return plan;
+    };
+    const render = (bs, cols, plan) => plan.forEach((col, ci) => col.forEach(p => { const b = bs[p.bi]; cols[ci].append(boxEl(b, b.items.slice(p.from, p.to), p.cont)); }));
+    const colsH = () => { const c = page.querySelector('.sh-cols'); return c ? c.clientHeight : 0; };
+    const fits = () => { const c = page.querySelector('.sh-cols'); return c && Array.from(c.children).every(x => x.scrollHeight <= c.clientHeight + 1) && c.scrollWidth <= c.clientWidth + 1; };
     const fit = () => {
       if (!page.isConnected) return;
       let bs = boxes.map(b => Object.assign({}, b, { items: b.items.slice() }));
-      for (let fs = 11; fs >= 6.5; fs -= 0.5) { draw(bs, fs); if (fits()) return; }
-      let guard = 400;
-      while (!fits() && guard-- > 0) {
-        const cand = bs.filter(b => b.items.length > 1 || (b.table && b.pr > 2)).sort((a, b) => b.pr - a.pr || b.items.length - a.items.length)[0];
-        if (!cand) break;
-        if (cand.items.length > 1) cand.items.pop(); else { cand.table = ''; bs = bs.filter(b => b.items.length || b.table); }
-        draw(bs, 6.5);
+      const MAXF = 15, MINF = 7.5;
+      for (let fs = MAXF; fs >= MINF; fs -= 0.5) {
+        const cols = shell(fs), U = measure(bs, cols[0]), plan = solve(U, colsH());
+        if (plan) { render(bs, cols, plan); if (fits()) return; }
       }
+      /* ตัวอักษรเล็กสุดแล้วยังล้น → ตัดรายการท้ายของกล่องที่สำคัญน้อยที่สุดทีละข้อ (วัดครั้งเดียว แล้วคำนวณใหม่) */
+      let cols = shell(MINF), U = measure(bs, cols[0]), guard = 600;
+      const H0 = colsH();
+      let plan = solve(U, H0);
+      while (!plan && guard-- > 0) {
+        const ix = bs.map((b, i) => i).filter(i => bs[i].items.length > 1 || (bs[i].table && bs[i].pr > 2)).sort((a, b) => bs[b].pr - bs[a].pr || bs[b].items.length - bs[a].items.length)[0];
+        if (ix == null) break;
+        if (bs[ix].items.length > 1) { bs[ix].items.pop(); U[ix].hs.pop(); } else { bs.splice(ix, 1); U.splice(ix, 1); }
+        plan = solve(U, H0);
+      }
+      cols = shell(MINF); render(bs, cols, plan || pack(U, H0).slice(0, 3));
     };
-    draw(boxes, 11);
+    shell(11); boxes.forEach((b, i) => page.querySelectorAll('.sh-col')[i % 3].append(boxEl(b, b.items, false)));
     return { page, fit };
   },
   sheet(B, M) {
@@ -8567,7 +8952,7 @@ const StudyOut = {
   pages(atoms, title) {
     const host = this.host(), W = this.A4.w, H = this.A4.h, out = [];
     let page, body;
-    const newPage = () => { page = h('div', { class: 'sx-paper sx-page sx-doc', style: { width: W + 'px', height: H + 'px' } }); body = h('div', { class: 'sx-pbody' }); page.append(body, h('div', { class: 'sx-pfoot' })); host.append(page); out.push(page); };
+    const newPage = () => { page = h('div', { class: 'sx-paper sx-page sx-doc', style: { width: W + 'px', height: H + 'px' } }); body = h('div', { class: 'sx-pbody' }); page.append(body, h('div', { class: 'sx-pfoot', html: '<span>&nbsp;</span><span>&nbsp;</span>' })); host.append(page); out.push(page); };   // จองความสูงท้ายกระดาษไว้ก่อน (เลขหน้าเติมทีหลัง)
     const over = () => body.scrollHeight > body.clientHeight + 1;
     const mk = a => { const d = h('div', { class: 'sx-a ' + a.cls }); d.innerHTML = a.html; return d; };
     newPage();
@@ -8579,6 +8964,7 @@ const StudyOut = {
       if (over()) {
         /* หน่วยใหญ่เกินหนึ่งหน้า: แบ่งตารางทีละแถว / ย่อหน้ายาวไปหน้าถัดไป */
         const last = els[els.length - 1], tb = last.querySelector('tbody');
+        if (!tb) { let k = 1; while (over() && k > 0.72) { k -= 0.04; els.forEach(e => { e.style.fontSize = k + 'em'; }); } }      // ย่อหน้ายาวเกินหนึ่งหน้า → ย่อตัวอักษร ไม่ตัดข้อความทิ้ง
         if (tb && tb.rows.length > 2) {
           const rows = Array.from(tb.rows); rows.forEach(r => r.remove());
           let cur = last, ctb = tb;
@@ -8606,8 +8992,18 @@ const StudyOut = {
   async viewPages(v, B) {
     await (document.fonts && document.fonts.ready);
     this.clear();
-    if (v.kind === 'a4') return { pages: this.pages(v.atoms, B.title), fmt: this.A4 };
-    if (v.kind === 'cards') return { pages: this.pages([{ cls: 'sx-a-title', html: `<div class="sx-kick">แฟลชการ์ดทบทวน • ${B.cards.length} ใบ</div><h1>${esc(B.title)}</h1>` }].concat(v.atoms), B.title), fmt: this.A4 };
+    /* จัดหน้าแล้วรอฟอนต์ (ตัวหนา/อีโมจิที่เพิ่งถูกใช้ครั้งแรกจะโหลดทีหลัง ทำให้ข้อความสูงขึ้น) → ถ้ามีหน้าไหนล้น จัดหน้าใหม่ */
+    const paged = async atoms => {
+      let pages = [];
+      for (let g = 0; g < 3; g++) {
+        this.clear(); pages = this.pages(atoms, B.title);
+        await (document.fonts && document.fonts.ready); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (pages.every(p => { const b = p.querySelector('.sx-pbody'); return !b || b.scrollHeight <= b.clientHeight + 1; })) break;
+      }
+      return pages;
+    };
+    if (v.kind === 'a4') return { pages: await paged(v.atoms), fmt: this.A4 };
+    if (v.kind === 'cards') return { pages: await paged([{ cls: 'sx-a-title', html: `<div class="sx-kick">แฟลชการ์ดทบทวน • ${B.cards.length} ใบ</div><h1>${esc(B.title)}</h1>` }].concat(v.atoms)), fmt: this.A4 };
     if (v.kind === 'slide') return { pages: this.slidePages(v.list, B.title), fmt: this.SLIDE };
     if (v.kind === 'sheet') { const sp = StudyView.sheetPage(B, Study.st().model); this.host().append(sp.page); sp.fit(); return { pages: [sp.page], fmt: this.A4 }; }
     if (v.kind === 'map') { const p = this.mapPage(v); return { pages: [p], fmt: { w: p.offsetWidth, h: p.offsetHeight } }; }
@@ -8716,11 +9112,27 @@ const StudyOut = {
   mdNotes(B) {
     const L = [`# ${B.title}`, '', `> ${sxMeta(B)}`, ''];
     if (B.keywords.length) L.push('**คำสำคัญ:** ' + B.keywords.slice(0, 14).map(k => '`' + k.term + '`').join(' '), '');
-    if (B.overview.length) { L.push('## 🎯 ภาพรวม', ''); B.overview.forEach(s => L.push('- ' + s.text)); L.push(''); }
+    if (B.overview.length) { L.push('## 🎯 ภาพรวม — แก่นของเรื่อง', ''); B.overview.forEach(s => L.push('- ' + s.text)); L.push(''); }
+    const E = StudyRun.E();
     B.sections.forEach((x, n) => {
-      L.push(`## ${n + 1}. ${x.title || 'เนื้อหาหลัก'}${x.ref ? ` _(${x.ref})_` : ''}`, '');
-      SX_ORDER.forEach(c => { const g = x.groups[c]; if (!g.length) return; L.push(`### ${SX_CAT[c][0]} ${SX_CAT[c][1]}`); g.forEach(s => { const d = s.def; if (d && d.kind === 'list' && d.items && d.items.length > 1) { L.push(`- **${d.term}** ${d.verb || 'ได้แก่'}`); d.items.forEach((it, j) => L.push(`  ${j + 1}. ${it}`)); } else L.push('- ' + s.text + (s.ref ? ` _(${s.ref})_` : '')); }); L.push(''); });
+      L.push(`## ${n + 1}. ${StudyView.secTitle(B, x, n)}${x.ref ? ` _(${x.ref})_` : ''}`, '');
+      if (x.summary) L.push(x.summary, '');
+      if (x.keys && x.keys.length) L.push(`> 🔑 ${x.keys.slice(0, 6).join(' • ')}`);
+      if (x.links && x.links.length) L.push(`> 🔗 เชื่อมโยงกับ ${x.links.slice(0, 3).map(l => `หัวข้อ ${l.n} “${l.title}”${l.via ? ` (ผ่านเรื่อง “${l.via}”)` : ''}`).join(', ')}`);
+      if ((x.keys && x.keys.length) || (x.links && x.links.length)) L.push('');
+      SX_ORDER.forEach(c => {
+        const g = x.groups[c] || []; if (!g.length) return; L.push(`### ${SX_CAT[c][0]} ${SX_CAT[c][1]}`);
+        g.forEach(s => {
+          const d = s.def, r = s.ref ? ` _(${s.ref})_` : '';
+          if (d && d.kind === 'list' && d.items && d.items.length > 1) { L.push(`- **${d.term}** ${d.verb || 'ได้แก่'}`); d.items.forEach((it, j) => L.push(`  ${j + 1}. ${it}`)); return; }
+          const ex = c !== 'exc' ? E.splitExc(s.text) : null;
+          if (ex) L.push('- ' + ex.main + r, '  - 🚫 **ข้อยกเว้น:** ' + ex.exc); else L.push('- ' + s.text + r);
+          (s.detail || []).forEach(t => L.push('  - ' + t));
+        });
+        L.push('');
+      });
     });
+    if (B.comparisons && B.comparisons.length) { L.push('## ⚖️ เปรียบเทียบให้เห็นความต่าง', ''); B.comparisons.forEach(t => L.push(`- **${t.a}** ↔ **${t.b}**: ${t.text}`)); L.push(''); }
     if (B.focus.length) { L.push('## ⚠️ จุดเน้นออกสอบบ่อย & ข้อควรระวัง', ''); B.focus.forEach(s => L.push('- ⚠️ ' + s.text)); L.push(''); }
     B.tables.forEach(t => { L.push(`### 📊 ${t.title}`, '', '| ' + t.cols.join(' | ') + ' |', '|' + t.cols.map(() => ' --- |').join(''), ...t.rows.map(r => '| ' + t.cols.map((_, i) => String(r[i] || '—').replace(/\|/g, '/')).join(' | ') + ' |'), ''); });
     if (B.clozes.length) { L.push('## 🧩 ทดสอบความจำ', ''); B.clozes.forEach((c, i) => L.push(`${i + 1}. ${c.before}_____${c.after}`)); L.push('', '<details><summary>เฉลย</summary>', '', B.clozes.map((c, i) => `${i + 1}) ${c.answer}`).join(' • '), '', '</details>', ''); }
@@ -8728,7 +9140,7 @@ const StudyOut = {
   },
   strip(html) { const d = document.createElement('div'); d.innerHTML = html; $$('.sx-ref', d).forEach(x => { x.textContent = ' (' + x.textContent + ')'; }); return d.textContent.replace(/\s+/g, ' ').trim(); },
   mdSlides(B, L) {
-    return L.map((s, i) => { const d = document.createElement('div'); d.innerHTML = s.html; const t = (d.querySelector('h1,h2') || {}).textContent || s.title; const lis = $$('li', d).map(li => '- ' + this.strip(li.innerHTML)); const chips = $$('.sl-chips span', d).map(x => '`' + x.textContent + '`').join(' '); return `## สไลด์ ${i + 1}: ${t.replace(/\s+/g, ' ').trim()}\n\n${lis.join('\n')}${chips ? '\n' + chips : ''}${d.querySelector('table') ? '\n\n' + $$('tr', d).map(tr => '| ' + $$('th,td', tr).map(c => c.textContent.trim()).join(' | ') + ' |').join('\n') : ''}`; }).join('\n\n---\n\n');
+    return L.map((s, i) => { const d = document.createElement('div'); d.innerHTML = StudyView.slideHTML(s); const t = (d.querySelector('h1,h2') || {}).textContent || s.title; const lis = $$('li', d).map(li => '- ' + this.strip(li.innerHTML)); const chips = $$('.sl-chips span', d).map(x => '`' + x.textContent + '`').join(' '); return `## สไลด์ ${i + 1}: ${t.replace(/\s+/g, ' ').trim()}\n\n${lis.join('\n')}${chips ? '\n' + chips : ''}${d.querySelector('table') ? '\n\n' + $$('tr', d).map(tr => '| ' + $$('th,td', tr).map(c => c.textContent.trim()).join(' | ') + ' |').join('\n') : ''}`; }).join('\n\n---\n\n');
   },
   mdMap(root) { const L = [`# 🧠 ${root.t}`]; const walk = (n, d) => (n.k || []).forEach(k => { L.push('  '.repeat(d) + '- ' + k.t + (k.ref ? ` _(${k.ref})_` : '')); walk(k, d + 1); }); walk(root, 0); return L.join('\n'); },
   mdCards(B) { return `# 🃏 แฟลชการ์ด: ${B.title}\n\n` + B.cards.map((c, i) => `**${i + 1}. ${c.q}**\n\n> ${c.a.replace(/\n/g, '\n> ')}${c.ref ? `\n\n_📍 ${c.ref}_` : ''}`).join('\n\n---\n\n'); },
@@ -8741,15 +9153,19 @@ const StudyOut = {
     if (B.keywords.length) o.push(`<p><b>คำสำคัญ:</b> ${B.keywords.slice(0, 14).map(k => `<mark style="background-color:#fff0a6">${esc(k.term)}</mark>`).join(' • ')}</p>`);
     if (B.overview.length) o.push('<h2>🎯 ภาพรวม</h2><ul>' + B.overview.map(s => `<li>${hl(s.text)}</li>`).join('') + '</ul>');
     B.sections.forEach((x, n) => {
-      o.push(`<h2>${n + 1}. ${esc(x.title || 'เนื้อหาหลัก')}${x.ref ? ` <small>(${esc(x.ref)})</small>` : ''}</h2>`);
-      SX_ORDER.forEach(c => { const g = x.groups[c]; if (!g.length) return; o.push(`<h3>${SX_CAT[c][0]} ${SX_CAT[c][1]}</h3><ul>` + g.map(s => { const d = s.def; return d && d.kind === 'list' && d.items && d.items.length > 1 ? `<li><b>${esc(d.term)}</b> ${esc(d.verb || 'ได้แก่')}<ol>${d.items.map(x2 => `<li>${hl(x2, { max: 1 })}</li>`).join('')}</ol></li>` : `<li>${hl(s.text)}${s.ref ? ` <small>(${esc(s.ref)})</small>` : ''}</li>`; }).join('') + '</ul>'); });
+      o.push(`<h2>${n + 1}. ${esc(StudyView.secTitle(B, x, n))}${x.ref ? ` <small>(${esc(x.ref)})</small>` : ''}</h2>`);
+      if (x.summary) o.push(`<p>${hl(x.summary)}</p>`);
+      if (x.keys && x.keys.length) o.push(`<p><small>🔑 ${x.keys.slice(0, 6).map(esc).join(' • ')}</small></p>`);
+      if (x.links && x.links.length) o.push(`<p><small>🔗 เชื่อมโยงกับ ${x.links.slice(0, 3).map(l => `หัวข้อ ${l.n} “${esc(l.title)}”${l.via ? ` (ผ่านเรื่อง “${esc(l.via)}”)` : ''}`).join(', ')}</small></p>`);
+      SX_ORDER.forEach(c => { const g = x.groups[c] || []; if (!g.length) return; o.push(`<h3>${SX_CAT[c][0]} ${SX_CAT[c][1]}</h3><ul>` + g.map(s => { const d = s.def; if (d && d.kind === 'list' && d.items && d.items.length > 1) return `<li><b>${esc(d.term)}</b> ${esc(d.verb || 'ได้แก่')}<ol>${d.items.map(x2 => `<li>${hl(x2, { max: 1 })}</li>`).join('')}</ol></li>`; const ex = c !== 'exc' ? StudyRun.E().splitExc(s.text) : null; const det = (s.detail || []).map(t => `<li>${hl(t, { max: 1 })}</li>`); if (ex) det.unshift(`<li>🚫 <b>ข้อยกเว้น:</b> ${hl(ex.exc)}</li>`); return `<li>${hl(ex ? ex.main : s.text)}${s.ref ? ` <small>(${esc(s.ref)})</small>` : ''}${det.length ? `<ul>${det.join('')}</ul>` : ''}</li>`; }).join('') + '</ul>'); });
     });
+    if (B.comparisons && B.comparisons.length) o.push('<h2>⚖️ เปรียบเทียบให้เห็นความต่าง</h2><ul>' + B.comparisons.map(t => `<li><b>${esc(t.a)}</b> ↔ <b>${esc(t.b)}</b>: ${hl(t.text)}</li>`).join('') + '</ul>');
     if (B.focus.length) o.push('<h2>⚠️ จุดเน้นออกสอบบ่อย & ข้อควรระวัง</h2><ul>' + B.focus.map(s => `<li><span style="background-color:#fff3d6">${hl(s.text)}</span></li>`).join('') + '</ul>');
     if (B.tables.length) { o.push('<h2>📊 ตารางเปรียบเทียบ</h2>'); B.tables.forEach(t => o.push(this.tableSave(t))); }
     if (B.clozes.length) o.push('<h2>🧩 ทดสอบความจำ (Active Recall)</h2><ol>' + B.clozes.map(c => `<li>${esc(c.before)}<u>　　　　　　</u>${esc(c.after)}</li>`).join('') + `</ol><p><small><b>เฉลย:</b> ${B.clozes.map((c, i) => `${i + 1}) ${esc(c.answer)}`).join('  ')}</small></p>`);
     return this.hlSave(o.join(''));
   },
-  htmlSlides(B, L) { return L.map((s, i) => { const d = document.createElement('div'); d.innerHTML = s.html; $$('.sx-ref', d).forEach(x => { x.outerHTML = ` <small>(${esc(x.textContent)})</small>`; }); $$('.sl-chips', d).forEach(x => { x.outerHTML = '<p>' + $$('span', x).map(y => `<mark style="background-color:#fff0a6">${esc(y.textContent)}</mark>`).join(' • ') + '</p>'; }); $$('.sl-ic', d).forEach(x => x.remove()); $$('.sl-kick', d).forEach(x => { x.outerHTML = `<p><small>${esc(x.textContent)}</small></p>`; }); return this.hlSave(d.innerHTML) + `<p><small>สไลด์ ${i + 1} / ${L.length}</small></p>`; }).join('<hr data-break="1">'); },
+  htmlSlides(B, L) { return L.map((s, i) => { const d = document.createElement('div'); d.innerHTML = StudyView.slideHTML(s); $$('.sx-ref', d).forEach(x => { x.outerHTML = ` <small>(${esc(x.textContent)})</small>`; }); $$('.sl-chips', d).forEach(x => { x.outerHTML = '<p>' + $$('span', x).map(y => `<mark style="background-color:#fff0a6">${esc(y.textContent)}</mark>`).join(' • ') + '</p>'; }); $$('.sl-ic', d).forEach(x => x.remove()); $$('.sl-kick', d).forEach(x => { x.outerHTML = `<p><small>${esc(x.textContent)}</small></p>`; }); return this.hlSave(d.innerHTML) + `<p><small>สไลด์ ${i + 1} / ${L.length}</small></p>`; }).join('<hr data-break="1">'); },
   htmlMap(root) { const walk = n => (n.k && n.k.length ? '<ul>' + n.k.map(k => `<li>${k.k && k.k.length ? '<b>' + esc(k.t) + '</b>' : esc(k.t)}${walk(k)}</li>`).join('') + '</ul>' : ''); return `<h1>🧠 ${esc(root.t)}</h1>` + (root.k || []).map(b => `<h2>${esc(b.t)}</h2>${walk(b)}`).join(''); },
   htmlCards(B) { return `<h1>🃏 แฟลชการ์ด: ${esc(B.title)}</h1>` + B.cards.map((c, i) => `<p><b>${i + 1}. ${esc(c.q)}</b></p><blockquote>${esc(c.a).replace(/\n/g, '<br>')}${c.ref ? `<br><small>📍 ${esc(c.ref)}</small>` : ''}</blockquote>`).join(''); },
   htmlSheet(B, M) { return this.hlSave(`<h1>📄 ชีทสรุป: ${esc(B.title)}</h1>` + (B.keywords.length ? `<p>${B.keywords.slice(0, 18).map(k => `<mark class="sx-kw">${esc(k.term)}</mark>`).join(' • ')}</p>` : '') + StudyView.sheetBoxes(B, M).map(b => `<h3>${esc(b.title)}</h3>${b.table ? b.table.replace(/<div[^>]*>|<\/div>/g, '') : ''}${b.items.length ? '<ul>' + b.items.map(x => `<li>${x}</li>`).join('') + '</ul>' : ''}`).join('')); },
