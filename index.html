@@ -2589,7 +2589,7 @@ html.side-mini .side-collapse svg{transform:scaleX(-1)}
    ===================================================================== */
 /* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
    “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
-const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.15.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.16.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -7759,7 +7759,7 @@ function StudyEngine() {
       }
       if ((m = l.match(/^(#{1,6})\s+(.+)$/))) { blocks.push({ t: 'h', lv: m[1].length, text: clean(m[2]), ref, src, md: true }); continue; }
       if (/ \| /.test(l) && l.split(' | ').length >= 2 && l.length < 600) {
-        const cells = l.replace(/^\|\s*|\s*\|$/g, '').split(/\s+\|\s+/).map(c => c.trim());
+        const cells = l.replace(/^\|\s*|\s*\|$/g, '').split(/\s+\|\s+/).map(c => c.replace(/\s*<br\s*\/?>\s*/gi, ' ').trim());
         if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;                         // เส้นคั่นตาราง markdown
         const last = blocks[blocks.length - 1];
         if (last && last.t === 'table') last.rows.push(cells); else blocks.push({ t: 'table', rows: [cells], ref, src });
@@ -8583,6 +8583,178 @@ const ImgPrep = {
 };
 
 /* =====================================================================
+   TableGrid (2.16) — หาเส้นตารางจริงในรูปถ่าย/สแกน (เส้นแนวตั้ง-แนวนอนที่ลากยาว) แล้วอ่านทีละคอลัมน์
+   ใช้กับเอกสารแบบฟอร์ม/ใบรายชื่อที่ตีเส้นตาราง: ได้จำนวนคอลัมน์และหัวตารางตรงกับต้นฉบับ
+   • เส้นเอียงเล็กน้อย (ถ่ายเฉียง) ได้ — หาเส้นจากกลุ่มพิกเซลที่ต่อกัน แล้วฟิตเป็นเส้นตรง
+   • ลบเส้นตารางออกก่อนสแกน OCR (เส้นทับตัวอักษรทำให้อ่านเพี้ยน)
+   • แถวที่ไม่มีเส้นคั่น (มีแต่เส้นประให้เขียน) → ใช้บรรทัดหลักที่มีข้อมูลหลายคอลัมน์เป็นจุดยึด
+     บรรทัดที่มีข้อมูลคอลัมน์เดียว (เช่น ตำแหน่งใต้ชื่อ ชื่อโรงเรียนบรรทัดบน) ต่อเข้าแถวที่ใกล้ที่สุด
+   ===================================================================== */
+const TableGrid = {
+  /* cv = canvas ที่ผ่าน ImgPrep แล้ว (ตัวอักษรเข้มบนพื้นขาว) • ไม่พบตาราง → null */
+  detect(cv) {
+    const w = cv.width, h = cv.height, ctx = cv.getContext('2d', { willReadFrequently: true });
+    const d = ctx.getImageData(0, 0, w, h).data, n = w * h, B = new Uint8Array(n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) B[i] = d[j] < 160 ? 1 : 0;
+    const Lv = Math.max(40, Math.round(h * 0.03)), Lh = Math.max(40, Math.round(w * 0.04));
+    /* มาสก์พิกเซลที่อยู่ในเส้นยาว (ยอมให้ขาดได้ 3 px) • ดูพิกเซลข้างเคียงด้านขวาง ±2 ด้วย เพื่อให้เส้นที่เอียงมาก (ถ่ายเฉียง) ยังต่อเป็นเส้นยาว */
+    const runs = (step, cnt, base, min, M, side, okL, okR) => {
+      let s = -1, last = -1;
+      for (let k = 0; k <= cnt; k++) {
+        const i = base + k * step, on = k < cnt && (B[i] || (okL > 0 && B[i - side]) || (okR > 0 && B[i + side]) || (okL > 1 && B[i - 2 * side]) || (okR > 1 && B[i + 2 * side]));
+        if (on) { if (s < 0) s = k; last = k; }
+        else if (s >= 0 && (k - last > 3 || k === cnt)) { if (last - s + 1 >= min) for (let q = s; q <= last; q++) { const j = base + q * step; if (B[j]) M[j] = 1; } s = -1; }
+      }
+    };
+    const V = new Uint8Array(n), H = new Uint8Array(n);
+    for (let x = 0; x < w; x++) runs(w, h, x, Lv, V, 1, Math.min(2, x), Math.min(2, w - 1 - x));
+    for (let y = 0; y < h; y++) runs(1, w, y * w, Lh, H, w, 0, 0);
+    /* กลุ่มพิกเซลที่ต่อกัน → ฟิตเส้นตรง (แนวตั้ง x = a + b·y • แนวนอน y = a + b·x) */
+    const comps = (M, vert, min) => {
+      const seen = new Uint8Array(n), st = new Int32Array(n > 4e6 ? 4e6 : n), out = [];
+      for (let i0 = 0; i0 < n; i0++) {
+        if (!M[i0] || seen[i0]) continue;
+        let sp = 0, c = 0, sa = 0, sb = 0, saa = 0, sab = 0, lo = Infinity, hi = -Infinity; st[sp++] = i0; seen[i0] = 1; const px = [];
+        while (sp) {
+          const i = st[--sp], x = i % w, y = (i - x) / w, a = vert ? y : x, b = vert ? x : y; px.push(i);
+          c++; sa += a; sb += b; saa += a * a; sab += a * b; if (a < lo) lo = a; if (a > hi) hi = a;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+            const j = yy * w + xx; if (M[j] && !seen[j] && sp < st.length) { seen[j] = 1; st[sp++] = j; }
+          }
+        }
+        if (hi - lo + 1 < min) continue;
+        const den = c * saa - sa * sa, sl = den ? (c * sab - sa * sb) / den : 0;
+        out.push({ c, sa, sb, saa, sab, lo, hi, len: hi - lo + 1, sl, ic: (sb - sl * sa) / c, px: [px] });
+      }
+      return out;
+    };
+    /* ต่อชิ้นส่วนที่อยู่บนเส้นเดียวกัน (เส้นขาดเพราะตัวอักษร/แสง) */
+    const merge = (segs, tol, vert) => {
+      segs.sort((p, q) => q.len - p.len); const L = [];
+      segs.forEach(s => {
+        const mid = (s.lo + s.hi) / 2, at = l => l.ic + l.sl * mid;
+        const hit = L.find(l => Math.abs(at(l) - (s.ic + s.sl * mid)) < tol);
+        if (!hit) return L.push(Object.assign({}, s, { cov: s.len }));
+        ['c', 'sa', 'sb', 'saa', 'sab'].forEach(k => { hit[k] += s[k]; }); hit.px = hit.px.concat(s.px);
+        hit.lo = Math.min(hit.lo, s.lo); hit.hi = Math.max(hit.hi, s.hi); hit.len = hit.hi - hit.lo + 1; hit.cov += s.len;
+        const den = hit.c * hit.saa - hit.sa * hit.sa; hit.sl = den ? (hit.c * hit.sab - hit.sa * hit.sb) / den : 0; hit.ic = (hit.sb - hit.sl * hit.sa) / hit.c;
+        if (Math.abs(hit.sl) > 0.08) { hit.sl = 0; hit.ic = hit.sb / hit.c; }
+      });
+      /* เส้นโค้งเล็กน้อย (กระดาษโก่ง/เลนส์): ค่าแก้จากค่าเฉลี่ยจริงทุก 40 px บวกเพิ่มจากเส้นตรงที่ฟิต */
+      L.forEach(l => {
+        l.th = l.c / Math.max(1, l.cov);
+        const bins = new Map();
+        l.px.forEach(P => { for (let k = 0; k < P.length; k++) { const i = P[k], x = i % w, y = (i - x) / w, a = vert ? y : x, b = vert ? x : y, q = Math.floor(a / 40); const e = bins.get(q) || [0, 0, 0]; e[0] += a; e[1] += b; e[2]++; bins.set(q, e); } });
+        const K = Array.from(bins.values()).filter(e => e[2] >= 20).map(e => [e[0] / e[2], e[1] / e[2] - (l.ic + l.sl * e[0] / e[2])]).sort((p, q) => p[0] - q[0]);
+        l.at = v => {
+          let r = 0;
+          if (K.length) { if (v <= K[0][0]) r = K[0][1]; else if (v >= K[K.length - 1][0]) r = K[K.length - 1][1]; else { let k = 1; while (K[k][0] < v) k++; const [a0, r0] = K[k - 1], [a1, r1] = K[k]; r = r0 + (r1 - r0) * (v - a0) / Math.max(1, a1 - a0); } }
+          return l.ic + l.sl * v + r;
+        };
+      });
+      return L;
+    };
+    const tolV = Math.max(8, w * 0.008), tolH = Math.max(8, h * 0.006);
+    let VL = merge(comps(V, true, Lv), tolV, true), HL = merge(comps(H, false, Lh), tolH, false);
+    if (VL.length < 3) return null;
+    const maxV = Math.max(...VL.map(l => l.len));
+    VL = VL.filter(l => l.len >= maxV * 0.45 && l.cov >= l.len * 0.5 && l.th < 14);
+    if (VL.length < 3) return null;
+    /* ช่วงแนวตั้งของตาราง = ค่ากลางของปลายบน/ล่างของเส้นแนวตั้ง */
+    const med = a => { const s = a.slice().sort((p, q) => p - q); return s[s.length >> 1]; };
+    let top = med(VL.map(l => l.lo)), bot = med(VL.map(l => l.hi));
+    VL = VL.filter(l => l.len >= (bot - top) * 0.55 && l.lo < top + (bot - top) * 0.4 && l.hi > bot - (bot - top) * 0.4);
+    if (VL.length < 3) return null;
+    const ymid = (top + bot) / 2;
+    VL.sort((p, q) => p.at(ymid) - q.at(ymid));
+    /* ตัดเส้นที่ซ้อนกันมาก (ขอบกระดาษ/เงา) */
+    const cw = Math.max(18, w * 0.012);
+    VL = VL.filter((l, i) => !i || l.at(ymid) - VL[i - 1].at(ymid) > cw);
+    if (VL.length < 3) return null;
+    const left = VL[0].at(ymid), right = VL[VL.length - 1].at(ymid), tw = right - left;
+    if (tw < w * 0.3 || bot - top < h * 0.12) return null;
+    HL = HL.filter(l => l.len >= tw * 0.5 && l.cov >= l.len * 0.6 && l.th < 14 && l.lo < left + tw * 0.5 && l.hi > right - tw * 0.5)
+      .filter(l => { const y = l.at((left + right) / 2); return y > top - (bot - top) * 0.05 && y < bot + (bot - top) * 0.05; });
+    const xm = (left + right) / 2; HL.sort((p, q) => p.at(xm) - q.at(xm));
+    HL = HL.filter((l, i) => !i || l.at(xm) - HL[i - 1].at(xm) > Math.max(14, h * 0.012));
+    /* ตารางแบบเปิดข้าง (ไม่มีเส้นขอบซ้าย/ขวา): ใช้ปลายเส้นแนวนอนเป็นขอบ → ได้คอลัมน์แรก/สุดท้ายกลับมา */
+    if (HL.length) {
+      const eL = Math.max(0, Math.min(...HL.map(l => l.lo))), eR = Math.min(w - 1, Math.max(...HL.map(l => l.hi))), gap = Math.max(cw * 1.5, w * 0.025);
+      if (left - eL > gap) { const x = eL; VL.unshift({ at: () => x, th: 0, virt: 1 }); }
+      if (eR - right > gap) { const x = eR; VL.push({ at: () => x, th: 0, virt: 1 }); }
+    }
+    const th = Math.max(2, Math.round(med(VL.filter(l => !l.virt).map(l => l.th).concat(HL.map(l => l.th))) || 3));
+    /* ภาพสำหรับสแกน: ลบเฉพาะพิกเซลของเส้นตารางที่ยอมรับแล้ว (ขยายขอบเส้น 1–2 px) — ไม่แตะตัวอักษร */
+    const clean = document.createElement('canvas'); clean.width = w; clean.height = h;
+    const cx = clean.getContext('2d', { willReadFrequently: true }); cx.drawImage(cv, 0, 0);
+    const id = cx.getImageData(0, 0, w, h), cd = id.data, R = th > 4 ? 2 : 1;
+    VL.concat(HL).forEach(l => (l.px || []).forEach(P => { for (let k = 0; k < P.length; k++) {
+      const i = P[k], x = i % w, y = (i - x) / w;
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+        const j = (yy * w + xx) * 4; cd[j] = cd[j + 1] = cd[j + 2] = 255;
+      }
+    } }));
+    this.undot(cd, w, h);
+    cx.putImageData(id, 0, 0);
+    return { w, h, top, bot, left, right, th, cols: VL.map(l => l.at), colX: VL.map(l => l.at(ymid)), rows: HL.map(l => l.at), rowY: HL.map(l => l.at(xm)), clean };
+  },
+  /* ลบเส้นประ (เส้นให้เขียน …………) ซึ่ง OCR มักอ่านเป็นตัวอักษรขยะ: จุดเล็ก ๆ แยกกันที่เรียงเป็นแนวนอนยาว
+     (ตัวอักษร/สระลอยไม่เรียงเป็นแถวจุดยาวแบบนี้) */
+  undot(cd, w, h) {
+    const n = w * h, lab = new Int32Array(n), st = new Int32Array(Math.min(n, 1 << 22)), dots = [];
+    const dark = i => cd[i * 4] < 150;
+    let L = 0;
+    for (let i0 = 0; i0 < n; i0++) {
+      if (lab[i0] || !dark(i0)) continue;
+      L++; let sp = 0, c = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, sx = 0, sy = 0; st[sp++] = i0; lab[i0] = L;
+      while (sp) {
+        const i = st[--sp], x = i % w, y = (i - x) / w; c++; sx += x; sy += y;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (c > 80) { for (let k = 0; k < sp; k++) lab[st[k]] = L; sp = 0; break; }
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const j = yy * w + xx; if (!lab[j] && dark(j)) { lab[j] = L; st[sp++] = j; }
+        }
+      }
+      if (c <= 60 && x1 - x0 <= 10 && y1 - y0 <= 7) dots.push({ L, x: sx / c, y: sy / c, x0, x1, y0, y1 });
+    }
+    dots.sort((a, b) => a.x - b.x);
+    const chains = [];
+    dots.forEach(d => {
+      let best = null;
+      for (let k = chains.length - 1; k >= 0; k--) { const t = chains[k][chains[k].length - 1]; if (d.x - t.x <= 26 && d.x - t.x > 1 && Math.abs(d.y - t.y) <= 3.5) { best = chains[k]; break; } }
+      if (best) best.push(d); else chains.push([d]);
+    });
+    chains.forEach(ch => {
+      if (ch.length < 6 || ch[ch.length - 1].x - ch[0].x < 70) return;
+      ch.forEach(d => { for (let y = d.y0; y <= d.y1; y++) for (let x = d.x0; x <= d.x1; x++) { const i = y * w + x; if (lab[i] === d.L) { const j = i * 4; cd[j] = cd[j + 1] = cd[j + 2] = 255; } } });
+    });
+  },
+  /* ตัดช่องตามเส้นคอลัมน์จริง (เส้นเอียง/โค้งได้ — ระบายขาวนอกช่อง) + เว้นขอบขาว (Tesseract อ่านได้ดีขึ้นเมื่อมีขอบ)
+     lf/rf = ฟังก์ชันตำแหน่งเส้นซ้าย/ขวาตามแนวตั้ง (null = ขอบภาพ) • ไม่มีหมึกเลย → null */
+  crop(src, lf, rf, y0, y1, ins = 0, pad = 14) {
+    const W = src.width, H = src.height; y0 = Math.max(0, Math.floor(y0)); y1 = Math.min(H, Math.ceil(y1));
+    if (y1 - y0 < 6) return null;
+    const ys = []; for (let y = y0; y < y1; y += 30) ys.push(y); ys.push(y1);
+    const L = ys.map(y => lf ? Math.max(0, lf(y) + ins) : 0), R = ys.map(y => rf ? Math.min(W, rf(y) - ins) : W);
+    const x0 = Math.max(0, Math.floor(Math.min(...L))), x1 = Math.min(W, Math.ceil(Math.max(...R))), cw = x1 - x0, ch = y1 - y0;
+    if (cw < 6) return null;
+    const c = document.createElement('canvas'); c.width = cw + pad * 2; c.height = ch + pad * 2;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.save(); x.beginPath();
+    ys.forEach((y, k) => x[k ? 'lineTo' : 'moveTo'](L[k] - x0 + pad, y - y0 + pad));
+    for (let k = ys.length - 1; k >= 0; k--) x.lineTo(R[k] - x0 + pad, ys[k] - y0 + pad);
+    x.closePath(); x.clip(); x.drawImage(src, x0, y0, cw, ch, pad, pad, cw, ch); x.restore();
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let ink = 0; for (let j = 0; j < d.length; j += 4) if (d[j] < 140) ink++;
+    if (ink < 25) { c.width = c.height = 0; return null; }
+    return { c, ox: x0 - pad, oy: y0 - pad };
+  }
+};
+
+/* =====================================================================
    OCR — Tesseract.js ('tha+eng', LSTM) ทำงานในเครื่อง 100% • คิวงานทีละภาพ • บอกความคืบหน้าจริง
    ===================================================================== */
 const OCR = {
@@ -8620,6 +8792,16 @@ const OCR = {
     P(0.01, 'กำลังเตรียมภาพ…');
     await new Promise(r => setTimeout(r, 0));
     const cv = ImgPrep.process(src);
+    /* 2.16 — โหมดตาราง: ถ้าพบเส้นตารางจริงในภาพ อ่านตามเส้น (คงคอลัมน์/หัวตารางเดิม) */
+    if (opt && opt.table) {
+      let g = null;
+      try { g = TableGrid.detect(cv); } catch (e) { console.warn('table grid', e); }
+      if (g) {
+        try { const r = await this.gridRead(g, (p, t) => P(0.03 + p * 0.95, t)); if (r) { cv.width = cv.height = 0; return r; } }
+        catch (e) { if (e && e.code === 'OFFLINE') throw e; console.warn('grid read', e); }
+        finally { g.clean.width = g.clean.height = 0; }
+      }
+    }
     let best = await this.recognize(cv, (p, t) => P(0.03 + p * (0.97 - 0.03), t), opt);
     cv.width = cv.height = 0;
     if (best.conf < 80) {
@@ -8631,15 +8813,155 @@ const OCR = {
     return best;
   },
   /* สแกน canvas → ข้อความ (ต่อคิว ทีละงาน) */
+  _job(fn) { const job = this._q.then(fn); this._q = job.catch(() => {}); return job; },
   recognize(canvas, onProg, opt) {
-    const job = this._q.then(async () => {
+    return this._job(async () => {
       const w = await this.ensure((p, t) => onProg && onProg(p * 0.3, t));
       this._cb = p => onProg && onProg(0.3 + p * 0.7, `กำลังสแกนข้อความ ${Math.round(p * 100)}%…`);
       try { const { data } = await w.recognize(canvas); return (opt && opt.table && this.tableText(data)) || this.rebuild(data); }
       finally { this._cb = null; }
     });
-    this._q = job.catch(() => {});
-    return job;
+  },
+  /* 2.16 — ตารางที่ตีเส้น (ใบรายชื่อ แบบฟอร์ม): อ่านตามเส้นตารางจริง → จำนวนคอลัมน์/หัวตารางตรงกับต้นฉบับ
+     รอบแรก: หัวตารางทีละช่อง • เนื้อตารางทีละคอลัมน์ • ข้อความเหนือ/ใต้ตาราง
+     รอบสอง: คอลัมน์ตัวเลข (ลำดับ อายุ ปี พ.ศ.) อ่านใหม่ทีละช่องโดยจำกัดให้เป็นตัวเลข • ช่องที่ยังว่างแต่มีหมึก อ่านใหม่ทีละช่อง */
+  async gridRead(g, P) {
+    const C = g.clean, nc = g.colX.length - 1, ins = g.th + 3, span = g.bot - g.top, tol = span * 0.04;
+    const inner = g.rowY.filter(y => y > g.top + tol && y < g.bot - tol);
+    let hy = null, by0 = g.top, seps = inner;
+    if (inner.length && inner[0] - g.top < span * 0.35) { hy = [g.top, inner[0]]; by0 = inner[0]; seps = inner.slice(1); }
+    const by1 = g.bot, cell = (c, y0, y1) => [g.cols[c], g.cols[c + 1], y0 + ins, y1 - ins, ins];
+    const jobs = [];
+    if (g.top - ins > 30) jobs.push({ k: 'above', r: [null, null, 0, g.top - ins], psm: '6' });
+    if (hy) for (let c = 0; c < nc; c++) jobs.push({ k: 'head', c, r: cell(c, hy[0], hy[1]), psm: '6' });
+    for (let c = 0; c < nc; c++) jobs.push({ k: 'body', c, r: cell(c, by0, by1), psm: '11' });
+    if (g.h - g.bot - ins > 30) jobs.push({ k: 'below', r: [null, null, g.bot + ins, g.h], psm: '6' });
+    const res = await this.gridJobs(C, jobs, (i, n, j) => P(0.05 + 0.7 * i / n, j.k === 'body' ? `กำลังอ่านตาราง คอลัมน์ ${j.c + 1}/${nc}…` : j.k === 'head' ? 'กำลังอ่านหัวตาราง…' : 'กำลังอ่านข้อความนอกตาราง…'));
+    let cs = 0, nch = 0;
+    const TH = /[ก-๛]/, glue = (a, b) => a + (TH.test(a.slice(-1)) && TH.test(b[0]) ? '' : ' ') + b;
+    const head = hy ? Array(nc).fill('') : null, body = [], text = { above: '', below: '' };
+    jobs.forEach((j, i) => {
+      const r = res[i];
+      if (j.k === 'above' || j.k === 'below') { if (r) { const t = this.rebuild(r.data).text; text[j.k] = t; cs += 70 * t.length; nch += t.length; } return; }
+      const L = this.cellLines(r).sort((a, b) => a.y0 - b.y0);
+      L.forEach(l => { cs += l.conf * l.t.length; nch += l.t.length; });
+      if (j.k === 'head') head[j.c] = L.reduce((s, l) => s ? glue(s, l.t) : l.t, '');
+      else L.forEach(l => body.push(Object.assign(l, { c: j.c, yc: (l.y0 + l.y1) / 2 })));
+    });
+    if (!body.length && !(head && head.some(Boolean))) return null;
+    const hm = Math.max(10, (body.map(l => l.y1 - l.y0).sort((a, b) => a - b)[body.length >> 1]) || 24);
+    /* แบ่งแถว: มีเส้นคั่นแถวจริง → ใช้เส้น • ไม่มี → ใช้บรรทัดหลัก (ข้อมูลหลายคอลัมน์ในบรรทัดเดียว) เป็นจุดยึด
+       บรรทัดที่มีข้อมูลน้อย (ตำแหน่งใต้ชื่อ ชื่อหน่วยงานบรรทัดบน) ต่อเข้าแถวที่ใกล้ที่สุด */
+    let groups = [];
+    if (seps.length) {
+      const bands = [by0, ...seps, by1];
+      groups = bands.slice(0, -1).map((y, k) => ({ L: [], band: [y + ins, bands[k + 1] - ins], psm: '6' }));
+      body.forEach(l => { let k = 0; while (k + 1 < groups.length && l.yc > bands[k + 1]) k++; groups[k].L.push(l); });
+    } else {
+      const phys = [];
+      body.slice().sort((a, b) => a.yc - b.yc).forEach(l => {
+        const p = phys.find(x => Math.abs(x.yc - l.yc) < hm * 0.6);
+        if (p) { p.L.push(l); p.cols.add(l.c); p.yc += (l.yc - p.yc) / p.L.length; p.y0 = Math.min(p.y0, l.y0); p.y1 = Math.max(p.y1, l.y1); }
+        else phys.push({ yc: l.yc, y0: l.y0, y1: l.y1, L: [l], cols: new Set([l.c]) });
+      });
+      const most = Math.max(...phys.map(p => p.cols.size)), need = Math.max(2, Math.round(most * 0.5));
+      const anc = phys.filter(p => p.cols.size >= need);
+      const band = p => [p.y0 - hm * 0.45, p.y1 + hm * 0.45];
+      if (anc.length >= 2) {
+        groups = anc.map(p => ({ L: [], band: band(p), psm: '7' }));
+        body.forEach(l => { let k = 0, best = Infinity; anc.forEach((a, i) => { const dd = Math.abs(a.yc - l.yc); if (dd < best) { best = dd; k = i; } }); groups[k].L.push(l); });
+      } else groups = phys.map(p => ({ L: p.L, band: band(p), psm: '7' }));
+    }
+    groups = groups.filter(gr => gr.L.length);
+    const join = L => { let s = '', py = null; L.slice().sort((a, b) => a.yc - b.yc || a.x0 - b.x0).forEach(l => { s = !s ? l.t : s + (Math.abs(l.yc - py) < hm * 0.5 ? ' ' : '<br>') + l.t; py = l.yc; }); return s; };
+    const rows = groups.map(gr => Array.from({ length: nc }, (_, c) => join(gr.L.filter(l => l.c === c))));
+    /* รอบสอง */
+    const NUMH = /ลำ.?ับ|^ที่$|อายุ|^ปี|พ\.?ศ|ค\.?ศ|เลขที่|จำนวน|รหัส|คะแนน|ชั้น|^no\.?$|^#$|age|year|qty/i, DIG = /[0-9๐-๙]/, YR = /^\S{1,6}\s*[0-9๐-๙]{4}\.?$/;
+    const kind = Array.from({ length: nc }, (_, c) => {
+      const v = rows.map(r => r[c]).filter(Boolean), hd = (head && head[c]) || '';
+      const yr = /พ\.?ศ|ค\.?ศ|ปีที่/.test(hd) || v.length >= 2 && v.filter(x => YR.test(x)).length >= v.length * 0.5;
+      const narrow = (g.colX[c + 1] - g.colX[c]) < (g.colX[nc] - g.colX[0]) * 0.09;
+      const num = yr || NUMH.test(hd.replace(/\s+/g, '')) || v.length >= 2 && v.filter(x => DIG.test(x) && x.length <= 12).length >= v.length * 0.5 || (c === 0 && narrow);
+      return num ? (yr ? 'year' : 'num') : 'text';
+    });
+    const redo = [];
+    groups.forEach((gr, ri) => kind.forEach((k, c) => { if (k !== 'text' || !rows[ri][c]) redo.push({ ri, c, k, r: cell(c, gr.band[0] - ins, gr.band[1] + ins), psm: k === 'text' ? gr.psm : '7', wl: k === 'num' ? '๐๑๒๓๔๕๖๗๘๙0123456789.,/-()' : k === 'year' ? '๐๑๒๓๔๕๖๗๘๙0123456789.,/- พศ' + (/ค\.?ศ/.test((head && head[c]) || '') ? 'ค' : '') : '' }); }));
+    if (redo.length) {
+      const r2 = await this.gridJobs(C, redo, i => P(0.75 + 0.2 * i / redo.length, `กำลังตรวจทานช่องตัวเลข ${i + 1}/${redo.length}…`));
+      /* ตัวเลขหลักเดียวในช่องแคบ Tesseract มักอ่านไม่ออก → ขยายภาพแล้วอ่านแบบคำเดียวอีกครั้ง */
+      const again = redo.map((j, i) => [j, i]).filter(([j, i]) => j.k !== 'text' && r2[i] && !this.cellLines(r2[i], true).length);
+      if (again.length) {
+        const r3 = await this.gridJobs(C, again.map(([j]) => Object.assign({}, j, { psm: '8', sc: 2 })), i => P(0.95 + 0.03 * i / again.length, 'กำลังตรวจทานช่องตัวเลข…'));
+        again.forEach(([, i], k) => { if (r3[k]) r2[i] = r3[k]; });
+      }
+      redo.forEach((j, i) => {
+        const L = this.cellLines(r2[i], j.k !== 'text'); if (!L.length) return;
+        let t = L.map(l => l.t).join(' ').trim();
+        if (j.k === 'year') t = t.replace(/^([พศค.\s]{1,6})\s*(?=[0-9๐-๙]{4})/, m => (/ค/.test(m) ? 'ค.ศ. ' : 'พ.ศ. '));
+        const ok = j.k === 'text' ? L.every(l => l.conf >= 50) : DIG.test(t);
+        if (!ok) return;
+        if (j.k === 'text') { rows[j.ri][j.c] = t; return; }
+        /* ตัวเลข: แทนเฉพาะบรรทัดหลัก (บรรทัดอื่นในช่องเดียวกันคงไว้) */
+        const gr = groups[j.ri], others = gr.L.filter(l => l.c === j.c && (l.yc < gr.band[0] || l.yc > gr.band[1]));
+        rows[j.ri][j.c] = others.length ? join(others.concat([{ t, yc: (gr.band[0] + gr.band[1]) / 2, x0: 0 }])) : t;
+      });
+    }
+    /* คอลัมน์ปี: “nA ๒๕๖๖” / “พศ. ๒๕๖๖” → “พ.ศ. ๒๕๖๖” (เมื่อคอลัมน์ส่วนใหญ่เป็นรูปแบบเดียวกัน) */
+    kind.forEach((k, c) => { if (k === 'year') rows.forEach(r => { if (r[c]) r[c] = r[c].replace(/^(?![พค]\.ศ\.)[^\s0-9๐-๙]{1,6}\s*(?=[0-9๐-๙]{4}\.?$)/, 'พ.ศ. '); }); });
+    /* คอลัมน์ลำดับ (1, 2, 3 …): ถ้าค่าที่อ่านได้ตรงกับเลขแถวพอสมควร → เติมช่องที่อ่านไม่ออก/แก้ตัวที่อ่านผิดตามลำดับ
+       (ใช้เลขไทยหรืออารบิกตามที่พบมากกว่า • มีจุดต่อท้ายถ้าต้นฉบับมี) */
+    kind.forEach((k, c) => {
+      if (k !== 'num' || !(c === 0 || /ลำ.?ับ|^ที่$|^no\.?$|^#$/i.test(((head && head[c]) || '').replace(/\s+/g, '')))) return;
+      const v = rows.map(r => (r[c] || '').trim()), val = x => { const m = x.match(/^([0-9๐-๙]{1,3})\.?$/); return m ? +m[1].replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d)) : NaN; };
+      const found = v.filter(Boolean), hit = v.filter((x, i) => val(x) === i + 1).length;
+      if (rows.length < 3 || hit < 2 || hit < found.length * 0.3 || found.some(x => x.length > 4)) return;
+      const all = rows.map(r => r.join(' ')).join(' '), dot = found.some(x => /\.$/.test(x));
+      const thai = (all.match(/[๐-๙]/g) || []).length > (all.match(/[0-9]/g) || []).length;
+      rows.forEach((r, i) => { const n = String(i + 1); r[c] = (thai ? n.replace(/\d/g, d => '๐๑๒๓๔๕๖๗๘๙'[d]) : n) + (dot ? '.' : ''); });
+    });
+    /* คอลัมน์ที่ว่างทั้งหมด (รวมหัวตาราง) = ขอบกระดาษ/เส้นซ้อน → ตัดทิ้ง • คอลัมน์ที่มีหัว (เช่น หมายเหตุ) คงไว้ */
+    const keepC = Array.from({ length: nc }, (_, c) => !!((head && head[c]) || rows.some(r => r[c])));
+    if (head) head.splice(0, nc, ...head.filter((_, c) => keepC[c]));
+    rows.forEach(r => r.splice(0, nc, ...r.filter((_, c) => keepC[c])));
+    const md = r => '| ' + r.map(v => v || ' ').join(' | ') + ' |', tbl = [];
+    if (head) { tbl.push(md(head)); tbl.push('|' + head.map(() => ' --- ').join('|') + '|'); }
+    rows.forEach(r => tbl.push(md(r)));
+    const all = [text.above, tbl.join('\n'), text.below].filter(Boolean).join('\n\n');
+    return { text: all, conf: nch ? cs / nch : 0, score: cs, table: 1, grid: { cols: head ? head.length : nc, rows: rows.length, head: !!head } };
+  },
+  /* สแกนหลายช่องต่อกันในคิวเดียว (ตั้ง psm / whitelist ทีละช่อง แล้วคืนค่าเดิม) */
+  gridJobs(C, jobs, onStep) {
+    return this._job(async () => {
+      const w = await this.ensure(), out = [];
+      let psm = null, wl = null;
+      try {
+        for (let i = 0; i < jobs.length; i++) {
+          const j = jobs[i]; onStep && onStep(i, jobs.length, j);
+          const cr = TableGrid.crop(C, ...j.r);
+          if (!cr) { out.push(null); continue; }
+          if (j.sc > 1) { const z = document.createElement('canvas'); z.width = Math.round(cr.c.width * j.sc); z.height = Math.round(cr.c.height * j.sc); const zx = z.getContext('2d'); zx.imageSmoothingQuality = 'high'; zx.drawImage(cr.c, 0, 0, z.width, z.height); cr.c.width = cr.c.height = 0; cr.c = z; }
+          if (psm !== j.psm || wl !== (j.wl || '')) { psm = j.psm; wl = j.wl || ''; await w.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: wl }); }
+          const { data } = await w.recognize(cr.c); cr.c.width = cr.c.height = 0;
+          out.push({ data, ox: cr.ox, oy: cr.oy });
+        }
+      } finally { try { await w.setParameters({ tessedit_pageseg_mode: '3', tessedit_char_whitelist: '' }); } catch (e) {} }
+      return out;
+    });
+  },
+  /* บรรทัดในช่องตาราง: ตัดคำขยะ (จุดไข่ปลา อักษรละติน 1–2 ตัวที่ความมั่นใจต่ำ) แล้วต่อคำตามระยะห่างจริง */
+  cellLines(r, loose) {
+    if (!r) return [];
+    const MEAN = /[A-Za-z0-9ก-๎๐-๙]/g, TH = /[ก-๛]/;
+    return (r.data.lines || []).map(l => {
+      const ws = (l.words || []).map(w => ({ t: this.fix(w.text).replace(/\|/g, '/').replace(/[.·…_]{3,}/g, ''), c: w.confidence || 0, x0: w.bbox.x0, x1: w.bbox.x1 }))
+        .filter(w => { const m = (w.t.match(MEAN) || []).length; if (!m) return false; if (/^[\x21-\x7e]{1,2}$/.test(w.t) && !/^[0-9]/.test(w.t) && w.c < 85) return false; return loose || w.c >= 35 || m >= 3; });
+      if (!ws.length) return null;
+      const lh = Math.max(8, l.bbox.y1 - l.bbox.y0); let t = '';
+      ws.forEach((w, k) => { t = !k ? w.t : t + (TH.test(t.slice(-1)) && TH.test(w.t[0]) && w.x0 - ws[k - 1].x1 < lh * 0.3 ? '' : ' ') + w.t; });
+      t = this.fix(t).replace(/^[\s,'"`~\-–_:;]+|[\s,'"`~\-–_:;]+$/g, '').replace(/\s{2,}/g, ' ').trim();
+      const conf = ws.reduce((a, w) => a + w.c * w.t.length, 0) / Math.max(1, ws.reduce((a, w) => a + w.t.length, 0));
+      return t ? { t, conf, y0: l.bbox.y0 + r.oy, y1: l.bbox.y1 + r.oy, x0: l.bbox.x0 + r.ox } : null;
+    }).filter(l => l && (l.t.match(MEAN) || []).length >= 1 && (loose || !(l.conf < 40 && (l.t.match(MEAN) || []).length < 6)));
   },
   fix(t) { return String(t || '').replace(/ํา/g, 'ำ').replace(/เเ/g, 'แ').replace(/[ \t]+/g, ' ').trim(); },
   /* 2.15 — เอกสารที่เป็นตาราง (ใบรายชื่อ ใบประวัติสมาชิก แบบฟอร์ม): ใช้ตำแหน่งจริงของแต่ละคำ
@@ -10685,6 +11007,11 @@ const FM_DOC_CSS = `
 .t-minimal.d-tblx .fm-tbl thead th{background:var(--fm-soft);color:var(--fm-head)}
 .t-legal.d-tblx .fm-tbl thead th{background:var(--fm-head)}
 .t-cute.d-tblx .fm-tw{border:2px solid var(--fm-a2);border-radius:16px}
+.fm-doc .fm-tbl.fm-grid th+th,.fm-doc .fm-tbl.fm-grid td+td{border-left:1px solid var(--fm-line)}
+.fm-doc .fm-tbl.fm-grid thead th+th{border-left-color:rgba(255,255,255,.28)}
+.t-minimal .fm-tbl.fm-grid thead th+th{border-left-color:var(--fm-line)}
+.fm-doc .fm-tbl.fm-grid thead th{text-align:center;vertical-align:middle;line-height:1.35;white-space:normal}
+.fm-doc .fm-tbl.fm-grid td{vertical-align:top}
 .fm-sumc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6em;margin:.3em 0 1.1em;break-inside:avoid}
 .fm-sumc>div{padding:.7em .9em;border-radius:12px;background:var(--fm-soft2);border:1px solid var(--fm-line)}
 .fm-sumc b{display:block;font-size:1.45em;line-height:1.2;color:var(--fm-a);font-variant-numeric:tabular-nums}
@@ -10877,7 +11204,8 @@ const FmtParse = {
     let s = l.trim(); if (/^\|.*\|$/.test(s)) s = s.slice(1, -1);
     if (/^[\s|:\-–]+$/.test(s) && s.includes('-') && s.includes('|')) return 'sep';
     if (!/\s\|\s|^\||\|$/.test(s) && !(s.split('|').length >= 3)) return null;
-    const cells = s.split('|').map(c => c.trim());
+    /* 2.16 ช่องที่มีหลายบรรทัด (เช่น ชื่อ + ตำแหน่งใต้ชื่อ จากการสแกนตาราง) คั่นด้วย <br> */
+    const cells = s.split('|').map(c => c.trim().replace(/\s*<br\s*\/?>\s*/gi, '\n'));
     return cells.length >= 2 ? cells : null;
   },
   /* ทำความสะอาดด้วยตัวจัดข้อความของเอนจินสรุปเดิม (ตัดหัว/ท้ายกระดาษซ้ำ เลขหน้า ต่อบรรทัดที่ขาด แก้สระลอยจาก PDF)
@@ -10991,9 +11319,11 @@ const FmtCore = {
     const h1s = B.filter(b => b.t === 'h' && b.lv === 1), first = B[0];
     if (first && first.t === 'h' && (first.lv === 1 && h1s.length === 1 || !B.slice(1).some(b => b.t === 'h' && b.lv <= first.lv))) { title = first.text; B.shift(); }
     else if (first && first.t === 'p' && /^[^\n]{2,90}\n[^\n]{2,140}$/.test(first.text) && first.text.split('\n').every(x => !/[.,;:]$/.test(x)) && B.length > 1) { const [a, b] = first.text.split('\n'); title = a; sub = b; B.shift(); }
-    else if (first && first.t === 'p' && first.text.length <= 90 && !first.text.includes('\n') && !/[.,;:]$/.test(first.text)) {
+    else if (first && first.t === 'p' && first.text.length <= (B[1] && B[1].t === 'table' ? 160 : 90) && !first.text.includes('\n') && !/[.,;:]$/.test(first.text)) {
       title = first.text; B.shift();
-      const nx = B[0]; if (nx && nx.t === 'p' && nx.text.length <= 140 && !nx.text.includes('\n') && B.length > 2) { sub = nx.text; B.shift(); }
+      /* 2.16 ชื่อเอกสารเหนือตาราง (สแกน) ยาวเกิน → แยกชื่อหลัก / รายละเอียด ที่ช่องว่างแรกหลังอักษรตัวที่ 12 */
+      if (title.length > 70 && !sub) { const k = title.indexOf(' ', 12); if (k > 0 && k <= 60) { sub = title.slice(k + 1).trim(); title = title.slice(0, k); } }
+      const nx = B[0]; if (!sub && nx && nx.t === 'p' && nx.text.length <= 140 && !nx.text.includes('\n') && B.length > 2) { sub = nx.text; B.shift(); }
     }
     if (!title) title = (o.name || '').replace(/\.[^.]+$/, '') || 'เอกสารของฉัน';
     title = this.plain(title);
@@ -11013,6 +11343,8 @@ const FmtCore = {
       if ((obj === 'study' || obj === 'cute') && terms.length >= 3) B.push({ t: 'co', tone: 'key', title: 'คำสำคัญที่ต้องจำ', text: '', items: [], chips: terms.slice(0, 18) });
     }
     if (o.mode === 'smart') B = this.smartCards(B);
+    /* 2.16 คงรูปแบบเดิม: ตารางมีเส้นแบ่งคอลัมน์บาง ๆ เหมือนตารางต้นฉบับ */
+    B.forEach(b => { if (b.t === 'table') b.grid = keep; });
     return { title, sub, blocks: B };
   },
   /* Smart Re-layout: ตารางข้อมูล (≥ 4 แถว) → การ์ดสรุปตัวเลขเหนือตาราง (จำนวนรายการ • ค่าที่พบบ่อยในคอลัมน์ป้าย • ค่าเฉลี่ย) */
@@ -11310,7 +11642,7 @@ const FmtRender = {
         const val = (v, c, th) => { const x = CI[c]; if (!th && x && x.badge && FmtCore.plain(v).trim()) { const k = this.badgeTone(v, x.keys); return `<span class="fm-bdg" style="--bb:${k[0]};--bf:${k[1]}">${this.inl(v)}</span>`; } return this.inl(v); };
         const cell = (tg, r, c, v) => `<${tg}${cc(c)} data-r="${r}" data-c="${c}" data-f="cell"${ce}>${val(v, c, tg === 'th')}</${tg}>`;
         const w = cfg.tblx && ncol >= 9 ? ' w9' : cfg.tblx && ncol >= 6 ? ' w6' : '';
-        A.push({ kind: 'table', b: i, html: `<div class="fm-tw" ${db}><table class="fm-tbl${b.kv ? ' kv' : ''}${w}">${b.head ? `<thead><tr>${b.head.map((c, ci) => cell('th', -1, ci, c)).join('')}</tr></thead>` : ''}<tbody>${b.rows.map((r, ri) => `<tr>${r.map((c, ci) => cell('td', ri, ci, c)).join('')}</tr>`).join('')}</tbody></table></div>` });
+        A.push({ kind: 'table', b: i, html: `<div class="fm-tw" ${db}><table class="fm-tbl${b.kv ? ' kv' : ''}${b.grid ? ' fm-grid' : ''}${w}">${b.head ? `<thead><tr>${b.head.map((c, ci) => cell('th', -1, ci, c)).join('')}</tr></thead>` : ''}<tbody>${b.rows.map((r, ri) => `<tr>${r.map((c, ci) => cell('td', ri, ci, c)).join('')}</tr>`).join('')}</tbody></table></div>` });
       } else if (b.t === 'stats') {
         A.push({ kind: 'stats', b: i, glue: true, html: `<div class="fm-sumc" ${db}>${(b.items || []).map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` });
       } else if (b.t === 'co') {
@@ -11394,7 +11726,7 @@ const FmtOut = {
       else if (b.t === 'p') L.push(m(b.text).replace(/\n/g, '  \n'), '');
       else if (b.t === 'list') { const mk = FmtRender.listMarks(b, cfg); b.items.forEach((it, k) => L.push('  '.repeat(it.lv || 0) + (b.ol ? (/^\d+\.$/.test(mk[k]) ? mk[k] : '1.') : '-') + ' ' + m(it.text))); L.push(''); }
       else if (b.t === 'table') {
-        const head = b.head || b.rows[0] || [], rows = b.head ? b.rows : b.rows.slice(1), c = s => m(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+        const head = b.head || b.rows[0] || [], rows = b.head ? b.rows : b.rows.slice(1), c = s => m(s).replace(/\|/g, '\\|').replace(/\n/g, '<br>');
         L.push('| ' + head.map(c).join(' | ') + ' |', '|' + head.map(() => ' --- |').join(''), ...rows.map(r => '| ' + head.map((_, k) => c(r[k] || '')).join(' | ') + ' |'), '');
       }
       else if (b.t === 'co') { L.push(`> **${FmtRender.coIcon(b, cfg)} ${FmtRender.coTitle(b, cfg)}**`, '>'); if (b.text) L.push('> ' + m(b.text).replace(/\n/g, '  \n> ')); (b.items || []).forEach(t => L.push('> - ' + m(t))); if (b.chips) L.push('> ' + b.chips.map(x => '`' + x + '`').join(' ')); L.push(''); }
@@ -11532,7 +11864,7 @@ const FmtDocx = {
     const tx = !!cfg.tblx, ci = tx ? FmtRender.colInfo(b) : [], fz = tx && n >= 9 ? 0.76 : tx && n >= 6 ? 0.84 : 0.92;
     const bc = base === 'legal' && !tx ? '555555' : this.hx(P.line), ext = base === 'minimal' || tx ? 'nil' : 'single';
     /* 2.15 ตารางโมเดิร์น: เฉพาะเส้นแนวนอนบาง ไม่มีเส้นแนวตั้ง */
-    const borders = `<w:tblBorders><w:top w:val="${base === 'minimal' && !tx ? 'nil' : 'single'}" w:sz="${tx ? 4 : 6}" w:space="0" w:color="${bc}"/><w:left w:val="${ext}" w:sz="6" w:space="0" w:color="${bc}"/><w:bottom w:val="single" w:sz="${tx ? 4 : 6}" w:space="0" w:color="${bc}"/><w:right w:val="${ext}" w:sz="6" w:space="0" w:color="${bc}"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="${bc}"/><w:insideV w:val="${base === 'exec' || base === 'minimal' || tx ? 'nil' : 'single'}" w:sz="4" w:space="0" w:color="${bc}"/></w:tblBorders>`;
+    const borders = `<w:tblBorders><w:top w:val="${base === 'minimal' && !tx ? 'nil' : 'single'}" w:sz="${tx ? 4 : 6}" w:space="0" w:color="${bc}"/><w:left w:val="${ext}" w:sz="6" w:space="0" w:color="${bc}"/><w:bottom w:val="single" w:sz="${tx ? 4 : 6}" w:space="0" w:color="${bc}"/><w:right w:val="${ext}" w:sz="6" w:space="0" w:color="${bc}"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="${bc}"/><w:insideV w:val="${b.grid ? 'single' : base === 'exec' || base === 'minimal' || tx ? 'nil' : 'single'}" w:sz="4" w:space="0" w:color="${bc}"/></w:tblBorders>`;
     const hFill = tx ? (base === 'minimal' ? P.soft : base === 'legal' ? P.head : P.a) : base === 'exec' ? P.a : base === 'legal' ? '#f2f2f2' : base === 'minimal' ? null : P.soft;
     const hInk = tx ? (base === 'minimal' ? P.head : '#ffffff') : base === 'exec' ? '#ffffff' : base === 'legal' ? '#111111' : P.head;
     const cell = (v, k, o) => {
@@ -13591,16 +13923,13 @@ async function squareImage(src, size, q = 0.84) {
    WhatsNew — “มีอะไรใหม่” ของเวอร์ชันนี้ แสดงครั้งเดียวหลังอัปเดต (และดูซ้ำได้ใน ตั้งค่า → เกี่ยวกับ)
    ===================================================================== */
 const WhatsNew = {
-  title: 'ดีไซน์ใหม่ทั้งแอพ • จัดรูปแบบตาราง • ทะเบียนผู้ใช้กลาง',
+  title: 'สแกนตารางได้ตรงต้นฉบับ',
   items: [
-    ['🎨', 'หน้าตาใหม่ทั้งแอพ', 'โทนสะอาดตาแบบแอพยุคใหม่ ฟอนต์ Inter + IBM Plex Sans Thai โหมดสว่าง / มืด / ถนอมสายตา เปลี่ยนสีนุ่มนวล ปุ่ม สวิตช์ หน้าต่าง และการแจ้งเตือนมุมจอแบบใหม่'],
-    ['🧭', 'เมนูซ้ายจัดกลุ่ม ย่อ-ขยายได้', 'แบ่งเป็น พื้นที่ทำงาน • เครื่องมือ AI / เอกสาร • การจัดการระบบ มีแถบไฮไลต์เมนูที่เลือก กดปุ่มที่หัวเมนูเพื่อย่อเหลือไอคอน • การ์ดโปรไฟล์บอกสถานะซิงค์'],
-    ['▦', 'จัดรูปแบบเอกสาร: รองรับตาราง', 'สแกนรูปใบรายชื่อ/แบบฟอร์มแล้วแยกแถว-คอลัมน์ให้เอง • Excel / CSV / Word เก็บคอลัมน์ครบ • เครื่องมือแก้ตารางในช่องตรวจสอบข้อความดิบ'],
-    ['🪄', 'เลือกโหมดการจัดรูปแบบ + ธีมสีเอกสาร', '“คงรูปแบบเดิม + ตกแต่งให้สวย” (ตารางเส้นบาง สลับสีแถว ป้ายสถานะ จัดกึ่งกลางตัวเลข) หรือ “จัดใหม่ให้เหมาะสมอัตโนมัติ” • เลือกโทนสีน้ำเงินทางการ มินิมอล เขียวมรกต หรือโทนอบอุ่น'],
-    ['🛡️', 'ทะเบียนผู้ใช้กลาง (Users_Registry)', 'ผู้ดูแลเห็นยอดรวมและรายชื่อผู้ลงทะเบียนทุกคน พร้อมป้าย ☁️ Sheets กลาง / 🔗 Sheets ส่วนตัว / 💻 ในเครื่อง • รีเฟรช ส่งออก CSV และคัดลอกลิงก์ชวนลงทะเบียนได้'],
-    ['🔕', 'อัปเดตเงียบ ๆ ไม่มีป้อปอัพ', 'ของใหม่และเวอร์ชันใหม่แสดงเป็นจุดที่เมนู “มีอะไรใหม่” — แตะเมื่อสะดวก']
+    ['▦', 'รูปถ่ายตาราง → ตารางเดิมทุกคอลัมน์', 'แอพหาเส้นตารางจริงในรูป (เอียงหรือโค้งเล็กน้อยก็ได้) แล้วอ่านทีละคอลัมน์ ได้จำนวนคอลัมน์ หัวตาราง และลำดับแถวตรงกับกระดาษ ไม่กระจายเป็นข้อความ'],
+    ['🧾', 'แถวหลายบรรทัดไม่แตก', 'ชื่อ + ตำแหน่งใต้ชื่อ หรือชื่อหน่วยงาน 2 บรรทัด อยู่ในช่องเดียวกันเหมือนต้นฉบับ • ลบเส้นประให้เขียนออกก่อนสแกน • คอลัมน์ลำดับ อายุ พ.ศ. อ่านซ้ำแบบตัวเลข'],
+    ['🎨', '“คงรูปแบบเดิม + ตกแต่ง” เหมือนตารางจริง', 'มีเส้นแบ่งคอลัมน์บาง ๆ หัวตารางสี สลับสีแถว และชื่อเอกสารเหนือตารางกลายเป็นหัวเรื่อง — ส่งออก PDF • Word • Markdown • HTML ได้เหมือนกัน']
   ],
-  prev: ['2.14 — จัดการบัญชี: เห็นผู้ลงทะเบียนทั้งหมด', ['หน้า “จัดการบัญชี” แสดงบัญชีใน Google Sheets หลัก + “Google Sheets ของฉันเอง” + เก็บในเครื่องของตัวเอง', 'ส่งแค่รายชื่อ ข้อมูลสมุดและรหัสผ่านยังอยู่ที่ของเขา', 'กรอง ค้นหา ส่งออก CSV รวมทุกกลุ่ม']],
+  prev: ['2.15 — ดีไซน์ใหม่ทั้งแอพ • จัดรูปแบบตาราง • ทะเบียนผู้ใช้กลาง', ['หน้าตาใหม่แบบ SaaS โหมดสว่าง / มืด / ซีเปีย', 'จัดรูปแบบเอกสาร: ตรวจจับตาราง ตัวแก้ตาราง โหมดคงรูปแบบเดิม / จัดใหม่ และธีมสีเอกสาร', 'ทะเบียนผู้ใช้กลาง Users_Registry + หน้าจัดการบัญชีแบบ Dashboard']],
   mm(v) { return String(v || CONFIG.APP_VERSION).split('.').slice(0, 2).join('.'); },
   /* “ไม่ต้องแสดงจุดแจ้งของใหม่” — จำทั้งในเครื่อง และในการตั้งค่าของบัญชี (ซิงค์ไปเครื่องอื่น) */
   off() { return localStorage.getItem('lumi.updQuiet') === '1' || !!(Auth.session && IDB.db && Store.settings.updQuiet); },
