@@ -25,6 +25,7 @@
  *   (ชื่อที่แสดง ชื่อผู้ใช้ วันลงทะเบียน เข้าใช้ล่าสุด จำนวนครั้ง ประเภทที่เก็บ อุปกรณ์ เวอร์ชันแอพ — ไม่มีรหัสผ่าน ไม่มีข้อมูลสมุด)
  *   • ชีต Directory เดิมถูกเปลี่ยนชื่อเป็น Users_Registry ให้อัตโนมัติ (ข้อมูลเดิมอยู่ครบ)
  *   • adminList เติมบัญชี Sheets กลางที่ยังไม่อยู่ในทะเบียนให้เอง + ส่ง stats (ทั้งหมด / ใหม่ 7 วัน / เข้าใช้ 24 ชม.)
+ * เวอร์ชัน 2.11.0 — เพิ่ม action: ocr “อ่านภาพด้วย AI” (Claude vision ถอดข้อความจากภาพถ่าย/ลายมือ/ภาพตกแต่ง แม่นกว่า OCR ในเครื่อง)
  *
  * โครงสร้างชีต:
  *   Users        : user | display | salt | hash | created | ver | role | status | lastLogin | logins
@@ -40,7 +41,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.10.0';
+var SERVER_VERSION = '2.11.0';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -167,6 +168,7 @@ function route_(req) {
     case 'renameUser': return renameUser_(user, req.username, req.passHash, req.newHash);
     case 'summarize': return summarize_(req);
     case 'format': return format_(req);
+    case 'ocr': return ocr_(req);
   }
   fail_('ไม่รู้จักคำสั่ง ' + a);
 }
@@ -979,6 +981,45 @@ function format_(req) {
   var out = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
   var doc; try { doc = JSON.parse(out); } catch (e) { fail_('AI ส่งข้อมูลกลับมาไม่สมบูรณ์', 'AIERR'); }
   return { doc: doc, model: j.model };
+}
+
+/* ---------------- AI อ่านภาพ (OCR ด้วย Claude vision) — 2.11.0 ---------------- */
+var OCR_AI_PROMPT = `คุณคือระบบถอดข้อความจากภาพ (OCR) ที่แม่นยำที่สุด หน้าที่เดียวคือคัดลอกข้อความทุกตัวอักษรที่ปรากฏในภาพตามที่เขียนจริง ทั้งภาษาไทย ภาษาอังกฤษ เลขไทย เลขอารบิก สัญลักษณ์ และลายมือ
+กติกา:
+- ห้ามสรุป ห้ามแปล ห้ามแก้คำ ห้ามเติมคำที่ไม่มีในภาพ ห้ามบรรยายรูปภาพ
+- เรียงตามลำดับการอ่านจริง: บนลงล่าง ซ้ายไปขวา ถ้าจัดเป็นหลายคอลัมน์ให้อ่านจบทีละคอลัมน์
+- หนึ่งบรรทัดในภาพ = หนึ่งบรรทัดในคำตอบ เว้นบรรทัดว่างหนึ่งบรรทัดระหว่างย่อหน้าหรือกลุ่มข้อความที่แยกกัน
+- คงเลขข้อ ตัวอักษรนำ และสัญลักษณ์หัวข้อเดิมไว้ รายการแบบจุดให้ขึ้นต้นด้วย "• "
+- ตาราง (มีเส้นตาราง หรือจัดเป็นแถวและคอลัมน์ชัดเจน รวมถึงรายชื่อที่มีหลายคอลัมน์) ให้เขียนแบบ Markdown หนึ่งแถวต่อบรรทัด เช่น | ลำดับ | ชื่อ-นามสกุล | ห้อง | — แถวแรกคือหัวตาราง ไม่ต้องมีแถวเส้นคั่น --- ช่องว่างให้เว้นว่างไว้ระหว่าง | |
+- ช่องกรอกที่เป็นเส้นประหรือจุดไข่ปลาว่าง ให้ใส่ ........ ถ้ามีลายมือเขียนบนเส้น ให้ใส่ข้อความที่เขียนแทน
+- ข้อความบนป้าย ริบบิ้น สติกเกอร์ หรือกรอบตกแต่ง ให้คัดลอกด้วยตามตำแหน่งที่อ่าน
+- ตัวอักษรที่อ่านไม่ออกจริง ๆ ให้ใส่ [?]
+- ตอบเฉพาะข้อความที่ถอดได้ ไม่มีคำนำ คำอธิบาย หรือ code fence`;
+function ocr_(req) {
+  var key = prop_('ANTHROPIC_API_KEY');
+  if (!key) fail_('ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY', 'NOAI');
+  var data = String(req.image || '').replace(/^data:[^,]*,/, '');
+  var mime = /^image\/(jpeg|png|webp)$/.test(String(req.mime || '')) ? String(req.mime) : 'image/jpeg';
+  if (data.length < 100) fail_('ไม่พบภาพที่ส่งมา');
+  if (data.length > 6500000) fail_('ภาพใหญ่เกินไป');
+  var body = {
+    model: CLAUDE_MODEL,
+    max_tokens: 16000,
+    fallbacks: 'default',
+    output_config: { effort: 'medium' },
+    system: OCR_AI_PROMPT,
+    messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mime, data: data } }, { type: 'text', text: 'ถอดข้อความทั้งหมดในภาพนี้ตามกติกา' }] }]
+  };
+  var r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body),
+    headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' }
+  });
+  var codeHttp = r.getResponseCode(), j;
+  try { j = JSON.parse(r.getContentText()); } catch (e) { fail_('AI ตอบกลับไม่ถูกต้อง (HTTP ' + codeHttp + ')', 'AIERR'); }
+  if (codeHttp !== 200) fail_('AI ผิดพลาด: ' + (j.error && j.error.message || codeHttp), 'AIERR');
+  if (j.stop_reason === 'refusal') fail_('AI ปฏิเสธการอ่านภาพนี้', 'AIERR');
+  var out = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
+  return { text: out, model: j.model };
 }
 
 /* ---------------- one-time setup ---------------- */
