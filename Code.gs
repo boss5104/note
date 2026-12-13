@@ -8,7 +8,7 @@
  *      ถ้าไม่ได้สร้างจาก Google Sheet ระบบจะสร้างไฟล์ Google Sheet “Lumi Note — ข้อมูลสมุดโน้ต” ใน Drive ให้เอง
  *   3) รันฟังก์ชัน setup() หนึ่งครั้ง (อนุญาตสิทธิ์)
  *   4) Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone
- *   5) (ไม่บังคับ) Project Settings → Script properties → ANTHROPIC_API_KEY เพื่อใช้ AI สรุปเนื้อหา
+ *   5) (ไม่บังคับ) Project Settings → Script properties → ANTHROPIC_API_KEY เพื่อใช้ AI สรุปเนื้อหา / จัดรูปแบบเอกสาร
  *
  * เวอร์ชัน 2.0.0 — ลงทะเบียน/เข้าสู่ระบบแยกกัน, เก็บประวัติการเข้าระบบ, ผู้ดูแลระบบจัดการบัญชีได้ทั้งหมด
  * เวอร์ชัน 2.4.0 — ใช้งานหลายบัญชีพร้อมกันได้ลื่น: ล็อกแยกรายบัญชี (บัญชีหนึ่งซิงค์อยู่ไม่ทำให้บัญชีอื่นรอ),
@@ -16,6 +16,7 @@
  *   อ่านเนื้อหาระหว่างที่อุปกรณ์อื่นกำลังบันทึกได้ถูกต้องเสมอ
  * เวอร์ชัน 2.6.0 — ใช้แบบสคริปต์เดี่ยว (script.new) ได้: สร้างไฟล์ Google Sheet ให้อัตโนมัติแล้วจำไว้ใน SHEET_ID
  *   ผู้ดูแลระบบเริ่มต้น: ชื่อผู้ใช้ boss54 (ดู README) — เข้าสู่ระบบครั้งแรกแล้วควรเปลี่ยนรหัสผ่านทันที
+ * เวอร์ชัน 2.8.0 — เพิ่ม action: format สำหรับหน้า “จัดรูปแบบเอกสาร” (AI จัดเกลาโครงสร้างเชิงลึกแบบ JSON Schema, ไม่สรุป คงเนื้อหาครบ)
  *
  * โครงสร้างชีต:
  *   Users        : user | display | salt | hash | created | ver | role | status | lastLogin | logins
@@ -29,7 +30,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.7.0';
+var SERVER_VERSION = '2.8.0';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -154,6 +155,7 @@ function route_(req) {
     case 'updateProfile': return withLock_(function () { return updateProfile_(user, req); });
     case 'renameUser': return renameUser_(user, req.username, req.passHash, req.newHash);
     case 'summarize': return summarize_(req);
+    case 'format': return format_(req);
   }
   fail_('ไม่รู้จักคำสั่ง ' + a);
 }
@@ -734,6 +736,80 @@ function summarize_(req) {
   var out = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n').trim();
   if (!out) fail_('AI ไม่ได้ส่งผลสรุปกลับมา', 'AIERR');
   return { summary: out, model: j.model };
+}
+
+/* ---------------- AI จัดรูปแบบเอกสาร (แอป 2.13+ — หน้า “จัดรูปแบบเอกสาร”) ----------------
+   จัดเกลาโครงสร้างเชิงลึก (ไม่สรุป คงเนื้อหาครบ) → JSON Schema ชุดเดียวกับในแอป
+   system prompt และ schema สร้างที่เซิร์ฟเวอร์เท่านั้น (ผู้ใช้ส่งได้แค่ข้อความ วัตถุประสงค์ โครงสร้าง บรีฟ ชื่อเรื่อง) */
+var FM_AI_OBJ = {
+  legal: 'ทางการ/กฎหมาย — ภาษาเป็นทางการ ลำดับหัวข้อชัดเจน (ภาค/หมวด/มาตรา/ข้อ) ไม่ใช้ภาษาพูด ไม่ใส่ไฮไลต์เกินจำเป็น',
+  report: 'รายงานธุรกิจ — มีกล่องสรุปผู้บริหาร (callout tone sum) ต้นเอกสารจากข้อมูลจริงในเนื้อหา ตัวเลขสำคัญจัดเป็นตารางหรือรายการ อ่านเร็ว',
+  study: 'สรุปย่ออ่านสอบ — เน้นนิยาม หลักการ ข้อยกเว้น ตัวเลข/มาตราที่ต้องจำ ด้วยตัวหนา/ไฮไลต์และ callout แบ่งหัวข้อย่อยให้ทบทวนง่าย',
+  article: 'บทความ/บล็อก — ย่อหน้าแรกเป็นบทนำ อ่านลื่นไหล หัวข้อย่อยชวนอ่าน ย่อหน้าไม่ยาวเกินไป',
+  manual: 'คู่มือปฏิบัติงาน — ขั้นตอนเป็นรายการลำดับ (ol) ชัดเจนทีละขั้น ข้อควรระวังเป็น callout tone warn เงื่อนไข/ข้อกำหนดเป็นรายการ',
+  cute: 'น่ารัก/ไม่เป็นทางการ — อ่านง่าย เป็นกันเอง แบ่งประเด็นสั้น ๆ ใช้ callout สรุป/จำง่ายได้บ่อยขึ้น (แต่คงเนื้อหาเดิมครบ)'
+};
+var FM_AI_STRUCT = {
+  regroup: 'จัดกลุ่มหัวข้อและแบ่งส่วนใหม่ให้อ่านง่าย (ย้ายลำดับได้เฉพาะเมื่อทำให้เข้าใจง่ายขึ้นและไม่ทำให้ความหมายเปลี่ยน)',
+  keep: 'คงลำดับและถ้อยคำเดิมให้มากที่สุด จัดระเบียบย่อหน้า/หัวข้อ/รายการเท่านั้น',
+  callout: 'เน้นจุดสำคัญด้วย callout',
+  table: 'ข้อมูลที่เป็นคู่ “หัวข้อ: ค่า” หรือเปรียบเทียบได้ จัดเป็นตาราง'
+};
+function fmAIPrompt(o) {
+  const system = `คุณคือบรรณาธิการและนักออกแบบเอกสารมืออาชีพสำหรับผู้ใช้ชาวไทย หน้าที่: จัดโครงสร้างและรูปแบบเอกสารที่ได้รับให้อ่านง่าย สวยงาม และเหมาะกับวัตถุประสงค์ — งานนี้ไม่ใช่การสรุป
+หลักการ (ต้องทำทุกข้อ):
+1. คงเนื้อหาเดิมให้ครบถ้วน ห้ามสรุป ห้ามตัดใจความ ห้ามแต่งข้อเท็จจริง ตัวเลข ชื่อ วันที่ หรือเลขมาตราที่ไม่มีในต้นฉบับ
+2. ลบเฉพาะสิ่งที่เป็นขยะจากการแปลงไฟล์: เลขหน้า หัว/ท้ายกระดาษที่ซ้ำ ป้าย [หน้า N] [สไลด์ที่ N] [ไฟล์: ...] [สมุด: ...] อักขระเพี้ยนจาก OCR และแก้คำสะกดผิดจาก OCR ที่ชัดเจนโดยไม่เปลี่ยนความหมาย
+3. ต่อบรรทัดที่ถูกตัดกลางประโยคให้เป็นย่อหน้าเดียว แยกย่อหน้าที่ยาวเกินไปตามประเด็น
+4. จัดลำดับชั้นหัวข้อ h1 (ส่วนใหญ่/บท) → h2 (หัวข้อ) → h3 (หัวข้อย่อย) ตั้งชื่อหัวข้อที่ขาดหายจากเนื้อหาจริงได้ (สั้น กระชับ)
+5. ลำดับ/ขั้นตอน → ol, ข้อย่อย → ul, ข้อมูลเปรียบเทียบหรือคู่ “หัวข้อ: ค่า” ตั้งแต่ 3 คู่ → table (แถวแรกของ rows คือหัวตาราง ทุกแถวมีจำนวนช่องเท่ากัน)
+6. callout ใช้เน้นจุดสำคัญอย่างพอดี (ไม่เกินประมาณ 1 กล่องต่อ 3–4 ย่อหน้า): tone note หมายเหตุ, tip เคล็ดลับ, warn ข้อควรระวัง/ข้อยกเว้น, key จุดสำคัญ/ต้องจำ, def นิยาม, sum สรุป
+7. ในข้อความใช้ **ตัวหนา** กับคำนิยาม/คำสำคัญ และ ==ไฮไลต์== กับตัวเลข/ข้อมูลที่ต้องจำ อย่างพอดี ห้ามใช้ Markdown อื่น
+8. ไม่ต้องใส่อีโมจิ เลขลำดับหัวข้อ หรือสัญลักษณ์ bullet ไว้ในข้อความ (ระบบใส่ให้เองตามสไตล์)
+9. ใช้ภาษาไทยเป็นหลัก คงคำศัพท์ภาษาอังกฤษตามต้นฉบับ
+วัตถุประสงค์/โทนเอกสาร: ${FM_AI_OBJ[o.obj] || FM_AI_OBJ.article}
+การจัดโครงสร้างที่ผู้ใช้เลือก: ${(o.struct || []).map(s => FM_AI_STRUCT[s]).filter(Boolean).join(' • ') || FM_AI_STRUCT.regroup}${o.brief ? `\nบรีฟเพิ่มเติมจากผู้ใช้ (ใช้กำหนดโครงสร้าง/การเน้น ส่วนสี ฟอนต์ ไอคอน ระบบจัดเอง): ${o.brief}` : ''}
+วิธีกรอกผลลัพธ์: title = ชื่อเอกสาร, subtitle = คำโปรยหรือข้อมูลรอง (เว้นว่างได้), blocks = บล็อกเรียงตามลำดับเนื้อหา — type h1/h2/h3 ใช้ text • p ใช้ text • ul/ol ใช้ items • table ใช้ rows • callout ใช้ tone, title และ text และ/หรือ items • quote ใช้ text • hr ไม่ใช้ฟิลด์ใด — ฟิลด์ที่ไม่ใช้ให้เป็นสตริงว่างหรืออาร์เรย์ว่าง และ tone = none เมื่อไม่ใช่ callout`;
+  const user = `จัดรูปแบบเอกสารด้านล่างตามหลักการ โดยคงเนื้อหาครบถ้วน${o.title ? `\nชื่อไฟล์/ที่มา: ${o.title}` : ''}`;
+  return { system, user };
+}
+var FM_AI_SCHEMA = (() => {
+  const S = { type: 'string' }, A = items => ({ type: 'array', items }), O = props => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props }), E = vals => ({ type: 'string', enum: vals });
+  return O({ title: S, subtitle: S, blocks: A(O({ type: E(['h1', 'h2', 'h3', 'p', 'ul', 'ol', 'table', 'callout', 'quote', 'hr']), text: S, title: S, tone: E(['none', 'note', 'tip', 'warn', 'key', 'def', 'sum']), items: A(S), rows: A(A(S)) })) });
+})();
+function format_(req) {
+  var key = prop_('ANTHROPIC_API_KEY');
+  if (!key) fail_('ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY', 'NOAI');
+  var text = String(req.text || '').slice(0, 150000);
+  if (text.replace(/\s+/g, '').length < 20) fail_('ข้อความสั้นเกินไป');
+  var objs = Object.keys(FM_AI_OBJ), sts = Object.keys(FM_AI_STRUCT);
+  var o = {
+    obj: objs.indexOf(String(req.obj)) >= 0 ? String(req.obj) : 'article',
+    struct: (Array.isArray(req.struct) ? req.struct : []).map(String).filter(function (s) { return sts.indexOf(s) >= 0; }),
+    brief: String(req.brief || '').slice(0, 1200),
+    title: String(req.title || '').slice(0, 200)
+  };
+  var P = fmAIPrompt(o);
+  var body = {
+    model: CLAUDE_MODEL,
+    max_tokens: 64000,
+    fallbacks: 'default',
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema: FM_AI_SCHEMA } },
+    system: P.system,
+    messages: [{ role: 'user', content: '<document>\n' + text + '\n</document>\n\n' + P.user }]
+  };
+  var r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body),
+    headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' }
+  });
+  var codeHttp = r.getResponseCode(), j;
+  try { j = JSON.parse(r.getContentText()); } catch (e) { fail_('AI ตอบกลับไม่ถูกต้อง (HTTP ' + codeHttp + ')', 'AIERR'); }
+  if (codeHttp !== 200) fail_('AI ผิดพลาด: ' + (j.error && j.error.message || codeHttp), 'AIERR');
+  if (j.stop_reason === 'refusal') fail_('AI ปฏิเสธการจัดรูปแบบเนื้อหานี้', 'AIERR');
+  if (j.stop_reason === 'max_tokens') fail_('เอกสารยาวเกินกว่าที่ AI จัดได้ในครั้งเดียว — ลองแบ่งไฟล์', 'AIERR');
+  var out = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
+  var doc; try { doc = JSON.parse(out); } catch (e) { fail_('AI ส่งข้อมูลกลับมาไม่สมบูรณ์', 'AIERR'); }
+  return { doc: doc, model: j.model };
 }
 
 /* ---------------- one-time setup ---------------- */
