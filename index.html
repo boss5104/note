@@ -2966,7 +2966,7 @@ body.fm-dragging{user-select:none}
    ===================================================================== */
 /* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
    “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
-const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.21.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.22.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -11075,25 +11075,65 @@ const StudyOut = {
     });
     if (css) root.append(h('style', {}, css));
   },
+  /* 2.22 — รูป SVG ในหน้า (พื้นหลังกระดาษ ลายตกแต่ง สติกเกอร์ กรอบเมฆชื่อเรื่อง ไอคอน) มีแค่ viewBox ไม่มีขนาดในตัว
+     → html2canvas อ่านขนาดเป็น 300×150 แล้วตัด/ขยายภาพผิด (รุ้งยักษ์เต็มหน้า ใบไม้ล้นหน้า เมฆ/พระอาทิตย์/สติกเกอร์หาย)
+     แก้: วาด SVG แต่ละรูปเป็น PNG ตามขนาดที่แสดงจริงบนหน้า × ความละเอียดที่ส่งออก ก่อนจับภาพ → ไฟล์ตรงกับหน้าจอ */
+  svgText(src) {
+    const i = src.indexOf(','); if (i < 0) return null;
+    const head = src.slice(0, i), body = src.slice(i + 1);
+    try { return /;base64/i.test(head) ? new TextDecoder().decode(Uint8Array.from(atob(body), ch => ch.charCodeAt(0))) : decodeURIComponent(body); } catch (e) { return null; }
+  },
+  sizedSvg(svg, w, h) {
+    return svg.replace(/<svg\b[^>]*>/i, tag => tag.replace(/\s(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*')/gi, '').replace(/^<svg/i, `<svg width="${w}" height="${h}"`));
+  },
+  async rasterSvgs(root, k) {
+    const memo = new Map(), jobs = [];
+    root.querySelectorAll('img').forEach(im => {
+      const src = im.getAttribute('src') || ''; if (!/^data:image\/svg\+xml/i.test(src)) return;
+      const w = im.offsetWidth, h = im.offsetHeight; if (!w || !h) return;
+      const s = Math.min(k, Math.sqrt(16e6 / (w * h))), pw = Math.max(1, Math.round(w * s)), ph = Math.max(1, Math.round(h * s)), key = pw + 'x' + ph + '|' + src;
+      if (!memo.has(key)) memo.set(key, (async () => {
+        const svg = this.svgText(src); if (!svg) return null;
+        const el = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(this.sizedSvg(svg, pw, ph)));
+        const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+        c.getContext('2d').drawImage(el, 0, 0, pw, ph);
+        const out = c.toDataURL('image/png'); c.width = c.height = 0; return out;
+      })().catch(e => { console.warn('rasterSvg', e); return null; }));
+      jobs.push(memo.get(key).then(png => { if (png) { im.src = png; return im.decode ? im.decode().catch(() => {}) : null; } }));
+    });
+    await Promise.all(jobs);
+  },
+  /* จับภาพหน้าเดียว (ใช้ร่วมกันทั้ง PDF และ PNG) */
+  async snap(H, p, scale) {
+    const w = p.offsetWidth, hh = p.offsetHeight, sc = Math.min(scale, Math.sqrt(16e6 / Math.max(1, w * hh)));
+    await this.rasterSvgs(p, sc);
+    const opt = { margin: 0, html2canvas: { scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false }, jsPDF: { unit: 'pt', format: [w * 0.75, hh * 0.75], orientation: w > hh ? 'landscape' : 'portrait' } };
+    return { canvas: await H().set(opt).from(p).toCanvas().get('canvas'), w, h: hh };
+  },
   async canvases(pages, fmt, scale = 2) {
     const H = await needLib('html2pdf'), out = [];
     pages.forEach(p => this.flatColors(p));
-    for (const p of pages) {
-      const w = p.offsetWidth, hh = p.offsetHeight, sc = Math.min(scale, Math.sqrt(16e6 / Math.max(1, w * hh)));
-      const opt = { margin: 0, html2canvas: { scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false }, jsPDF: { unit: 'pt', format: [w * 0.75, hh * 0.75], orientation: w > hh ? 'landscape' : 'portrait' } };
-      out.push(await H().set(opt).from(p).toCanvas().get('canvas'));
-    }
+    for (const p of pages) out.push((await this.snap(H, p, scale)).canvas);
     return out;
   },
+  /* PDF: จับภาพทีละหน้า แล้ววางภาพเต็มหน้าพอดีขนาดกระดาษ (ไม่มีขอบขาวท้ายหน้า ไม่ตัดภาพ ไม่ยืดภาพ)
+     ความละเอียด 3 เท่า (≈288 dpi) สำหรับเอกสารสั้น • เอกสารยาวลดลงเพื่อไม่ให้ไฟล์ใหญ่/เครื่องค้าง */
   async pdf(pages, fmt, name) {
-    const H = await needLib('html2pdf'), w = fmt.w, hh = pages.length === 1 ? pages[0].offsetHeight : fmt.h;
+    const H = await needLib('html2pdf'), n = pages.length, scale = n <= 8 ? 3 : n <= 24 ? 2.5 : 2;
+    if (!n) throw new Error('ไม่มีหน้าให้ส่งออก');
     pages.forEach(p => this.flatColors(p));
-    const sz = [w * 0.75, (hh + 2) * 0.75], ori = w > hh ? 'landscape' : 'portrait';
-    const sc = Math.min(2, Math.sqrt(16e6 / Math.max(1, w * hh)));
-    const opt = { margin: 0, filename: name, image: { type: 'jpeg', quality: 0.94 }, html2canvas: { scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false }, jsPDF: { unit: 'pt', format: sz, orientation: ori, compress: true }, pagebreak: { mode: [] } };
-    let wk = H().set(opt).from(pages[0]).toPdf();
-    for (let i = 1; i < pages.length; i++) wk = wk.get('pdf').then(pdf => { pdf.addPage(sz, ori); }).from(pages[i]).toContainer().toCanvas().toPdf();
-    return wk.outputPdf('blob');
+    let pdf = null;
+    for (let i = 0; i < n; i++) {
+      const { canvas: c, w } = await this.snap(H, pages[i], scale);
+      /* ความสูงหน้า = สัดส่วนของภาพจริง (+0.5px กันปัดเศษจนตัวสร้าง PDF แบ่งเป็น 2 หน้า) */
+      const pw = (w || fmt.w) * 0.75, ph = pw * (c.height + 0.5) / c.width, ori = pw > ph ? 'landscape' : 'portrait';
+      if (!pdf) pdf = await H().set({ margin: 0, image: { type: 'jpeg', quality: 0.95 }, jsPDF: { unit: 'pt', format: [pw, ph], orientation: ori, compress: true } }).from(c, 'canvas').toPdf().get('pdf');
+      else { pdf.addPage([pw, ph], ori); pdf.addImage(c.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pw, ph); }
+      c.width = c.height = 0;
+      await new Promise(r => setTimeout(r, 0));
+    }
+    try { pdf.setProperties({ title: String(name || '').replace(/\.pdf$/i, ''), creator: CONFIG.APP_NAME }); } catch (e) {}
+    return pdf.output('blob');
   },
   /* ---------- 2.17 ส่งออก: เลือกเนื้อหา + รูปแบบไฟล์ + ดูตัวอย่างก่อนดาวน์โหลด ---------- */
   FMTS: [['pdf', '📕', 'PDF', 'พิมพ์ • แชร์'], ['png', '🖼️', 'รูปภาพ PNG', 'โพสต์ • ส่งแชต'], ['docx', '📘', 'Word (.docx)', 'แก้ไขต่อได้'], ['html', '🌐', 'เว็บเพจ (.html)', 'เปิดในเบราว์เซอร์'], ['md', '📝', 'Markdown', '.md • Notion'], ['txt', '📄', 'ข้อความ (.txt)', 'ข้อความล้วน'], ['print', '🖨️', 'พิมพ์', 'ส่งเครื่องพิมพ์']],
