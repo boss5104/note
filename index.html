@@ -1685,6 +1685,50 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
 .sx-host{min-height:240px}
 .sx-busy{position:fixed;left:50%;bottom:calc(28px + var(--safe-b));transform:translateX(-50%);z-index:4000;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow-lg);font-size:14px}
 .sx-busy .spinner{width:18px;height:18px;border-width:2px}
+/* 2.21 — บันทึกไฟล์: เลือกที่บันทึก + แถบไฟล์ล่าสุดด้านบนสุด */
+.svt-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:sxIn .2s var(--ease)}
+.content > .sx > .svt-bar{top:-14px}
+.svt-bic{font-size:22px;line-height:1;flex:none}
+.svt-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.svt-nm{display:flex;align-items:baseline;gap:8px;min-width:0}
+.svt-nm small{color:var(--text3);font-size:12px;flex:none}
+.svt-nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+.svt-nm .svt-at{font-size:11.5px}
+.svt-loc{font-size:12.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svt-loc b{color:var(--accent)}
+.svt-bar .btn{flex:none}
+.svt-open .i{margin-right:4px}
+@media (max-width:640px){.svt-bar{flex-wrap:wrap}.svt-tx{flex-basis:calc(100% - 40px)}.svt-nm .svt-at{display:none}}
+.svt-md{max-width:520px}
+.svt-ask{display:flex;flex-direction:column;gap:8px}
+.svt-files{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--line)}
+.svt-file{display:flex;align-items:center;gap:8px;font-size:13.5px;min-width:0}
+.svt-file > span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.svt-file small{color:var(--text3);flex:none}
+.svt-file.big{padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--line)}
+.svt-file.big small{display:block;font-weight:400;margin-top:2px}
+.svt-lbl{font-weight:700;font-size:13.5px;margin-top:6px}
+.svt-opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--line);cursor:pointer;transition:border-color .15s,background .15s}
+.svt-opt:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.svt-opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.svt-opt input{margin:0;accent-color:var(--accent);flex:none}
+.svt-oic{font-size:22px;line-height:1;flex:none}
+.svt-ot{display:flex;flex-direction:column;gap:1px;min-width:0}
+.svt-ot small{color:var(--text2);font-size:12px;line-height:1.4}
+.svt-note{margin-top:4px}
+.svt-off p{margin:12px 0 6px}
+.svt-off ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--text2)}
+.svt-pop{display:flex;flex-direction:column;min-width:260px;max-width:min(420px,calc(100vw - 30px));max-height:min(420px,70vh);overflow:auto;padding:6px}
+.svt-ph{font-size:12px;font-weight:700;color:var(--text3);padding:6px 10px 4px}
+.svt-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:var(--radius-sm);background:none;color:inherit;font:inherit;cursor:pointer}
+.svt-row:hover,.svt-row:focus-visible{background:var(--accent-soft)}
+.svt-rn{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13.5px}
+.svt-rn b,.svt-row > .svt-rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svt-rn small{color:var(--text3);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svt-rgo{font-size:12px;font-weight:700;color:var(--accent);flex:none}
+.svt-clr{margin-top:4px;padding:8px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--text3);font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
+.svt-clr:hover{color:var(--text)}
+.toast .t-act{white-space:nowrap;flex:none}
 /* ----- เอกสาร (โน้ตสรุป / หน้ากระดาษ) ----- */
 .sx-doc{font-size:15px;line-height:1.75;color:var(--text)}
 .sx-note{max-width:900px;margin:0 auto;padding:6px 4px 10px}
@@ -2922,7 +2966,7 @@ body.fm-dragging{user-select:none}
    ===================================================================== */
 /* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
    “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
-const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.20.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.21.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -10761,6 +10805,180 @@ const StudyView = {
 /* =====================================================================
    StudyOut — ส่งออก: สมุดโน้ตใหม่ • PDF (A4 ไม่ตัดหัวข้อกลางหน้า) • PNG 2x • Markdown • พิมพ์
    ===================================================================== */
+/* =====================================================================
+   2.21 — บันทึกไฟล์ (สรุปเนื้อหา • จัดรูปแบบเอกสาร)
+   • ขึ้นหน้าต่างให้เลือกที่บันทึก — ถ้าไม่เลือกอะไร บันทึกที่ “เดสก์ท็อป (Desktop)”
+   • แถบ “ไฟล์ล่าสุด” ด้านบนสุด มีปุ่มเปิดไฟล์ และบอกตำแหน่งที่บันทึก
+   ใช้ File System Access (Chrome / Edge บนคอมพิวเตอร์) — เบราว์เซอร์อื่นบันทึกลงโฟลเดอร์ดาวน์โหลดตามปกติ
+   ===================================================================== */
+const SaveTo = {
+  list: [], desk: null, dir: null, same: false, bars: new Set(), hidden: false, _u: undefined, _ld: null,
+  DL: 'โฟลเดอร์ดาวน์โหลด (Downloads)',
+  fs() { try { return 'showDirectoryPicker' in window && window.isSecureContext && window.self === window.top && !Install.hosted(); } catch (e) { return false; } },
+  key() { return 'savedFiles:' + ((Auth.session && Auth.session.user) || '-'); },
+  ensure() {
+    const u = (Auth.session && Auth.session.user) || '-';
+    if (this._u === u && this._ld) return this._ld;
+    this._u = u; this.list = this.list.filter(e => e.u === u);
+    return (this._ld = (async () => {
+      if (!this.fs()) return;
+      try {
+        this.desk = (await IDB.get('kv', 'saveDesk')) || null; this.dir = (await IDB.get('kv', 'saveDir')) || null;
+        this.same = !!(this.desk && this.dir && await this.dir.isSameEntry(this.desk).catch(() => false));
+        const L = (await IDB.get('kv', this.key())) || [], have = new Set(this.list.map(e => e.id));
+        L.forEach(e => { if (!have.has(e.id)) this.list.push(Object.assign(e, { u })); });
+        this.list.sort((a, b) => b.at - a.at); this.list.length = Math.min(this.list.length, 12);
+      } catch (e) { console.warn('saveTo', e); }
+      this.paint();
+    })());
+  },
+  persist() { if (!this.fs()) return; const L = this.list.filter(e => e.kind !== 'dl').map(e => ({ id: e.id, at: e.at, where: e.where, kind: e.kind, files: e.files.map(f => ({ name: f.name, handle: f.handle })) })); IDB.put('kv', L, this.key()).catch(e => console.warn('saveTo', e)); },
+  deskName(d) { return /^(desktop|เดสก์ท็อป|bureau|escritorio|schreibtisch|デスクトップ|桌面)$/i.test(d.name) ? 'เดสก์ท็อป (Desktop)' : d.name; },
+  loc(e) { const f = e.files; return (e.kind === 'dl' ? this.DL : e.where) + ' › ' + (f.length > 1 ? `${f[0].name} และอีก ${f.length - 1} ไฟล์` : f[0].name); },
+  /* จุดเรียกหลัก — files: File หรือ [File] • o.msg ข้อความเมื่อบันทึกสำเร็จ */
+  async save(files, o = {}) {
+    files = [].concat(files).filter(Boolean); if (!files.length) return null;
+    if (!this.fs()) { const r = this.dl(files); this.done(r, o); return r; }
+    await this.ensure();
+    return new Promise(res => this.ask(files, o, res));
+  },
+  ask(files, o, res) {
+    const opt = (k, ic, t, d, on) => h('label', { class: 'svt-opt' }, h('input', { type: 'radio', name: 'svt', value: k, checked: on || null }), h('span', { class: 'svt-oic' }, ic), h('span', { class: 'svt-ot' }, h('b', {}, t), h('small', {}, d)));
+    const fl = h('div', { class: 'svt-files' }, ...files.slice(0, 4).map(f => h('div', { class: 'svt-file' }, h('span', { html: icon('file', 'sm') }), h('span', {}, f.name), h('small', {}, fmtBytes(f.size)))), files.length > 4 ? h('div', { class: 'tiny muted' }, `… และอีก ${files.length - 4} ไฟล์`) : null);
+    const body = h('div', { class: 'svt-ask' }, fl, h('div', { class: 'svt-lbl' }, '📍 บันทึกที่'),
+      opt('desk', '🖥️', 'เดสก์ท็อป (Desktop)', this.desk ? 'ค่าเริ่มต้น • โฟลเดอร์ “' + this.desk.name + '”' : 'ค่าเริ่มต้น • ครั้งแรกจะเปิดหน้าต่างที่ Desktop ให้กด “เลือกโฟลเดอร์” 1 ครั้ง แล้วจะจำไว้', true),
+      this.dir && !this.same ? opt('dir', '📁', '“' + this.dir.name + '”', 'ตำแหน่งที่เลือกครั้งล่าสุด') : null,
+      opt('pick', '📂', 'เลือกตำแหน่งอื่น…', 'เลือกโฟลเดอร์ใดก็ได้ เช่น Documents, ไดรฟ์ USB, Google Drive / OneDrive'),
+      opt('dl', '⬇️', this.DL, 'ดาวน์โหลดตามปกติของเบราว์เซอร์'),
+      h('div', { class: 'tiny muted svt-note' }, 'ถ้าไม่เลือก จะบันทึกที่เดสก์ท็อป • ชื่อซ้ำจะเติม (2), (3) ให้อัตโนมัติ ไม่ทับไฟล์เดิม'));
+    const ok = h('button', { class: 'btn primary', type: 'button' }, '💾 บันทึก'), no = h('button', { class: 'btn', type: 'button' }, 'ยกเลิก');
+    let done = false;
+    const md = modal({ title: files.length > 1 ? `บันทึก ${files.length} ไฟล์` : 'บันทึกไฟล์', icon: 'download', body, foot: [no, ok], cls: 'svt-md', onClose: () => { if (!done) { done = true; res(null); } } });
+    no.onclick = () => md.close();
+    ok.onclick = async () => {
+      const k = (body.querySelector('input[name=svt]:checked') || {}).value || 'desk';
+      ok.disabled = true; ok.textContent = 'กำลังบันทึก…';
+      try {
+        const r = await this.to(k, files);
+        if (!r) return;
+        done = true; md.close(); this.done(r, o); res(r);
+      } catch (e) { console.error(e); toast('บันทึกไม่สำเร็จ: ' + (e.message || e), 'err', 6000); }
+      finally { if (!done) { ok.disabled = false; ok.textContent = '💾 บันทึก'; } }
+    };
+    setTimeout(() => ok.focus(), 60);
+  },
+  async perm(d, mode = 'readwrite') { const o = { mode }; if ((await d.queryPermission(o)) === 'granted') return true; return (await d.requestPermission(o)) === 'granted'; },
+  async to(k, files) {
+    if (k === 'dl') return this.dl(files);
+    let d = k === 'desk' ? this.desk : k === 'dir' ? this.dir : null;
+    if (d) {
+      try { if (!await this.perm(d)) { toast('ยังไม่ได้รับอนุญาตให้บันทึกลง “' + d.name + '” — กดบันทึกอีกครั้งแล้วเลือก “อนุญาต”', 'err', 6000); return null; } }
+      catch (e) { d = null; }                                            // โฟลเดอร์เดิมหายไป → เลือกใหม่
+    }
+    if (!d) {
+      try { d = await window.showDirectoryPicker({ id: k === 'desk' ? 'lumi-desk' : 'lumi-save', mode: 'readwrite', startIn: k === 'desk' ? 'desktop' : (this.dir || 'documents') }); }
+      catch (e) { if (e.name !== 'AbortError') toast('เลือกโฟลเดอร์ไม่ได้: ' + (e.message || e), 'err', 6000); return null; }
+      if (k === 'desk') { this.desk = d; IDB.put('kv', d, 'saveDesk').catch(() => {}); }
+      else { k = 'dir'; this.dir = d; IDB.put('kv', d, 'saveDir').catch(() => {}); }
+      this.same = !!(this.desk && this.dir && await this.dir.isSameEntry(this.desk).catch(() => false));
+    }
+    let out;
+    try { out = await this.write(d, files); }
+    catch (e) {
+      if (e.name === 'NotFoundError') { if (k === 'desk') { this.desk = null; IDB.del('kv', 'saveDesk').catch(() => {}); } else { this.dir = null; IDB.del('kv', 'saveDir').catch(() => {}); } throw new Error('ไม่พบโฟลเดอร์ “' + d.name + '” แล้ว — กดบันทึกอีกครั้งเพื่อเลือกใหม่'); }
+      throw e;
+    }
+    return { kind: k, where: k === 'desk' ? this.deskName(d) : d.name, files: out };
+  },
+  async uniq(d, name) {
+    const m = name.match(/^(.*?)(\.[^.]*)?$/), stem = m[1] || 'file', ext = m[2] || '';
+    for (let i = 1; i < 500; i++) {
+      const n = i === 1 ? name : `${stem} (${i})${ext}`;
+      try { await d.getFileHandle(n); } catch (e) { if (e.name === 'NotFoundError') return n; if (e.name !== 'TypeMismatchError') throw e; }
+    }
+    return `${stem} ${Date.now()}${ext}`;
+  },
+  async write(d, files) {
+    const out = [];
+    for (const f of files) {
+      const n = await this.uniq(d, f.name), fh = await d.getFileHandle(n, { create: true }), w = await fh.createWritable();
+      try { await w.write(f); await w.close(); } catch (e) { try { await w.abort(); } catch (x) {} throw e; }
+      out.push({ name: n, handle: fh, blob: f });
+    }
+    return out;
+  },
+  dl(files) {
+    files.forEach((f, i) => setTimeout(() => download(f.name, f), i * 350));
+    return { kind: 'dl', where: this.DL, files: files.map(f => ({ name: f.name, blob: f })) };
+  },
+  done(r, o) {
+    const e = Object.assign({ id: uid(), at: Date.now(), u: this._u }, r);
+    this.list.unshift(e); this.list.length = Math.min(this.list.length, 12);
+    this.hidden = false; this.persist(); this.paint();
+    toast((o.msg || 'บันทึกไฟล์แล้ว') + ' • 📍 ' + this.loc(e), 'ok', 7000, { action: 'เปิดไฟล์', run: () => this.open(e) });
+  },
+  /* ---------- เปิดไฟล์ที่บันทึก ---------- */
+  async open(e, i = 0) {
+    const f0 = e.files[i]; if (!f0) return;
+    const ext = (f0.name.split('.').pop() || '').toLowerCase();
+    let f;
+    try {
+      if (f0.handle) { if (!await this.perm(f0.handle, 'read')) return toast('ไม่ได้รับอนุญาตให้เปิดไฟล์', 'err'); f = await f0.handle.getFile(); }
+      else f = f0.blob;
+      if (!f) throw Object.assign(new Error('gone'), { name: 'NotFoundError' });
+    } catch (err) {
+      if (err.name === 'NotFoundError') { toast('ไม่พบไฟล์ “' + f0.name + '” ที่ ' + e.where + ' — อาจถูกย้าย เปลี่ยนชื่อ หรือลบไปแล้ว', 'err', 6000); e.files.splice(i, 1); if (!e.files.length) this.list = this.list.filter(x => x !== e); this.persist(); this.paint(); return; }
+      return toast('เปิดไฟล์ไม่ได้: ' + (err.message || err), 'err', 5000);
+    }
+    if (ext === 'docx' || ext === 'xlsx') return this.office(e, f0, f, ext);
+    const type = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', html: 'text/html;charset=utf-8', md: 'text/plain;charset=utf-8', txt: 'text/plain;charset=utf-8' }[ext] || f.type || 'application/octet-stream';
+    const url = URL.createObjectURL(new Blob([f], { type })); setTimeout(() => URL.revokeObjectURL(url), 5 * 60000);
+    const w = window.open(url, '_blank');
+    if (!w) toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — แตะเพื่อเปิด', 'ok', 9000, { action: 'เปิดไฟล์', run: () => window.open(url, '_blank') });
+  },
+  office(e, f0, f, ext) {
+    const app = ext === 'docx' ? 'Word' : 'Excel';
+    const body = h('div', { class: 'svt-off' },
+      h('div', { class: 'svt-file big' }, h('span', { class: 'svt-oic' }, ext === 'docx' ? '📘' : '📗'), h('span', {}, h('b', {}, f0.name), h('small', {}, '📍 ' + e.where + ' › ' + f0.name))),
+      h('p', {}, `เบราว์เซอร์สั่งเปิดโปรแกรม ${app} ในเครื่องโดยตรงไม่ได้ — เลือกวิธีเปิดได้ 2 แบบ:`),
+      h('ol', {}, h('li', {}, e.kind === 'dl' ? 'เปิดแถบดาวน์โหลดของเบราว์เซอร์ (Ctrl+J / ⌘+Shift+J) แล้วคลิกไฟล์' : `ไปที่ “${e.where}” แล้วดับเบิลคลิกไฟล์`), h('li', {}, `กด “เปิดด้วย ${app}” ด้านล่าง — ไฟล์จะขึ้นในแถบดาวน์โหลดของเบราว์เซอร์ คลิกเพื่อเปิดด้วย ${app} ได้ทันที` + (e.kind === 'dl' ? '' : ' (เป็นสำเนาในโฟลเดอร์ดาวน์โหลด)'))));
+    const go = h('button', { class: 'btn primary', type: 'button' }, `เปิดด้วย ${app}`), no = h('button', { class: 'btn', type: 'button' }, 'ปิด');
+    const md = modal({ title: 'เปิดไฟล์ ' + app, icon: 'file', body, foot: [no, go], cls: 'svt-md' });
+    no.onclick = () => md.close(); go.onclick = () => { md.close(); download(f0.name, f); };
+  },
+  /* ---------- แถบ “ไฟล์ล่าสุด” ด้านบนสุดของหน้า ---------- */
+  bar() { const el = h('div', { class: 'svt-bar hidden', role: 'region', 'aria-label': 'ไฟล์ที่บันทึกล่าสุด' }); this.bars.add(el); this.paintBar(el); return el; },
+  paint() { this.bars.forEach(b => this.paintBar(b)); },
+  paintBar(el) {
+    const e = this.list[0];
+    el.classList.toggle('hidden', !e || this.hidden);
+    if (!e) return el.replaceChildren();
+    const n = e.files.length, more = this.list.length - 1;
+    const openBtn = h('button', { class: 'btn sm primary svt-open', type: 'button', title: 'เปิดไฟล์ที่บันทึกล่าสุด' }, h('span', { html: icon('folder', 'sm') }), n > 1 ? `เปิดไฟล์ (${n}) ▾` : 'เปิดไฟล์');
+    openBtn.onclick = () => n > 1 ? this.pick(openBtn, e) : this.open(e);
+    el.replaceChildren(
+      h('span', { class: 'svt-bic' }, e.kind === 'dl' ? '⬇️' : '✅'),
+      h('div', { class: 'svt-tx' },
+        h('div', { class: 'svt-nm' }, h('small', {}, 'ไฟล์ล่าสุด'), h('b', { title: e.files[0].name }, n > 1 ? `${e.files[0].name} + อีก ${n - 1} ไฟล์` : e.files[0].name), h('small', { class: 'svt-at' }, this.ago(e.at))),
+        h('div', { class: 'svt-loc', title: this.loc(e) }, '📍 บันทึกที่ ', h('b', {}, e.where))),
+      openBtn,
+      more > 0 ? h('button', { class: 'btn sm svt-more', type: 'button', onclick: ev => this.menu(ev.currentTarget) }, `ไฟล์ก่อนหน้า (${more})`) : null,
+      h('button', { class: 'ibtn sm', type: 'button', title: 'ซ่อนแถบนี้ (ขึ้นใหม่เมื่อบันทึกไฟล์ครั้งถัดไป)', 'aria-label': 'ซ่อนแถบไฟล์ล่าสุด', html: icon('x'), onclick: () => { this.hidden = true; this.paint(); } }));
+  },
+  ago(t) { const d = new Date(t), s = (Date.now() - t) / 1000; return s < 60 ? 'เมื่อสักครู่' : s < 3600 ? Math.round(s / 60) + ' นาทีที่แล้ว' : d.toDateString() === new Date().toDateString() ? 'วันนี้ ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); },
+  pick(anchor, e) {
+    const box = h('div', { class: 'svt-pop' }, h('div', { class: 'svt-ph' }, '📍 ' + e.where), ...e.files.map((f, i) => h('button', { class: 'svt-row', type: 'button', onclick: () => { closePop(); this.open(e, i); } }, h('span', { html: icon('file', 'sm') }), h('span', { class: 'svt-rn' }, f.name), h('span', { class: 'svt-rgo' }, 'เปิด'))));
+    popover(anchor, box, { alignRight: true });
+  },
+  menu(anchor) {
+    const box = h('div', { class: 'svt-pop' }, h('div', { class: 'svt-ph' }, 'ไฟล์ที่บันทึกก่อนหน้า'),
+      ...this.list.slice(1).map(e => h('button', { class: 'svt-row', type: 'button', title: this.loc(e), onclick: ev => { if (e.files.length > 1) return this.pick(ev.currentTarget, e); closePop(); this.open(e); } },
+        h('span', { html: icon('file', 'sm') }), h('span', { class: 'svt-rn' }, h('b', {}, e.files.length > 1 ? `${e.files[0].name} + อีก ${e.files.length - 1}` : e.files[0].name), h('small', {}, '📍 ' + e.where + ' • ' + this.ago(e.at))), h('span', { class: 'svt-rgo' }, 'เปิด'))),
+      h('button', { class: 'svt-clr', type: 'button', onclick: () => { closePop(); this.list = this.list.slice(0, 1); this.persist(); this.paint(); toast('ล้างรายการแล้ว (ไฟล์จริงยังอยู่ที่เดิม)'); } }, 'ล้างรายการก่อนหน้า'));
+    popover(anchor, box, { alignRight: true });
+  }
+};
+
 const StudyOut = {
   A4: { w: 794, h: 1121 }, SLIDE: { w: 960, h: 538 },
   host() { let x = $('#sxPaperHost'); if (!x) { x = h('div', { id: 'sxPaperHost', 'aria-hidden': 'true' }); document.body.append(x); } return x; },
@@ -10936,7 +11154,7 @@ const StudyOut = {
       Array.from(fmts.children).forEach(b => b.classList.toggle('rec', b.dataset.f === this.REC[st.tab]));
       pngRow.classList.toggle('hidden', st.fmt !== 'png');
       cp.classList.toggle('hidden', !/^(md|txt|html)$/.test(st.fmt));
-      go.textContent = { pdf: '⬇️ ดาวน์โหลด PDF', png: '⬇️ ดาวน์โหลดภาพ PNG', docx: '⬇️ ดาวน์โหลด Word', html: '⬇️ ดาวน์โหลด HTML', md: '⬇️ ดาวน์โหลด .md', txt: '⬇️ ดาวน์โหลด .txt', print: '🖨️ พิมพ์' }[st.fmt];
+      go.textContent = { pdf: '💾 บันทึก PDF', png: '💾 บันทึกภาพ PNG', docx: '💾 บันทึก Word', html: '💾 บันทึก HTML', md: '💾 บันทึก .md', txt: '💾 บันทึก .txt', print: '🖨️ พิมพ์' }[st.fmt];
     };
     const info = () => {
       if (!cur) { meta.textContent = ''; return; }
@@ -10981,58 +11199,56 @@ const StudyOut = {
     go.onclick = async () => {
       const base = safeName(name.value.trim() || this.baseName(B, st.tab)), v = this.view(st.tab), f = st.fmt;
       this.lastFmt = f;
-      const file = (ext, data, type, msg) => { download(base + ext, new Blob([data], { type })); md.close(); toast(msg); };
-      if (f === 'md') return file('.md', v.md(), 'text/markdown;charset=utf-8', 'ดาวน์โหลด Markdown แล้ว 📝');
-      if (f === 'txt') return file('.txt', this.txtOf(v.md()), 'text/plain;charset=utf-8', 'ดาวน์โหลดไฟล์ข้อความแล้ว 📄');
-      if (f === 'html') return file('.html', this.htmlFile(v, B), 'text/html;charset=utf-8', 'ดาวน์โหลดไฟล์ HTML แล้ว 🌐');
+      const file = (ext, data, type, msg) => { md.close(); SaveTo.save(new File([data], base + ext, { type }), { msg }); };
+      if (f === 'md') return file('.md', v.md(), 'text/markdown;charset=utf-8', 'บันทึก Markdown แล้ว 📝');
+      if (f === 'txt') return file('.txt', this.txtOf(v.md()), 'text/plain;charset=utf-8', 'บันทึกไฟล์ข้อความแล้ว 📄');
+      if (f === 'html') return file('.html', this.htmlFile(v, B), 'text/html;charset=utf-8', 'บันทึกไฟล์ HTML แล้ว 🌐');
       md.close();
       await this.run(f, { tab: st.tab, name: base, scale: st.scale });
     };
     cp.onclick = async () => {
       const v = this.view(st.tab), t = st.fmt === 'html' ? this.htmlFile(v, B) : st.fmt === 'md' ? v.md() : this.txtOf(v.md());
-      try { await navigator.clipboard.writeText(t); toast('คัดลอกแล้ว 📋'); } catch (e) { toast('คัดลอกไม่สำเร็จ — ใช้ปุ่มดาวน์โหลดแทน', 'err'); }
+      try { await navigator.clipboard.writeText(t); toast('คัดลอกแล้ว 📋'); } catch (e) { toast('คัดลอกไม่สำเร็จ — ใช้ปุ่มบันทึกแทน', 'err'); }
     };
     paint(); refresh();
   },
   async run(what, o = {}) {
     const S = Study.st(), B = Study.built(); if (!B) return;
     const tab = o.tab || S.tab, v = o.tab ? this.view(tab) : Study.cur; if (!v) return;
-    const base = o.name || this.baseName(B, tab), scale = o.scale || 2, coarse = matchMedia('(pointer: coarse)').matches;
+    const base = o.name || this.baseName(B, tab), scale = o.scale || 2;
     if (what === 'md') return this.copyMD(v.md(), base);
     if (what === 'save') return this.saveDialog(v, B);
     const busy = Study.busy({ pdf: 'กำลังสร้าง PDF…', png: `กำลังสร้างภาพ PNG (${scale}x)…`, docx: 'กำลังสร้างไฟล์ Word…' }[what] || 'กำลังเตรียมพิมพ์…');
     try {
       if (what === 'docx') {
         const { D, cfg } = this.docOf(v, B), blob = await FmtDocx.blob(D, cfg);
-        if (coarse) await this.share([new File([blob], base + '.docx', { type: blob.type })], base); else download(base + '.docx', blob);
-        return toast('ส่งออก Word (.docx) แล้ว 📘');
+        return this.share([new File([blob], base + '.docx', { type: blob.type })], base, 'ส่งออก Word (.docx) แล้ว 📘');
       }
       const { pages, fmt } = await this.viewPages(v, B);
       if (!pages.length) throw new Error('ไม่มีเนื้อหาให้ส่งออก');
       if (what === 'print') return this.print(pages, fmt);
       if (what === 'pdf') {
         const blob = await this.pdf(pages, fmt, base + '.pdf');
-        if (coarse) await this.share([new File([blob], base + '.pdf', { type: 'application/pdf' })], base); else download(base + '.pdf', blob);
-        toast(`ส่งออก PDF ${pages.length} หน้าแล้ว 📄`);
+        await this.share([new File([blob], base + '.pdf', { type: 'application/pdf' })], base, `ส่งออก PDF ${pages.length} หน้าแล้ว 📄`);
       } else {
         const cs = await this.canvases(pages, fmt, scale);
         const files = await Promise.all(cs.map((c, i) => new Promise(r => c.toBlob(b => r(new File([b], `${base}${cs.length > 1 ? '-' + String(i + 1).padStart(2, '0') : ''}.png`, { type: 'image/png' })), 'image/png'))));
-        await this.share(files, base);
-        toast(`ได้ภาพ PNG ${files.length} ไฟล์ (ความละเอียด ${scale}x) 🖼️`);
+        await this.share(files, base, `ได้ภาพ PNG ${files.length} ไฟล์ (ความละเอียด ${scale}x) 🖼️`);
       }
     } catch (e) { console.error(e); toast('ส่งออกไม่สำเร็จ: ' + (e.message || e) + (e.code === 'OFFLINE' ? ' — ต่ออินเทอร์เน็ตครั้งแรกเพื่อโหลดตัวสร้างไฟล์' : ''), 'err', 5000); }
     finally { busy(); if (what !== 'print') this.clear(); }
   },
-  async share(files, title) {
+  /* มือถือ/แท็บเล็ต: แชร์ • คอมพิวเตอร์: เลือกที่บันทึก (ไม่รอหน้าต่างเลือก — ปล่อยตัวบอกสถานะ “กำลังสร้าง…” ได้ทันที) */
+  async share(files, title, msg) {
     const coarse = matchMedia('(pointer: coarse)').matches;
     if (coarse && navigator.canShare && navigator.canShare({ files })) {
-      try { await navigator.share({ files, title }); return; }
+      try { await navigator.share({ files, title }); if (msg) toast(msg); return; }
       catch (e) {
         if (e.name === 'AbortError') return;
         if (e.name === 'NotAllowedError') { toast('ไฟล์พร้อมแล้ว — แตะเพื่อบันทึกลงรูปภาพ/แชร์', 'ok', 12000, { action: 'บันทึก / แชร์', run: () => navigator.share({ files, title }).catch(() => files.forEach((f, i) => setTimeout(() => download(f.name, f), i * 350))) }); return; }
       }
     }
-    files.forEach((f, i) => setTimeout(() => download(f.name, f), i * 350));
+    SaveTo.save(files, { msg });
   },
   print(pages, fmt) {
     $$('#sxPrintRoot, #sxPrintCss').forEach(x => x.remove());
@@ -11045,8 +11261,8 @@ const StudyOut = {
     setTimeout(() => { window.print(); setTimeout(() => { if (!matchMedia('print').matches) done(); }, 1500); }, 250);
   },
   async copyMD(md, base) {
-    try { await navigator.clipboard.writeText(md); toast('คัดลอก Markdown แล้ว 📋', 'ok', 3200, { action: 'ดาวน์โหลด .md', run: () => download(base + '.md', new Blob([md], { type: 'text/markdown;charset=utf-8' })) }); }
-    catch (e) { download(base + '.md', new Blob([md], { type: 'text/markdown;charset=utf-8' })); toast('ดาวน์โหลดไฟล์ Markdown แล้ว'); }
+    try { await navigator.clipboard.writeText(md); toast('คัดลอก Markdown แล้ว 📋', 'ok', 3200, { action: 'บันทึก .md', run: () => SaveTo.save(new File([md], base + '.md', { type: 'text/markdown;charset=utf-8' }), { msg: 'บันทึก Markdown แล้ว 📝' }) }); }
+    catch (e) { SaveTo.save(new File([md], base + '.md', { type: 'text/markdown;charset=utf-8' }), { msg: 'คัดลอกไม่ได้ — บันทึกเป็นไฟล์ Markdown แทน 📝' }); }
   },
   /* ---------- Markdown ---------- */
   mdNotes(B) {
@@ -11438,7 +11654,7 @@ const Study = {
     if (this.ov) this.closeOverlay(true);
     c.append(this.root); this.onShow();
   },
-  onShow() { this.bind(); this.checkPack(); if (this.cur && this.cur.shown) requestAnimationFrame(() => this.cur && this.cur.shown()); },
+  onShow() { this.bind(); this.checkPack(); SaveTo.ensure(); if (this.cur && this.cur.shown) requestAnimationFrame(() => this.cur && this.cur.shown()); },
   openOverlay() {
     if (!this.root) this.build();
     if (this.ov) return;
@@ -11503,7 +11719,7 @@ const Study = {
     SX_TABS.forEach(([id, em, t]) => E.tabs.append(h('button', { role: 'tab', 'data-tab': id, onclick: () => this.setTab(id), html: `<span class="sx-tem">${em}</span><span>${t}</span>` })));
     E.host = h('div', { class: 'sx-host' });
     E.res = h('section', { class: 'sx-card sx-res hidden' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step' }, '2'), h('h3', {}, 'ผลสรุป — เลือกมุมมองที่ใช่สำหรับคุณ')), E.rhead, h('div', { class: 'sx-ctrl' }, lv, exp), E.aiBar = h('div', { class: 'sx-aibar hidden', role: 'status' }, h('span', { class: 'spinner' }), h('div', {}, h('b', {}, '✨ กำลังเรียบเรียงด้วย AI'), E.aiProg = h('div', { class: 'tiny muted' }, 'กำลังส่งเนื้อหาให้ AI อ่านและเรียบเรียง…')), h('span', { class: 'sx-sp' }), h('span', { class: 'tiny muted hide-xs' }, 'ระหว่างนี้แสดงผลสรุปในเครื่องไปก่อน'), h('button', { class: 'btn sm ghost', onclick: () => StudyAI.cancel() }, 'ยกเลิก')), E.tabs, E.host);
-    r.append(hero, E.pack, inCard, E.res);
+    r.append(E.saved = SaveTo.bar(), hero, E.pack, inCard, E.res);
     hydrateIcons(r);
     /* ลากไฟล์มาวางที่ไหนในหน้านี้ก็ได้ */
     r.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); dz.classList.add('over'); } });
@@ -14840,7 +15056,7 @@ const Fmt = {
   save(k, v) { try { localStorage.setItem('lumi.fmt.' + k, v); } catch (e) {} },
   active() { return !!(this.root && this.root.isConnected && Lib.view === 'format' && !Lib.query && !$('#libView').classList.contains('hidden')); },
   mount(c) { if (!this.root) this.build(); c.append(this.root); this.onShow(); },
-  onShow() { this.bind(); this.checkPack(); if (this.S && this.S.doc) requestAnimationFrame(() => this.fit()); App.loadExtraFonts && App.loadExtraFonts(); },
+  onShow() { this.bind(); this.checkPack(); SaveTo.ensure(); if (this.S && this.S.doc) requestAnimationFrame(() => this.fit()); App.loadExtraFonts && App.loadExtraFonts(); },
   /* ---------- โครงหน้า ---------- */
   build() {
     const S = this.st(), E = this.el;
@@ -14958,7 +15174,7 @@ const Fmt = {
     E.cols = h('div', { class: 'fm-cols' }, E.left, E.split, E.right);
     const lw = +(localStorage.getItem('lumi.fmt.lw') || 0); if (lw >= 300) E.cols.style.setProperty('--fm-lw', lw + 'px');
     this.bindSplit();
-    r.append(hero, E.pack, E.cols);
+    r.append(E.saved = SaveTo.bar(), hero, E.pack, E.cols);
     hydrateIcons(r);
     r.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); dz.classList.add('over'); } });
     r.addEventListener('dragleave', e => { if (!r.contains(e.relatedTarget)) dz.classList.remove('over'); });
@@ -15604,30 +15820,27 @@ const Fmt = {
     if (what === 'save') return this.saveDialog();
     if (what === 'md' || what === 'copy') {
       const md = FmtOut.md(D, S.cfg);
-      if (what === 'copy') { try { await navigator.clipboard.writeText(md); toast('คัดลอกข้อความ (Markdown) แล้ว 📋'); } catch (e) { download(base + '.md', new Blob([md], { type: 'text/markdown;charset=utf-8' })); toast('คัดลอกไม่ได้ — ดาวน์โหลดเป็นไฟล์ .md แทน'); } return; }
-      download(base + '.md', new Blob([md], { type: 'text/markdown;charset=utf-8' })); return toast('ดาวน์โหลด Markdown แล้ว 📝');
+      if (what === 'copy') { try { await navigator.clipboard.writeText(md); toast('คัดลอกข้อความ (Markdown) แล้ว 📋'); } catch (e) { SaveTo.save(new File([md], base + '.md', { type: 'text/markdown;charset=utf-8' }), { msg: 'คัดลอกไม่ได้ — บันทึกเป็นไฟล์ .md แทน 📝' }); } return; }
+      SaveTo.save(new File([md], base + '.md', { type: 'text/markdown;charset=utf-8' }), { msg: 'บันทึก Markdown แล้ว 📝' }); return;
     }
-    if (what === 'html') { download(base + '.html', new Blob([FmtOut.html(D, this.ecfg())], { type: 'text/html;charset=utf-8' })); return toast('ดาวน์โหลดไฟล์ HTML แล้ว 🌐'); }
+    if (what === 'html') { SaveTo.save(new File([FmtOut.html(D, this.ecfg())], base + '.html', { type: 'text/html;charset=utf-8' }), { msg: 'บันทึกไฟล์ HTML แล้ว 🌐' }); return; }
     const busy = Study.busy(what === 'pdf' ? 'กำลังสร้าง PDF…' : what === 'docx' ? 'กำลังสร้างไฟล์ Word…' : what === 'xlsx' ? 'กำลังสร้างไฟล์ Excel…' : 'กำลังเตรียมพิมพ์…');
     try {
       if (what === 'xlsx') {
         const blob = await FmtXlsx.blob(D, this.ecfg());
-        if (matchMedia('(pointer: coarse)').matches) await StudyOut.share([new File([blob], base + '.xlsx', { type: blob.type })], base); else download(base + '.xlsx', blob);
-        return toast('ส่งออก Excel (.xlsx) แล้ว 📗 — เปิดมุมมอง “เค้าโครงหน้ากระดาษ” เพื่อเห็นพื้นหลัง', 'ok', 4200);
+        return StudyOut.share([new File([blob], base + '.xlsx', { type: blob.type })], base, 'ส่งออก Excel (.xlsx) แล้ว 📗 — เปิดมุมมอง “เค้าโครงหน้ากระดาษ” เพื่อเห็นพื้นหลัง');
       }
       if (what === 'docx') {
         /* พอดี 1 หน้า: Word จัดบรรทัด/ระยะห่างสูงกว่าเบราว์เซอร์เล็กน้อย — ย่อเผื่อไว้อีกนิดให้ยังอยู่ในหน้าเดียว */
         const one = FmtSmart.fit1(S.cfg) && S.view === 'a4' && S.npg === 1, k = one ? Math.min(S.fitK || 1, this.fitK(D, 0.14)) : null;
         const blob = await FmtDocx.blob(D, one ? this.ecfg(k) : this.ecfg(), S.npg);
-        if (matchMedia('(pointer: coarse)').matches) await StudyOut.share([new File([blob], base + '.docx', { type: blob.type })], base); else download(base + '.docx', blob);
-        return toast('ส่งออก Word (.docx) แล้ว 📘');
+        return StudyOut.share([new File([blob], base + '.docx', { type: blob.type })], base, 'ส่งออก Word (.docx) แล้ว 📘');
       }
       const pages = await this.exportPages();
       if (!pages.length) throw new Error('ไม่มีเนื้อหาให้ส่งออก');
       if (what === 'print') return StudyOut.print(pages, StudyOut.A4);
       const blob = await StudyOut.pdf(pages, StudyOut.A4, base + '.pdf');
-      if (matchMedia('(pointer: coarse)').matches) await StudyOut.share([new File([blob], base + '.pdf', { type: 'application/pdf' })], base); else download(base + '.pdf', blob);
-      toast(`ส่งออก PDF ${pages.length} หน้าแล้ว 📕`);
+      await StudyOut.share([new File([blob], base + '.pdf', { type: 'application/pdf' })], base, `ส่งออก PDF ${pages.length} หน้าแล้ว 📕`);
     } catch (e) { console.error(e); toast('ส่งออกไม่สำเร็จ: ' + (e.message || e) + (e.code === 'OFFLINE' ? ' — ต่ออินเทอร์เน็ตครั้งแรกเพื่อโหลดตัวสร้างไฟล์' : ''), 'err', 6000); }
     finally { busy(); if (what !== 'print') StudyOut.clear(); }
   },
