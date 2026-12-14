@@ -1729,6 +1729,43 @@ html[data-theme="sepia"] .sx{--sx-hl:#f6e3a1;--sx-term:#dde3f0;--sx-num:#2c4f8c;
 .svt-clr{margin-top:4px;padding:8px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--text3);font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
 .svt-clr:hover{color:var(--text)}
 .toast .t-act{white-space:nowrap;flex:none}
+/* 2.23 — แถบบันทึก & ส่งออกเหนือตัวอย่าง • เปิดตำแหน่งไฟล์ */
+.sx-xbar,.fm-xbar{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:var(--radius);border:1.5px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.sx-xbar-h,.fm-xbar-h{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:14px}
+.sx-xbar-b,.fm-xbar-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sx-xq,.fm-xq,.svt-locbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,transform .1s}
+.sx-xq:hover,.fm-xq:hover,.svt-locbtn:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.sx-xq:active,.fm-xq:active,.svt-locbtn:active{transform:scale(.97)}
+.sx-xq-e,.fm-xq-e{font-size:16px;line-height:1;display:inline-flex}
+.sx-xq-e svg{width:15px;height:15px}
+.sx-xq.rec,.fm-xq.x-pdf{background:var(--accent);border-color:var(--accent);color:#fff}
+.sx-xq.rec:hover,.fm-xq.x-pdf:hover{background:color-mix(in srgb,var(--accent) 88%,#000);border-color:color-mix(in srgb,var(--accent) 88%,#000)}
+.fm-xq.x-doc{border-color:color-mix(in srgb,#2b5fd9 40%,var(--line))}
+.fm-xq.x-xls{border-color:color-mix(in srgb,#1f9d55 45%,var(--line))}
+.fm-xq.x-save{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.sx-xbar-sep,.fm-xbar-sep{width:1px;align-self:stretch;margin:4px 2px;background:var(--line)}
+.svt-locbtn{margin-left:auto;border-style:dashed;border-color:color-mix(in srgb,var(--accent) 50%,var(--line));color:var(--accent)}
+.svt-locbtn.dim{opacity:.6}
+.fm-xfn{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0;max-width:420px;margin-left:auto}
+.fm-xbar .fm-fname{flex:1;min-width:0;height:32px;width:auto}
+.sx-xbar{margin-bottom:12px}
+@media (max-width:640px){.sx-xq,.fm-xq,.svt-locbtn{height:32px;padding:0 10px;font-size:12.5px}.svt-locbtn{margin-left:0}.sx-xbar-sep,.fm-xbar-sep{display:none}.fm-xfn{max-width:none;margin-left:0}}
+.fm-c3.fm-c3-empty .fm-xbar{display:none}
+.svt-rev{gap:10px}
+.svt-path{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.svt-path .svt-oic{font-size:30px}
+.svt-path b{font-size:15.5px}
+.svt-dir{display:flex;flex-direction:column;gap:2px;max-height:min(360px,48vh);overflow:auto;padding:4px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface2)}
+.svt-drow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:var(--radius-sm);min-width:0}
+.svt-drow:hover{background:var(--accent-soft)}
+.svt-drow.on{background:color-mix(in srgb,var(--accent) 12%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
+.svt-dic{font-size:18px;line-height:1;flex:none}
+.svt-new{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--accent);padding:2px 8px;border-radius:999px}
+.svt-drow .btn{flex:none}
+.svt-wait{display:flex;align-items:center;gap:8px;padding:10px}
+.svt-wait .spinner{width:16px;height:16px;border-width:2px}
+.svt-how{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--text2)}
+.svt-more-n{padding:6px 8px}
 /* ----- เอกสาร (โน้ตสรุป / หน้ากระดาษ) ----- */
 .sx-doc{font-size:15px;line-height:1.75;color:var(--text)}
 .sx-note{max-width:900px;margin:0 auto;padding:6px 4px 10px}
@@ -2599,10 +2636,6 @@ html.side-mini .side-collapse svg{transform:scaleX(-1)}
 .fm-dthumb{position:relative;width:54px;height:54px;border-radius:10px;border:1px solid var(--line);background:repeating-conic-gradient(#f1f3f7 0 25%,#fff 0 50%) 0 0/12px 12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .fm-dthumb img{max-width:46px;max-height:46px;display:block}
 .fm-dx{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:0;background:rgba(15,23,42,.65);color:#fff;font-size:13px;line-height:18px;padding:0;cursor:pointer}
-.fm-c4 .fm-xgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.fm-c4 .fm-xb{padding:9px 12px;border-radius:12px;border-width:1px;gap:10px}
-.fm-c4 .fm-xb-e{font-size:20px}
-.fm-c4 .fm-xb-t small{font-size:11.5px;line-height:1.35}
 @media (max-width:640px){
   .fm-row{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 12px}
   .fm-row-l{padding-top:0}
@@ -2733,7 +2766,6 @@ body.fm-dragging{user-select:none}
   .fm-c3.fm-c3-empty{display:none}
   .fm-left>.fm-c5{order:4}
   .fm-left>.fm-c6{order:5}
-  .fm-left>.fm-c4{order:6}
   .fm-left .fm-row{grid-template-columns:128px minmax(0,1fr);gap:14px}
   .fm-left .fm-row-l{padding-top:7px}
 }
@@ -2966,7 +2998,7 @@ body.fm-dragging{user-select:none}
    ===================================================================== */
 /* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
    “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
-const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.22.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.23.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -10812,7 +10844,7 @@ const StudyView = {
    ใช้ File System Access (Chrome / Edge บนคอมพิวเตอร์) — เบราว์เซอร์อื่นบันทึกลงโฟลเดอร์ดาวน์โหลดตามปกติ
    ===================================================================== */
 const SaveTo = {
-  list: [], desk: null, dir: null, same: false, bars: new Set(), hidden: false, _u: undefined, _ld: null,
+  list: [], desk: null, dir: null, same: false, bars: new Set(), locs: new Set(), hidden: false, _u: undefined, _ld: null,
   DL: 'โฟลเดอร์ดาวน์โหลด (Downloads)',
   fs() { try { return 'showDirectoryPicker' in window && window.isSecureContext && window.self === window.top && !Install.hosted(); } catch (e) { return false; } },
   key() { return 'savedFiles:' + ((Auth.session && Auth.session.user) || '-'); },
@@ -10832,7 +10864,7 @@ const SaveTo = {
       this.paint();
     })());
   },
-  persist() { if (!this.fs()) return; const L = this.list.filter(e => e.kind !== 'dl').map(e => ({ id: e.id, at: e.at, where: e.where, kind: e.kind, files: e.files.map(f => ({ name: f.name, handle: f.handle })) })); IDB.put('kv', L, this.key()).catch(e => console.warn('saveTo', e)); },
+  persist() { if (!this.fs()) return; const L = this.list.filter(e => e.kind !== 'dl').map(e => ({ id: e.id, at: e.at, where: e.where, kind: e.kind, dir: e.dir || null, files: e.files.map(f => ({ name: f.name, handle: f.handle })) })); IDB.put('kv', L, this.key()).catch(e => console.warn('saveTo', e)); },
   deskName(d) { return /^(desktop|เดสก์ท็อป|bureau|escritorio|schreibtisch|デスクトップ|桌面)$/i.test(d.name) ? 'เดสก์ท็อป (Desktop)' : d.name; },
   loc(e) { const f = e.files; return (e.kind === 'dl' ? this.DL : e.where) + ' › ' + (f.length > 1 ? `${f[0].name} และอีก ${f.length - 1} ไฟล์` : f[0].name); },
   /* จุดเรียกหลัก — files: File หรือ [File] • o.msg ข้อความเมื่อบันทึกสำเร็จ */
@@ -10888,7 +10920,7 @@ const SaveTo = {
       if (e.name === 'NotFoundError') { if (k === 'desk') { this.desk = null; IDB.del('kv', 'saveDesk').catch(() => {}); } else { this.dir = null; IDB.del('kv', 'saveDir').catch(() => {}); } throw new Error('ไม่พบโฟลเดอร์ “' + d.name + '” แล้ว — กดบันทึกอีกครั้งเพื่อเลือกใหม่'); }
       throw e;
     }
-    return { kind: k, where: k === 'desk' ? this.deskName(d) : d.name, files: out };
+    return { kind: k, where: k === 'desk' ? this.deskName(d) : d.name, dir: d, files: out };
   },
   async uniq(d, name) {
     const m = name.match(/^(.*?)(\.[^.]*)?$/), stem = m[1] || 'file', ext = m[2] || '';
@@ -10948,7 +10980,85 @@ const SaveTo = {
   },
   /* ---------- แถบ “ไฟล์ล่าสุด” ด้านบนสุดของหน้า ---------- */
   bar() { const el = h('div', { class: 'svt-bar hidden', role: 'region', 'aria-label': 'ไฟล์ที่บันทึกล่าสุด' }); this.bars.add(el); this.paintBar(el); return el; },
-  paint() { this.bars.forEach(b => this.paintBar(b)); },
+  paint() { this.bars.forEach(b => this.paintBar(b)); this.locs.forEach(b => this.paintLoc(b)); },
+  /* 2.23 — ปุ่ม “เปิดตำแหน่งไฟล์” (วางไว้ในแถบบันทึก/ส่งออกเหนือตัวอย่าง) */
+  locBtn(cls = '') {
+    const b = h('button', { class: 'btn sm svt-locbtn ' + cls, type: 'button', onclick: () => this.reveal() }, '📂 ', h('span', {}, 'เปิดตำแหน่งไฟล์'));
+    this.locs.add(b); this.paintLoc(b); return b;
+  },
+  paintLoc(b) {
+    const e = this.list[0];
+    b.classList.toggle('dim', !e);
+    b.title = e ? 'เปิดโฟลเดอร์ที่บันทึกไฟล์ล่าสุด • 📍 ' + this.loc(e) : 'ยังไม่มีไฟล์ที่บันทึก — กดบันทึก/ส่งออกก่อน แล้วกดปุ่มนี้เพื่อไปยังโฟลเดอร์ของไฟล์';
+  },
+  /* ---------- เปิดตำแหน่งไฟล์ ----------
+     เบราว์เซอร์สั่งเปิด Finder / File Explorer โดยตรงไม่ได้ จึง:
+     • บันทึกลงโฟลเดอร์ (เดสก์ท็อป/ที่เลือก): แสดงไฟล์ในโฟลเดอร์นั้น (ไฟล์ที่เพิ่งบันทึกอยู่บนสุด) เปิดได้ทันที
+       + ปุ่ม “เปิดหน้าต่างโฟลเดอร์” = หน้าต่างไฟล์ของเครื่องที่เปิดตรงโฟลเดอร์นั้นพอดี
+     • บันทึกลงโฟลเดอร์ดาวน์โหลด: บอกวิธีเปิดโฟลเดอร์ตามเบราว์เซอร์/เครื่องที่ใช้ + เปิดไฟล์ได้จากที่นี่ */
+  kindIc(n) { const x = (n.split('.').pop() || '').toLowerCase(); return { pdf: '📕', docx: '📘', doc: '📘', xlsx: '📗', xls: '📗', csv: '📗', png: '🖼️', jpg: '🖼️', jpeg: '🖼️', gif: '🖼️', webp: '🖼️', svg: '🖼️', html: '🌐', htm: '🌐', md: '📝', txt: '📄', zip: '🗜️' }[x] || '📄'; },
+  dlHow() {
+    const ua = navigator.userAgent || '', mac = /Mac/.test(navigator.platform || ua) && !/iPhone|iPad/.test(ua) && !(navigator.maxTouchPoints > 1), ios = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1), and = /Android/.test(ua), ff = /Firefox\//.test(ua), saf = /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
+    if (ios) return ['เปิดแอป “ไฟล์” (Files) › เรียกดู › “ดาวน์โหลด” (Downloads)', 'หรือใน Safari แตะไอคอนดาวน์โหลด ⬇️ ที่แถบที่อยู่ แล้วแตะแว่นขยาย 🔍 ข้างชื่อไฟล์ เพื่อไปยังตำแหน่งไฟล์'];
+    if (and) return ['เปิดแอป “ไฟล์” (Files / Files by Google) › “ดาวน์โหลด” (Downloads)', 'หรือในเบราว์เซอร์ เมนู ⋮ › ดาวน์โหลด'];
+    const key = ff ? (mac ? '⌘ + Shift + Y' : 'Ctrl + Shift + Y') : saf ? '⌥ + ⌘ + L' : mac ? '⌥ + ⌘ + L' : 'Ctrl + J';
+    return [`กด ${key} เพื่อเปิดรายการดาวน์โหลดของเบราว์เซอร์`, saf ? 'คลิกแว่นขยาย 🔍 ข้างชื่อไฟล์ — Finder จะเปิดโฟลเดอร์และเลือกไฟล์ให้' : ff ? 'คลิกไอคอนโฟลเดอร์ 📁 ข้างชื่อไฟล์ (Show in Folder) — โฟลเดอร์จะเปิดพร้อมเลือกไฟล์ให้' : `คลิก “แสดงในโฟลเดอร์” / “Show in folder” ใต้ชื่อไฟล์ — ${mac ? 'Finder' : 'File Explorer'} จะเปิดโฟลเดอร์และเลือกไฟล์ให้`, mac ? 'หรือเปิด Finder › “ดาวน์โหลด” (Downloads) ที่แถบด้านซ้าย' : 'หรือเปิด File Explorer › “ดาวน์โหลด” (Downloads) ที่แถบด้านซ้าย'];
+  },
+  async reveal(e = this.list[0]) {
+    if (!e) return toast('ยังไม่มีไฟล์ที่บันทึก — กดบันทึก/ส่งออกก่อน แล้วจึงเปิดตำแหน่งไฟล์ได้', 'ok', 4500);
+    closePop();
+    const dl = e.kind === 'dl', saved = new Set(e.files.map(f => f.name));
+    const row = (ic, name, sub, on, open) => h('div', { class: 'svt-drow' + (on ? ' on' : '') }, h('span', { class: 'svt-dic' }, ic), h('span', { class: 'svt-rn' }, h('b', { title: name }, name), sub ? h('small', {}, sub) : null), on ? h('span', { class: 'svt-new' }, 'เพิ่งบันทึก') : null, open ? h('button', { class: 'btn sm', type: 'button', onclick: open }, 'เปิด') : null);
+    const savedRows = () => e.files.map((f, i) => row(this.kindIc(f.name), f.name, f.blob ? fmtBytes(f.blob.size) : '', true, () => this.open(e, i)));
+    const list = h('div', { class: 'svt-dir' });
+    const path = h('div', { class: 'svt-path' }, h('span', { class: 'svt-oic' }, dl ? '⬇️' : /Desktop/.test(e.where) ? '🖥️' : '📁'),
+      h('span', { class: 'svt-ot' }, h('small', {}, '📍 ตำแหน่งที่บันทึก'), h('b', {}, e.where), h('small', {}, e.files.length > 1 ? `${e.files.length} ไฟล์ • ${this.ago(e.at)}` : e.files[0].name + ' • ' + this.ago(e.at))));
+    const body = h('div', { class: 'svt-ask svt-rev' }, path);
+    const close = h('button', { class: 'btn', type: 'button' }, 'ปิด');
+    let native = null;
+    if (!dl && 'showOpenFilePicker' in window && (e.dir || e.files.some(f => f.handle))) {
+      native = h('button', { class: 'btn primary', type: 'button', title: 'เปิดหน้าต่างไฟล์ของเครื่องที่โฟลเดอร์นี้ — เลือกไฟล์เพื่อเปิด' }, '🗂️ เปิดหน้าต่างโฟลเดอร์');
+      native.onclick = async () => {
+        const f0 = e.files.find(f => f.handle);
+        try {
+          const [fh] = await window.showOpenFilePicker({ id: 'lumi-reveal', startIn: (f0 && f0.handle) || e.dir, multiple: false });
+          if (fh) { md.close(); this.open({ kind: e.kind, where: e.where, files: [{ name: fh.name, handle: fh }] }); }
+        } catch (err) { if (err.name !== 'AbortError') toast('เปิดหน้าต่างโฟลเดอร์ไม่ได้: ' + (err.message || err), 'err', 5000); }
+      };
+    }
+    if (dl) {
+      body.append(h('div', { class: 'svt-lbl' }, '📂 วิธีเปิดโฟลเดอร์ดาวน์โหลด'), h('ol', { class: 'svt-how' }, ...this.dlHow().map(t => h('li', {}, t))),
+        h('div', { class: 'svt-lbl' }, e.files.length > 1 ? 'ไฟล์ที่บันทึก' : 'ไฟล์ที่บันทึก — เปิดจากที่นี่ได้เลย'), list);
+      list.append(...savedRows());
+      if (this.fs()) body.append(h('div', { class: 'tiny muted svt-note' }, '💡 อยากหาไฟล์ง่ายขึ้น? ครั้งหน้าเลือก “เดสก์ท็อป (Desktop)” หรือโฟลเดอร์ของคุณเองในหน้าต่างบันทึก แล้วปุ่มนี้จะแสดงไฟล์ในโฟลเดอร์ให้เลย'));
+    } else {
+      body.append(h('div', { class: 'svt-lbl' }, 'ไฟล์ในโฟลเดอร์ “' + e.where + '”'), list);
+      list.append(h('div', { class: 'tiny muted svt-wait' }, h('span', { class: 'spinner' }), 'กำลังอ่านรายการไฟล์…'));
+    }
+    const md = modal({ title: 'เปิดตำแหน่งไฟล์', icon: 'folder', body, foot: native ? [close, native] : [close], cls: 'svt-md' });
+    close.onclick = () => md.close();
+    if (dl) return;
+    const d = e.dir; let rows = null;
+    if (d) {
+      try {
+        if (await this.perm(d, 'read')) {
+          const all = []; let n = 0;
+          for await (const [name, hd] of d.entries()) {
+            if (hd.kind !== 'file' || name.startsWith('.') || /^(desktop\.ini|thumbs\.db)$/i.test(name) || name.endsWith('.crswap')) continue;
+            if (++n > 400) break;
+            try { const f = await hd.getFile(); all.push({ name, hd, size: f.size, t: f.lastModified }); } catch (x) {}
+          }
+          all.sort((a, b) => (saved.has(b.name) - saved.has(a.name)) || b.t - a.t);
+          const show = all.slice(0, 40);
+          rows = show.map(x => row(this.kindIc(x.name), x.name, fmtBytes(x.size) + ' • ' + this.ago(x.t), saved.has(x.name), () => this.open({ kind: e.kind, where: e.where, files: [{ name: x.name, handle: x.hd }] })));
+          if (all.length > show.length) rows.push(h('div', { class: 'tiny muted svt-more-n' }, `… และไฟล์อื่นอีก ${all.length - show.length} ไฟล์ในโฟลเดอร์นี้`));
+          if (!rows.length) rows = [h('div', { class: 'tiny muted' }, 'โฟลเดอร์นี้ไม่มีไฟล์แล้ว — ไฟล์อาจถูกย้ายหรือลบไป')];
+        }
+      } catch (err) { console.warn('reveal', err); rows = null; }
+    }
+    if (!rows) rows = [...savedRows(), h('div', { class: 'tiny muted svt-note' }, d ? 'ยังไม่ได้รับอนุญาตให้ดูไฟล์ในโฟลเดอร์ — แสดงเฉพาะไฟล์ที่บันทึก' : 'แสดงเฉพาะไฟล์ที่บันทึก — กด “เปิดหน้าต่างโฟลเดอร์” เพื่อดูทั้งโฟลเดอร์')];
+    list.replaceChildren(...rows);
+  },
   paintBar(el) {
     const e = this.list[0];
     el.classList.toggle('hidden', !e || this.hidden);
@@ -10962,7 +11072,8 @@ const SaveTo = {
         h('div', { class: 'svt-nm' }, h('small', {}, 'ไฟล์ล่าสุด'), h('b', { title: e.files[0].name }, n > 1 ? `${e.files[0].name} + อีก ${n - 1} ไฟล์` : e.files[0].name), h('small', { class: 'svt-at' }, this.ago(e.at))),
         h('div', { class: 'svt-loc', title: this.loc(e) }, '📍 บันทึกที่ ', h('b', {}, e.where))),
       openBtn,
-      more > 0 ? h('button', { class: 'btn sm svt-more', type: 'button', onclick: ev => this.menu(ev.currentTarget) }, `ไฟล์ก่อนหน้า (${more})`) : null,
+      h('button', { class: 'btn sm svt-loc-b', type: 'button', title: 'เปิดตำแหน่ง (โฟลเดอร์) ที่บันทึกไฟล์นี้', onclick: () => this.reveal(e) }, '📂 ', h('span', { class: 'hide-xs' }, 'ตำแหน่งไฟล์')),
+      more > 0 ? h('button', { class: 'btn sm svt-more', type: 'button', onclick: ev => this.menu(ev.currentTarget) }, `ไฟล์ก่อนหน้า (${more})`) : '',
       h('button', { class: 'ibtn sm', type: 'button', title: 'ซ่อนแถบนี้ (ขึ้นใหม่เมื่อบันทึกไฟล์ครั้งถัดไป)', 'aria-label': 'ซ่อนแถบไฟล์ล่าสุด', html: icon('x'), onclick: () => { this.hidden = true; this.paint(); } }));
   },
   ago(t) { const d = new Date(t), s = (Date.now() - t) / 1000; return s < 60 ? 'เมื่อสักครู่' : s < 3600 ? Math.round(s / 60) + ' นาทีที่แล้ว' : d.toDateString() === new Date().toDateString() ? 'วันนี้ ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); },
@@ -11751,14 +11862,24 @@ const Study = {
     E.ticks = h('div', { class: 'sx-ticks' }); SX_LV.forEach((l, i) => E.ticks.append(h('button', { 'data-v': i, onclick: () => this.setLevel(i) }, l.t, h('small', {}, l.d))));
     E.range.addEventListener('input', () => this.setLevel(+E.range.value));
     const lv = h('div', { class: 'sx-lv' }, h('span', { class: 'sx-lv-l' }, 'ระดับความละเอียด'), h('div', { class: 'sx-lv-tr' }, E.range, E.ticks));
-    const exp = h('div', { class: 'sx-exp' },
-      h('button', { class: 'btn sm primary', title: 'เลือกเนื้อหาและรูปแบบไฟล์ ดูตัวอย่างก่อนดาวน์โหลด', html: icon('download', 'sm') + '<span>ส่งออก / ดาวน์โหลด</span>', onclick: () => StudyOut.dialog() }),
-      h('button', { class: 'btn sm', title: 'บันทึกเป็นสมุดโน้ตใหม่ในแอป', html: '💾 <span>บันทึกเป็นสมุด</span>', onclick: () => StudyOut.run('save') }),
-      h('button', { class: 'btn sm', title: 'คัดลอกเป็น Markdown', html: icon('copy', 'sm') + '<span>คัดลอก</span>', onclick: () => StudyOut.run('md') }));
+    /* 2.23 — แถบบันทึก & ส่งออก อยู่เหนือตัวอย่าง (เห็นได้ทันที) • บันทึก PDF/PNG/Word ของมุมมองที่เปิดอยู่ได้ในคลิกเดียว */
+    const xq = (f, em, t, d) => h('button', { class: 'sx-xq', 'data-f': f, type: 'button', title: d, onclick: () => StudyOut.run(f) }, h('span', { class: 'sx-xq-e' }, em), h('span', {}, t));
+    E.xbar = h('div', { class: 'sx-xbar', role: 'toolbar', 'aria-label': 'บันทึกและส่งออก' },
+      h('div', { class: 'sx-xbar-h' }, h('b', {}, '💾 บันทึก & ส่งออก'), E.xcur = h('span', { class: 'tiny muted' })),
+      h('div', { class: 'sx-xbar-b' },
+        xq('pdf', '📕', 'PDF', 'บันทึกมุมมองที่เปิดอยู่เป็น PDF (A4)'),
+        xq('png', '🖼️', 'PNG', 'บันทึกมุมมองที่เปิดอยู่เป็นภาพ PNG (2x)'),
+        xq('docx', '📘', 'Word', 'บันทึกเป็นไฟล์ Word (.docx) แก้ไขต่อได้'),
+        xq('print', '🖨️', 'พิมพ์', 'พิมพ์มุมมองที่เปิดอยู่'),
+        h('button', { class: 'sx-xq sx-xq-more', type: 'button', title: 'เลือกเนื้อหา รูปแบบไฟล์ (HTML • Markdown • TXT) ชื่อไฟล์ และดูตัวอย่างก่อนบันทึก', onclick: () => StudyOut.dialog() }, h('span', { class: 'sx-xq-e', html: icon('download', 'sm') }), h('span', {}, 'ส่งออกแบบอื่น…')),
+        h('span', { class: 'sx-xbar-sep' }),
+        h('button', { class: 'sx-xq', type: 'button', title: 'บันทึกเป็นสมุดโน้ตใหม่ในแอป', onclick: () => StudyOut.run('save') }, h('span', { class: 'sx-xq-e' }, '💾'), h('span', {}, 'บันทึกเป็นสมุด')),
+        h('button', { class: 'sx-xq', type: 'button', title: 'คัดลอกเป็น Markdown', onclick: () => StudyOut.run('md') }, h('span', { class: 'sx-xq-e', html: icon('copy', 'sm') }), h('span', {}, 'คัดลอก')),
+        SaveTo.locBtn('sx-xq-loc')));
     E.tabs = h('div', { class: 'sx-tabs', role: 'tablist' });
     SX_TABS.forEach(([id, em, t]) => E.tabs.append(h('button', { role: 'tab', 'data-tab': id, onclick: () => this.setTab(id), html: `<span class="sx-tem">${em}</span><span>${t}</span>` })));
     E.host = h('div', { class: 'sx-host' });
-    E.res = h('section', { class: 'sx-card sx-res hidden' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step' }, '2'), h('h3', {}, 'ผลสรุป — เลือกมุมมองที่ใช่สำหรับคุณ')), E.rhead, h('div', { class: 'sx-ctrl' }, lv, exp), E.aiBar = h('div', { class: 'sx-aibar hidden', role: 'status' }, h('span', { class: 'spinner' }), h('div', {}, h('b', {}, '✨ กำลังเรียบเรียงด้วย AI'), E.aiProg = h('div', { class: 'tiny muted' }, 'กำลังส่งเนื้อหาให้ AI อ่านและเรียบเรียง…')), h('span', { class: 'sx-sp' }), h('span', { class: 'tiny muted hide-xs' }, 'ระหว่างนี้แสดงผลสรุปในเครื่องไปก่อน'), h('button', { class: 'btn sm ghost', onclick: () => StudyAI.cancel() }, 'ยกเลิก')), E.tabs, E.host);
+    E.res = h('section', { class: 'sx-card sx-res hidden' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step' }, '2'), h('h3', {}, 'ผลสรุป — เลือกมุมมองที่ใช่สำหรับคุณ')), E.rhead, h('div', { class: 'sx-ctrl' }, lv), E.aiBar = h('div', { class: 'sx-aibar hidden', role: 'status' }, h('span', { class: 'spinner' }), h('div', {}, h('b', {}, '✨ กำลังเรียบเรียงด้วย AI'), E.aiProg = h('div', { class: 'tiny muted' }, 'กำลังส่งเนื้อหาให้ AI อ่านและเรียบเรียง…')), h('span', { class: 'sx-sp' }), h('span', { class: 'tiny muted hide-xs' }, 'ระหว่างนี้แสดงผลสรุปในเครื่องไปก่อน'), h('button', { class: 'btn sm ghost', onclick: () => StudyAI.cancel() }, 'ยกเลิก')), E.tabs, E.xbar, E.host);
     r.append(E.saved = SaveTo.bar(), hero, E.pack, inCard, E.res);
     hydrateIcons(r);
     /* ลากไฟล์มาวางที่ไหนในหน้านี้ก็ได้ */
@@ -12080,7 +12201,13 @@ const Study = {
     };
   },
   paintLevel() { const S = this.st(); this.el.range.value = S.level; this.el.range.style.setProperty('--p', S.level * 50 + '%'); $$('button', this.el.ticks).forEach((b, i) => b.classList.toggle('on', i === S.level)); },
-  paintTabs() { const S = this.st(); $$('button', this.el.tabs).forEach(b => { const on = b.dataset.tab === S.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }); },
+  paintTabs() {
+    const S = this.st(); $$('button', this.el.tabs).forEach(b => { const on = b.dataset.tab === S.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    const E = this.el; if (!E.xbar) return;
+    const tb = SX_TABS.find(x => x[0] === S.tab), rec = StudyOut.REC[S.tab];
+    if (E.xcur) E.xcur.textContent = tb ? `• มุมมองที่เปิดอยู่: ${tb[1]} ${tb[2]}` : '';
+    $$('.sx-xq[data-f]', E.xbar).forEach(b => b.classList.toggle('rec', b.dataset.f === rec));
+  },
   renderResult() {
     const S = this.st(), E = this.el, B = this.built(); if (!B) return;
     E.res.classList.remove('hidden'); this.paintLevel(); this.paintTabs();
@@ -15189,26 +15316,27 @@ const Fmt = {
     E.stage = h('div', { class: 'fm-stage' }); E.pages = h('div', { class: 'fm-pages' }); E.stage.append(E.empty, E.pages);
     FmtEd.bind(E.stage);
     E.rib = FmtEd.bar();
-    E.c3 = h('section', { class: 'sx-card fm-card fm-c3' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step fm-eye', html: icon('eye', 'sm') }), h('h3', {}, 'ตัวอย่าง & แก้ไข'), h('span', { class: 'sx-sp' }), E.eng),
-      h('div', { class: 'fm-pbar' }, E.view, E.zoom, E.fitChip, E.pinfo, h('span', { class: 'sx-sp' }), E.offAI, E.revert), E.stale, E.aiBar, E.rib, E.stage);
-    /* ----- 5: ส่งออก ----- */
+    /* ----- ส่งออก — 2.23 ย้ายมาเป็นแถบเหนือตัวอย่าง เห็นได้ทันที (เดิมเป็นการ์ดที่ 5 ท้ายคอลัมน์ซ้าย) ----- */
     E.fname = h('input', { class: 'fm-fname', placeholder: 'ชื่อไฟล์', 'aria-label': 'ชื่อไฟล์ที่ส่งออก' });
     E.fname.addEventListener('input', () => { S.fname = E.fname.value; });
-    const X = (em, t, d, what, cls) => h('button', { class: 'fm-xb ' + (cls || ''), onclick: () => this.exportAs(what) }, h('span', { class: 'fm-xb-e' }, em), h('span', { class: 'fm-xb-t' }, h('b', {}, t), h('small', {}, d)));
-    E.c4 = h('section', { class: 'sx-card fm-card fm-c4 hidden' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step' }, '5'), h('h3', {}, 'ส่งออก')),
-      h('label', { class: 'field fm-fn' }, h('span', {}, 'ชื่อไฟล์'), E.fname),
-      h('div', { class: 'fm-xgrid' },
-        X('📕', 'PDF', 'ตรงตามหน้าตัวอย่าง', 'pdf', 'x-pdf'),
-        X('📘', 'Word (.docx)', 'แก้ไขต่อได้', 'docx', 'x-doc'),
-        X('📗', 'Excel (.xlsx)', 'ตาราง + ตกแต่งเหมือนตัวอย่าง', 'xlsx', 'x-xls'),
-        X('🌐', 'HTML', 'ไฟล์เว็บพร้อมตกแต่ง', 'html'),
-        X('📝', 'Markdown', 'Notion • GitHub • Obsidian', 'md'),
-        X('🖨️', 'พิมพ์', 'ผ่านหน้าต่างพิมพ์', 'print'),
-        X('💾', 'บันทึกเป็นสมุด', 'แก้ไข/จดต่อในแอป', 'save', 'x-save'),
-        X('📋', 'คัดลอก', 'เป็น Markdown', 'copy')),
-      h('div', { class: 'tiny muted' }, '🔒 สร้างไฟล์ในเครื่องนี้ทั้งหมด'));
+    const X = (em, t, d, what, cls) => h('button', { class: 'fm-xq ' + (cls || ''), type: 'button', title: d, onclick: () => this.exportAs(what) }, h('span', { class: 'fm-xq-e' }, em), h('span', {}, t));
+    E.xbar = h('div', { class: 'fm-xbar', role: 'toolbar', 'aria-label': 'บันทึกและส่งออก' },
+      h('div', { class: 'fm-xbar-h' }, h('b', {}, '💾 บันทึก & ส่งออก'), h('label', { class: 'fm-xfn' }, h('span', { class: 'tiny muted' }, 'ชื่อไฟล์'), E.fname)),
+      h('div', { class: 'fm-xbar-b' },
+        X('📕', 'PDF', 'บันทึก PDF — ตรงตามหน้าตัวอย่าง', 'pdf', 'x-pdf'),
+        X('📘', 'Word', 'บันทึก Word (.docx) — แก้ไขต่อได้', 'docx', 'x-doc'),
+        X('📗', 'Excel', 'บันทึก Excel (.xlsx) — ตาราง + ตกแต่งเหมือนตัวอย่าง', 'xlsx', 'x-xls'),
+        X('🌐', 'HTML', 'บันทึกไฟล์เว็บพร้อมตกแต่ง', 'html'),
+        X('📝', 'Markdown', 'บันทึก .md — Notion • GitHub • Obsidian', 'md'),
+        X('🖨️', 'พิมพ์', 'พิมพ์ผ่านหน้าต่างพิมพ์', 'print'),
+        h('span', { class: 'fm-xbar-sep' }),
+        X('💾', 'บันทึกเป็นสมุด', 'บันทึกเป็นสมุดในแอป — แก้ไข/จดต่อได้', 'save', 'x-save'),
+        X('📋', 'คัดลอก', 'คัดลอกเป็น Markdown', 'copy'),
+        SaveTo.locBtn('fm-xq-loc')));
+    E.c3 = h('section', { class: 'sx-card fm-card fm-c3' }, h('div', { class: 'sx-card-h' }, h('span', { class: 'sx-step fm-eye', html: icon('eye', 'sm') }), h('h3', {}, 'ตัวอย่าง & แก้ไข'), h('span', { class: 'sx-sp' }), E.eng),
+      E.xbar, h('div', { class: 'fm-pbar' }, E.view, E.zoom, E.fitChip, E.pinfo, h('span', { class: 'sx-sp' }), E.offAI, E.revert), E.stale, E.aiBar, E.rib, E.stage);
     /* ----- สองคอลัมน์: ตั้งค่าซ้าย • ตัวอย่างขวา (ลากเส้นกลางเพื่อปรับความกว้าง) ----- */
-    E.left = h('div', { class: 'fm-left' }, in1, E.c2, E.c5, E.c6, E.c4);
+    E.left = h('div', { class: 'fm-left' }, in1, E.c2, E.c5, E.c6);
     E.split = h('div', { class: 'fm-split', role: 'separator', 'aria-orientation': 'vertical', 'aria-label': 'ลากเพื่อปรับความกว้างแผงตัวอย่าง', title: 'ลากเพื่อปรับความกว้าง • ดับเบิลคลิกคืนค่า', tabindex: '0' });
     E.right = h('div', { class: 'fm-right' }, E.c3);
     E.cols = h('div', { class: 'fm-cols' }, E.left, E.split, E.right);
@@ -15705,7 +15833,7 @@ const Fmt = {
     if (!D.blocks.length && !D.title) { toast('ไม่พบเนื้อหาที่จัดรูปแบบได้', 'err'); return; }
     S.doc = D; S.base = FmtCore.clone(D); S.ai = false; S.inl = false; S.stale = false; FmtEd.reset();
     FmtAI.cancel();
-    E.stale.classList.add('hidden'); E.c3.classList.remove('hidden'); E.c4.classList.remove('hidden'); E.c5.classList.remove('hidden'); E.c6.classList.remove('hidden');
+    E.stale.classList.add('hidden'); E.c3.classList.remove('hidden'); E.c5.classList.remove('hidden'); E.c6.classList.remove('hidden');
     if (!S.fname) E.fname.placeholder = D.title.slice(0, 80);
     await this.render();
     if (user && this.narrow()) setTimeout(() => E.c3.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
