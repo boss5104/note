@@ -19,7 +19,8 @@
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__lumiBIP=e;document.dispatchEvent(new Event('lumi:installable'));});</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Anuphan:wght@400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Anuphan:wght@400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- ฟอนต์หลักด้านบนโหลดแบบไม่บล็อก: เน็ตช้า/ออฟไลน์ก็เห็นหน้าแอพทันที แล้วค่อยสลับเป็นฟอนต์จริง -->
 <!-- ฟอนต์ตกแต่ง/ลายมือสำหรับกล่องข้อความ — โหลดเบื้องหลังหลังแอพเปิดแล้ว (ไม่บล็อกการแสดงผล) -->
 <meta name="lumi-extra-fonts" content="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,400;0,700;1,400&family=Prompt:wght@400;600&family=Kanit:wght@400;600&family=Mitr:wght@400;500&family=Itim&family=Mali:ital,wght@0,400;0,600;1,400&family=Sriracha&family=Charm:wght@400;700&family=Charmonman:wght@400;700&family=Srisakdi:wght@400;700&family=Kodchasan:wght@400;600&family=Noto+Sans+Thai:wght@400;600;700&family=Pattaya&family=Chonburi&family=Thasadith:wght@400;700&family=Caveat:wght@400;700&family=Patrick+Hand&family=Indie+Flower&family=Kalam:wght@400;700&family=Gaegu:wght@400;700&family=Shadows+Into+Light&display=swap">
 <style>
@@ -2863,6 +2864,131 @@ body.fm-dragging{user-select:none}
 }
 @media (prefers-reduced-motion:reduce){.adm-kpi,.adm-row{animation:none}}
 /* @@end-adm215@@ */
+/* @@precision224@@ */
+/* =====================================================================
+   2.24 “Precision” — เก็บงานให้เนี้ยบ: ลดเอฟเฟกต์ที่กินเครื่อง • ตัวหนังสืออ่านชัดขึ้น • ระยะห่างสม่ำเสมอ • ปุ่มหลักเด่นอย่างเดียวต่อจอ
+   ===================================================================== */
+/* ตัวหนังสือรองเข้มขึ้น อ่านง่ายกลางแดด (คอนทราสต์ ≥ 4.5:1) */
+html[data-theme="light"]{--text3:#64748B}
+html[data-theme="dark"]{--text3:#8496B0}
+html[data-theme="sepia"]{--text3:#7D6B50}
+::selection{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+h1,h2,h3,h4{text-wrap:balance}
+.sub,.sh-count,.stats,.pomo-time,.exam-item b,.hello-ring b,#zVal,#pgInd{font-variant-numeric:tabular-nums}
+:is(.btn,.ibtn,.nav-item,.chip,.switch,.seg button,.tabs button,.ed-tab,.linkbtn):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* พื้นหลังนิ่ง: เดิมวาดใหม่ตลอดเวลาแม้ไม่ได้ทำอะไร (กินแบต/เครื่องร้อน) */
+.main::before,.main::after,.hello-card::before,.hello-card::after{animation:none!important;will-change:auto}
+.auth-hero{animation:none;background-size:100% 100%}
+.brand-mark::after{animation:none;display:none}
+.empty .art{animation:none}
+
+/* การ์ดต้อนรับ */
+.hello-card{border-radius:20px;padding:26px 28px;border:1px solid color-mix(in srgb,var(--accent) 70%,#000);
+  background:radial-gradient(90% 160% at 100% 0%,color-mix(in srgb,var(--accent2) 78%,#fff) 0,transparent 52%),linear-gradient(135deg,color-mix(in srgb,var(--accent) 88%,#0b1020),var(--accent) 55%,color-mix(in srgb,var(--accent) 55%,var(--accent2)));
+  box-shadow:0 1px 2px rgba(15,23,42,.10),0 18px 36px -22px color-mix(in srgb,var(--accent) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.16)}
+.hello-card .sheen{animation:none;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.13) 1px,transparent 1.4px) 0 0/18px 18px;-webkit-mask-image:linear-gradient(100deg,transparent 35%,#000);mask-image:linear-gradient(100deg,transparent 35%,#000)}
+.hello-card .sheen::after{display:none}
+.hello-card::before,.hello-card::after{display:none}
+.hello-card h2{font-size:27px;font-weight:700;letter-spacing:-.022em;line-height:1.25;text-shadow:none}
+.hello-card .date{font-size:12.5px;opacity:.82}
+.hello-card .q{font-size:14px;opacity:.86}
+.stats span{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);font-size:12.5px;padding:3px 10px;border-radius:8px}
+.hello-card .quick{width:380px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hello-card .quick .btn{height:42px;padding:0 12px;gap:8px;border-radius:11px;font-size:13.5px;font-weight:550;color:inherit;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hello-card .quick .btn svg.i{width:18px;height:18px;flex:none;opacity:.92}
+.hello-card .quick .btn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3);box-shadow:none}
+.hello-card .quick .btn:first-child{grid-column:1/-1;justify-content:center;background:#fff;color:color-mix(in srgb,var(--accent) 88%,#0b1020);border-color:#fff;font-weight:650;box-shadow:0 1px 2px rgba(15,23,42,.18)}
+.hello-card .quick .btn:first-child:hover{background:#fff;box-shadow:0 8px 18px -8px rgba(15,23,42,.45)}
+.hello-card .quick .btn:first-child svg.i{opacity:1}
+.hello-card .quick .btn:focus-visible{outline-color:#fff}
+@media (max-width:1180px){
+  .hello-card .quick{width:auto;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hello-card .quick .btn{justify-content:center}
+}
+@media (min-width:641px) and (max-width:1180px){.hello-card .quick .btn:first-child{grid-column:auto}.hello-card .quick{grid-template-columns:repeat(5,minmax(0,auto))}}
+@media (max-width:640px){
+  .hello-card{padding:20px 18px 18px;border-radius:18px}
+  .hello-card h2{font-size:22px}
+  .hello-card .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hello-card .quick .btn{height:42px;font-size:13px;padding:0 9px;gap:6px;justify-content:flex-start}
+  .hello-card .quick .btn:first-child{justify-content:center;font-size:14px}
+  .hello-card .quick .btn svg.i{width:17px;height:17px}
+}
+
+/* โหมดมืด: การ์ดต้อนรับโทนเข้ม ไม่สว่างจ้าแสบตา */
+html[data-dark="1"] .hello-card{color:#EAF0FF;border-color:color-mix(in srgb,var(--accent) 30%,var(--line));background:radial-gradient(90% 160% at 100% 0%,color-mix(in srgb,var(--accent) 42%,#0b1226) 0,transparent 55%),linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,#0b1226),color-mix(in srgb,var(--accent) 30%,#0b1226));box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-dark="1"] .hello-card .quick .btn,html[data-dark="1"] .stats span{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+html[data-dark="1"] .hello-card .quick .btn:hover{background:rgba(255,255,255,.13)}
+html[data-dark="1"] .hello-card .quick .btn:first-child{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+
+/* วิดเจ็ต: ไอคอนโทนอ่อน ไม่แย่งสายตากับตัวเลข */
+.widget{border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.widget::before{display:none}
+.widget:hover{transform:none;border-color:var(--line2);box-shadow:var(--shadow)}
+.widget h4{font-size:13.5px;font-weight:600;color:var(--text)}
+.widget h4 svg.i{background:var(--accent-soft);color:var(--accent);box-shadow:none;border-radius:8px}
+
+/* หัวข้อส่วน: เรียบ คม ไม่มีเส้นขีดใต้ • หน้าย่อยเริ่มชิดบนพอดี */
+.sec-head{align-items:center;margin:28px 0 14px}
+.sec-head h3{font-size:19px;font-weight:680;letter-spacing:-.018em;padding-bottom:0}
+.sec-head h3::after{display:none}
+.sh-count{height:22px;min-width:24px;margin-bottom:0;border-radius:7px;font-size:12px;font-weight:650;background:var(--surface3);color:var(--text2)}
+.content>.sec-head:first-child,.content>.crumbs:first-child+.sec-head{margin-top:2px}
+.sh-more{font-size:13px}
+.grp-label{letter-spacing:0}
+
+/* แถบบน / แถบข้าง */
+.topbar .btn.out,.logout-btn{color:var(--text2);border-color:var(--line);background:transparent}
+.topbar .btn.out:hover,.logout-btn:hover{color:var(--err-c);border-color:color-mix(in srgb,var(--err-c) 35%,var(--line));background:var(--err-bg)}
+.role-badge{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);box-shadow:none}
+html[data-dark="1"] .role-badge{background:color-mix(in srgb,var(--accent) 24%,transparent);color:color-mix(in srgb,var(--accent) 55%,#fff)}
+.brand-mark{box-shadow:0 1px 3px rgba(15,23,42,.16),inset 0 0 0 1px rgba(255,255,255,.6)!important}
+.btn.primary::after{display:none}
+.btn.primary{box-shadow:0 1px 2px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.16)}
+.btn.primary:hover{box-shadow:0 1px 2px rgba(15,23,42,.16),0 8px 18px -8px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.2)}
+@media (max-width:640px){
+  /* มือถือ: ปุ่มครบเหมือนเดิม (รวมรีเฟรช) แต่กระชับขึ้น ชื่อหน้าจึงไม่ถูกตัด */
+  .topbar{gap:0;padding-left:8px;padding-right:8px}
+  .topbar .ibtn,.topbar .btn.sm{width:35px;height:38px;padding:0;flex:none}
+  .topbar .sync-btn{flex:none;border-color:transparent;background:transparent;box-shadow:none;width:30px;padding:0;justify-content:center}
+  .topbar .btn.out,.topbar #btnTheme{border-color:transparent;background:transparent;box-shadow:none}
+  .topbar #btnNew{width:38px;height:36px;padding:0;margin:0 3px;flex:none}
+  .topbar .tb-title{font-size:16px;letter-spacing:-.015em}
+}
+
+/* การ์ดสมุด */
+.card .name{font-weight:600;letter-spacing:-.008em}
+.card .sub{font-size:12px}
+
+/* เมนู / หน้าต่าง: ฉากหลังไม่เบลอหนัก (เปิดหน้าต่างลื่นขึ้นบน iPad) */
+.scrim{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.scrim.closing{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* แถบชุดออฟไลน์ของหน้าสรุปเนื้อหา */
+.sx-pack-miss{margin-top:4px}.sx-pack-miss summary{cursor:pointer;width:max-content;max-width:100%;list-style:none;font-weight:600;color:var(--accent)}
+.sx-pack-miss summary::-webkit-details-marker{display:none}.sx-pack-miss[open] summary{margin-bottom:2px}
+
+/* การ์ดหัวของหน้าสรุปเนื้อหา ใช้ภาษาเดียวกับหน้าหลัก */
+.sx-hero{border-radius:20px;background:radial-gradient(90% 160% at 100% 0%,color-mix(in srgb,var(--accent2) 78%,#fff) 0,transparent 52%),linear-gradient(135deg,color-mix(in srgb,var(--accent) 88%,#0b1020),var(--accent) 55%,color-mix(in srgb,var(--accent) 55%,var(--accent2)));box-shadow:0 1px 2px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.16)}
+.sx-hero::after{display:none}
+.sx-hero h2{font-size:24px;letter-spacing:-.02em}
+html[data-dark="1"] .sx-hero{color:#EAF0FF;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));background:radial-gradient(90% 160% at 100% 0%,color-mix(in srgb,var(--accent) 42%,#0b1226) 0,transparent 55%),linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,#0b1226),color-mix(in srgb,var(--accent) 30%,#0b1226))}
+html[data-dark="1"] .sx-hero-ic{background:rgba(255,255,255,.1)}
+
+/* แผงด้านข้าง (หน้ากระดาษ): เริ่มใต้แถบบน — เดิมหัวแผงกับปุ่มปิดถูกแถบบนทับ กดไม่ได้ */
+.side-panel{top:calc(var(--top-h) + var(--safe-t) + var(--tabs-h,0px));z-index:20;padding-bottom:var(--safe-b)}
+.focus-mode .side-panel{top:0}
+
+/* จอแคบ: ข้อความไม่ถูกตัด */
+.install-cta .ic-txt span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ed-title{min-width:96px;max-width:240px}
+@media (min-width:641px) and (max-width:900px){.ed-title{flex:0 0 auto;max-width:150px;min-width:0}.ed-top .tooldock{min-width:0;flex:1 1 0}}
+@media (max-width:640px){.ed-title{max-width:none;min-width:0}
+  #editorView:has(>.side-panel) .subbar,#editorView:has(>.side-panel) .tooldock{opacity:0;pointer-events:none}}   /* เปิดแผงหน้ากระดาษ: แถบเครื่องมือไม่บังหัวแผง/ปุ่มปิด */
+
+@media (prefers-contrast:more){html{--line:var(--text3);--text3:var(--text2)}}
+/* @@end-precision224@@ */
 </style>
 </head>
 <body>
@@ -2998,7 +3124,7 @@ body.fm-dragging{user-select:none}
    ===================================================================== */
 /* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
    “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
-const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.23.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.24.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -3018,7 +3144,24 @@ const isDarkColor = hex => { const c = hexToRgb(hex); return (c.r * 299 + c.g * 
 function hexToRgb(hex) { hex = String(hex || '#000').replace('#', ''); if (hex.length === 3) hex = hex.split('').map(c => c + c).join(''); const n = parseInt(hex.slice(0, 6), 16) || 0; return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }; }
 const rgba = (hex, a) => { const c = hexToRgb(hex); return `rgba(${c.r},${c.g},${c.b},${a})`; };
 const normHex = v => { v = String(v || '').trim().replace(/^#?/, '#'); if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map(c => c + c).join(''); return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null; };
-const fmtDate = t => { if (!t) return ''; const d = new Date(t), n = new Date(); const sameDay = d.toDateString() === n.toDateString(); return sameDay ? 'วันนี้ ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }); };
+/* ตัวจัดรูปวันที่สร้างครั้งเดียวแล้วใช้ซ้ำ (toLocale… สร้างใหม่ทุกครั้ง ทำให้คลังที่มีสมุดมากวาดช้า) */
+const FMT_T = new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit' }), FMT_D = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }), TH_COLL = new Intl.Collator('th');
+const fmtDate = t => { const d = new Date(t || NaN), n = new Date(); if (isNaN(d)) return ''; return d.getDate() === n.getDate() && d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear() ? 'วันนี้ ' + FMT_T.format(d) : FMT_D.format(d); };
+/* วันที่ YYYY-MM-DD ตามเวลาของเครื่อง (toISOString เป็นเวลา UTC — ในไทยก่อน 7 โมงเช้าจะได้เป็น “เมื่อวาน”) • add = เลื่อนกี่วัน */
+const dayKey = (t = Date.now(), add = 0) => { const d = new Date(t); if (add) d.setDate(d.getDate() + add); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+/* localStorage แบบปลอดภัย: ค่าเสีย/พื้นที่เต็ม ไม่ทำให้แอพหยุดทำงาน */
+const LS = {
+  get(k, d = null) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { console.warn('localStorage', k, e); return false; } }
+};
+/* แคชจำกัดขนาด — เกินงบแล้วทิ้งของที่ไม่ได้ใช้นานสุด (สมุด PDF หลายร้อยหน้าไม่ทำให้ iPad หน่วยความจำเต็ม) */
+class LruMap extends Map {
+  constructor(max, cost) { super(); this.max = max; this.cost = cost || (() => 1); this.sum = 0; }
+  get(k) { const v = super.get(k); if (v !== undefined && this.size > 1) { super.delete(k); super.set(k, v); } return v; }
+  set(k, v) { this.delete(k); super.set(k, v); this.sum += this.cost(v); while (this.sum > this.max && this.size > 1) this.delete(this.keys().next().value); return this; }
+  delete(k) { const v = super.get(k); if (!super.delete(k)) return false; this.sum -= this.cost(v); return true; }
+  clear() { super.clear(); this.sum = 0; }
+}
 const fmtBytes = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
 const userKey = u => String(u || '').trim().toLowerCase();
 const USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
@@ -3223,7 +3366,13 @@ const IDB = {
       r.onerror = () => rej(r.error);
     });
   },
-  async open(name) { this.db = await this.raw(name); return this.db; },
+  name: '',
+  async open(name) { this.name = name; this.db = await this.raw(name); return this.db; },
+  /* Safari/iPadOS ตัดการเชื่อมต่อ IndexedDB เองเมื่อพักแอพนาน ๆ → เปิดใหม่ให้อัตโนมัติ งานไม่หาย */
+  reopen(dead) {
+    if (this.db !== dead) return Promise.resolve();
+    return this._re ||= this.raw(this.name).then(d => { if (this.db === dead) this.db = d; else d.close(); }).finally(() => { this._re = null; });
+  },
   /* คัดลอกฐานข้อมูลทั้งก้อนไปชื่อใหม่ (ใช้ตอนเปลี่ยนชื่อผู้ใช้ — งานที่ยังไม่ซิงค์ติดไปด้วย) */
   async copy(from, to) {
     const a = await this.raw(from), b = await this.raw(to);
@@ -3240,12 +3389,21 @@ const IDB = {
   },
   tx(store, mode, fn) {
     if (!this.db) { console.warn('IDB closed — skip', store, mode); return Promise.resolve(undefined); }   // ออกจากระบบ/สลับบัญชีไปแล้ว (งานค้างถูกบันทึกก่อนปิดแล้ว)
-    return new Promise((res, rej) => {
-      const t = this.db.transaction(store, mode), s = t.objectStore(store); let out;
+    const name = this.name, dead = this.db;
+    const run = () => new Promise((res, rej) => {                       // store เป็น array = หลายตารางในธุรกรรมเดียว (สำเร็จทั้งหมดหรือไม่บันทึกเลย)
+      const t = this.db.transaction(store, mode), s = Array.isArray(store) ? n => t.objectStore(n) : t.objectStore(store); let out;
       const r = fn(s); if (r && 'onsuccess' in r) r.onsuccess = () => { out = r.result; };
-      t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+      const bad = () => rej(t.error || new DOMException('บันทึกลงเครื่องไม่สำเร็จ', 'AbortError'));
+      t.oncomplete = () => res(out); t.onerror = bad; t.onabort = bad;
+    });
+    return run().catch(async e => {
+      if (e && e.name === 'QuotaExceededError') Bus.emit('storageFull');
+      if (!e || !(e.name === 'InvalidStateError' || /connection|closing/i.test(e.message || ''))) throw e;
+      await this.reopen(dead); if (!this.db || this.name !== name) return undefined;   // สลับบัญชีไปแล้ว — ห้ามเขียนลงฐานข้อมูลของอีกบัญชี
+      return run();
     });
   },
+  has: (s, k) => IDB.tx(s, 'readonly', st => st.count(k)).then(n => !!n),
   get: (s, k) => IDB.tx(s, 'readonly', st => st.get(k)),
   put: (s, v, k) => IDB.tx(s, 'readwrite', st => k === undefined ? st.put(v) : st.put(v, k)),
   del: (s, k) => IDB.tx(s, 'readwrite', st => st.delete(k)),
@@ -3612,7 +3770,7 @@ const DEFAULT_SETTINGS = {
   exams: [], pomo: { work: 25, brk: 5, today: 0, day: '', total: 0 }, shapeSnap: true, lineSnap: true, scratchErase: true, streak: { last: '', n: 0 }, updatedAt: 0
 };
 const Store = {
-  items: new Map(), dirtyContents: new Set(), dirtyAssets: new Set(), purgeQueue: [], assetCache: new Map(), imgCache: new Map(),
+  items: new Map(), dirtyContents: new Set(), dirtyAssets: new Set(), purgeQueue: [], assetCache: new LruMap(64e6, d => d.length), imgCache: new LruMap(40),
   async open(sess) {
     IDB.close(); this.items.clear(); this.assetCache.clear(); this.imgCache.clear();
     await IDB.open('lumi_' + sess.mode + '_' + sess.user);
@@ -3630,6 +3788,8 @@ const Store = {
     Sync.schedule(); if (!opts.quiet) Bus.emit('items', { id: meta.id });
     return meta;
   },
+  /* รับข้อมูลใหม่เข้ามาแทนโดยคงออบเจ็กต์เดิมไว้ (หน้าที่เปิดอยู่จึงเห็นข้อมูลล่าสุด ไม่เขียนทับด้วยของเก่า) */
+  merge(m) { const o = this.items.get(m.id); if (!o) { this.items.set(m.id, m); return m; } for (const k of Object.keys(o)) if (!(k in m) && k !== 'openedAt') delete o[k]; return Object.assign(o, m); },
   get: id => Store.items.get(id),
   list(kind) { const out = []; for (const m of this.items.values()) if (m.kind === kind) out.push(m); return out; },
   docs() { return this.list('doc'); }, folders() { return this.list('folder'); },
@@ -3645,48 +3805,69 @@ const Store = {
     }
     return loc ? loc.data : null;
   },
+  /* เนื้อหา + ข้อมูลสมุด + รายการรอซิงค์ บันทึกในธุรกรรมเดียว — ปิดแอพกลางคันก็ไม่มีสมุดที่ “บันทึกแล้วแต่ลืมซิงค์” */
   async putContent(id, data, metaPatch) {
-    const rev = Math.max(now(), ((this.items.get(id) || {}).contentRev || 0) + 1);
-    await IDB.put('contents', { id, rev, data });
-    this.dirtyContents.add(id); this.persistDirty();
-    const meta = this.items.get(id); if (meta) { Object.assign(meta, metaPatch || {}, { contentRev: rev }); this.put(meta, { quiet: true }); }
+    const meta = this.items.get(id), was = meta && meta.contentRev, rev = Math.max(now(), (was || 0) + 1);
+    this.dirtyContents.add(id);
+    if (meta) { Object.assign(meta, metaPatch || {}, { contentRev: rev }); meta.updatedAt = Math.max(now(), (meta.updatedAt || 0) + 1); meta._dirty = 1; }
+    try { await IDB.tx(['contents', 'items', 'kv'], 'readwrite', s => { s('contents').put({ id, rev, data }); if (meta) s('items').put(meta); s('kv').put([...this.dirtyContents], 'dirtyContents'); }); }
+    catch (e) { if (meta && meta.contentRev === rev) meta.contentRev = was; throw e; }
+    if (meta) Sync.schedule(); Bus.emit('content', { id });
     return rev;
   },
   async putAsset(dataURL) {
     const id = 'a_' + quickHash(dataURL);
-    if (!this.assetCache.has(id) && !(await IDB.get('assets', id))) { await IDB.put('assets', { id, data: dataURL }); this.dirtyAssets.add(id); this.persistDirty(); }
+    if (this.purgeQueue.includes(id)) { this.purgeQueue = this.purgeQueue.filter(x => x !== id); this.persistDirty(); }   // รูปเดิมถูกใส่กลับมา → ยกเลิกคิวลบ
+    if (!(await IDB.has('assets', id))) { await IDB.put('assets', { id, data: dataURL }); this.dirtyAssets.add(id); this.persistDirty(); }
     this.assetCache.set(id, dataURL); return id;
+  },
+  /* รูปที่ยังไม่มีในเครื่อง: รวมคำขอเป็นชุด (เดิมยิงทีละรูป) → เปิดสมุดที่มีรูปมากบนเครื่องใหม่เร็วขึ้น */
+  _want: new Map(),
+  remoteAsset(id) {
+    let w = this._want.get(id); if (w) return w.p;
+    w = { user: Auth.session && Auth.session.user }; w.p = new Promise((ok, bad) => { w.ok = ok; w.bad = bad; }); this._want.set(id, w);
+    clearTimeout(this._wantT); this._wantT = setTimeout(() => this.fetchWanted(), 25); return w.p;
+  },
+  async fetchWanted() {
+    const ids = [...this._want].filter(([, w]) => !w.busy).map(([id, w]) => { w.busy = true; return id; }), jobs = [];
+    for (let i = 0; i < ids.length; i += 12) jobs.push(ids.slice(i, i + 12));
+    const work = async () => {
+      for (let part; (part = jobs.shift());) {
+        const ws = part.map(id => this._want.get(id)), user = ws[0].user;
+        try {
+          const r = await Backend.call('getAssets', { ids: part }), got = r.assets || {};
+          if (!Auth.session || Auth.session.user !== user) throw new ApiError('เปลี่ยนบัญชีแล้ว', 'STALE');
+          await IDB.putMany('assets', Object.keys(got).map(k => ({ id: k, data: got[k] })));
+          part.forEach((id, i) => { this._want.delete(id); ws[i].ok(got[id] || null); });
+        } catch (e) { part.forEach((id, i) => { this._want.delete(id); ws[i].bad(e); }); }
+      }
+    };
+    await Promise.all([work(), work()]);
   },
   async getAsset(id) {
     if (this.assetCache.has(id)) return this.assetCache.get(id);
-    let a = await IDB.get('assets', id);
-    if (!a && Backend.mode() !== 'local') {
-      const r = await Backend.call('getAssets', { ids: [id] });
-      const d = r.assets && r.assets[id]; if (d) { a = { id, data: d }; await IDB.put('assets', a); }
-    }
-    if (a) { this.assetCache.set(id, a.data); return a.data; }
-    return null;
+    const a = await IDB.get('assets', id); let d = a ? a.data : null;
+    if (!d && Backend.mode() !== 'local') d = await this.remoteAsset(id);
+    if (d) this.assetCache.set(id, d);
+    return d;
   },
+  /* ให้รูปทั้งชุดมีอยู่ในเครื่อง (ใช้ออฟไลน์ได้) — ดึงเฉพาะที่ขาด ไม่อ่านรูปทั้งหมดเข้าหน่วยความจำ */
   async prefetchAssets(ids) {
-    const missing = [];
-    for (const id of new Set(ids)) { if (this.assetCache.has(id)) continue; const a = await IDB.get('assets', id); if (a) this.assetCache.set(id, a.data); else missing.push(id); }
-    if (missing.length && Backend.mode() !== 'local') {
-      for (let i = 0; i < missing.length; i += 12) {
-        const r = await Backend.call('getAssets', { ids: missing.slice(i, i + 12) });
-        for (const k in (r.assets || {})) { await IDB.put('assets', { id: k, data: r.assets[k] }); this.assetCache.set(k, r.assets[k]); }
-      }
-    }
+    if (Backend.mode() === 'local') return;
+    const want = [...new Set(ids)].filter(id => !this.assetCache.has(id)); if (!want.length) return;
+    const have = new Set(await IDB.keys('assets')); await Promise.all(want.filter(id => !have.has(id)).map(id => this.remoteAsset(id)));
   },
   async image(id) {
     if (this.imgCache.has(id)) return this.imgCache.get(id);
     const p = this.getAsset(id).then(d => d ? loadImage(d) : null).catch(() => null);
-    this.imgCache.set(id, p); return p;
+    this.imgCache.set(id, p); p.then(im => { if (!im && this.imgCache.get(id) === p) this.imgCache.delete(id); });   // โหลดไม่ได้ (เช่น ออฟไลน์) → ครั้งหน้าลองใหม่
+    return p;
   },
   async purge(ids) {
-    for (const id of ids) {
-      this.items.delete(id); await IDB.del('items', id); await IDB.del('contents', id);
-      this.dirtyContents.delete(id); if (!this.purgeQueue.includes(id)) this.purgeQueue.push(id);
-    }
+    const q = new Set(this.purgeQueue);
+    for (const id of ids) { this.items.delete(id); this.assetCache.delete(id); this.imgCache.delete(id); this.dirtyContents.delete(id); this.dirtyAssets.delete(id); q.add(id); }
+    this.purgeQueue = [...q];
+    await IDB.tx(['items', 'contents', 'assets'], 'readwrite', s => { ids.forEach(id => { s('items').delete(id); s('contents').delete(id); s('assets').delete(id); }); });
     this.persistDirty(); Sync.schedule(300); Bus.emit('items', {});
   }
 };
@@ -3696,7 +3877,10 @@ const Store = {
    อ่านจากเซิร์ฟเวอร์เฉพาะส่วนที่เปลี่ยน, เนื้อหาโหลดเมื่อเปิดใช้งานเท่านั้น
    ===================================================================== */
 const Sync = {
-  state: 'local', running: false, again: false, timer: null, fails: 0, lastOk: 0,
+  state: 'local', running: false, again: false, timer: null, fails: 0, lastOk: 0, tok: 0,
+  /* เปลี่ยนบัญชี/ออกจากระบบ → งานซิงค์ของบัญชีเดิมที่ค้างอยู่หมดสิทธิ์เขียนข้อมูลทันที */
+  reset() { this.tok++; this.running = this.again = false; this.fails = this.lastOk = 0; clearTimeout(this.timer); },
+  who() { const s = Auth.session; return s ? [s.mode, s.user, s.api || ''].join('|') : ''; },
   setState(s, msg) {
     this.state = s;
     const txt = { ok: 'ซิงค์แล้ว', pending: 'รอซิงค์…', syncing: 'กำลังซิงค์…', error: 'ซิงค์ไม่สำเร็จ', offline: 'ออฟไลน์', local: 'เก็บในเครื่อง' }[s];
@@ -3715,24 +3899,26 @@ const Sync = {
     if (Backend.mode() === 'local' || !Auth.session) { this.setState('local'); return; }
     if (this.running) { this.again = true; return; }
     this.running = true; clearTimeout(this.timer); this.setState('syncing');
+    const tok = this.tok, who = this.who(), live = () => this.tok === tok && this.who() === who;
+    const call = async (a, d) => { const r = await Backend.call(a, d); if (!live()) throw new ApiError('เปลี่ยนบัญชีแล้ว', 'STALE'); return r; };
     try {
-      await this.push();
-      if (opts.pull !== false) await this.pull(opts.full);
+      await this.push(call);
+      if (opts.pull !== false) await this.pull(opts.full, call);
       this.fails = 0; this.lastOk = now(); this.setState(this.hasDirty() ? 'pending' : 'ok');
     } catch (e) {
+      if (e.code === 'STALE' || !live()) return;
       console.warn('sync', e); this.fails++;
       this.setState(navigator.onLine ? 'error' : 'offline', e.message);
       if (e.code !== 'AUTH') { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), Math.min(60000, 3000 * 2 ** this.fails) * (0.75 + Math.random() * 0.5)); }
     } finally {
-      this.running = false;
-      if (this.again) { this.again = false; this.schedule(400); }
+      if (this.tok === tok) { this.running = false; if (this.again) { this.again = false; this.schedule(400); } }
     }
   },
-  async push() {
+  async push(call) {
     const LIM = CONFIG.CHUNK_PUSH_BYTES;
     // 1) assets (immutable)
     let batch = [], size = 0;
-    const flushA = async () => { if (!batch.length) return; await Backend.call('push', { assets: batch }); batch.forEach(a => Store.dirtyAssets.delete(a.id)); Store.persistDirty(); batch = []; size = 0; };
+    const flushA = async () => { if (!batch.length) return; await call('push', { assets: batch }); batch.forEach(a => Store.dirtyAssets.delete(a.id)); Store.persistDirty(); batch = []; size = 0; };
     for (const id of [...Store.dirtyAssets]) {
       const a = await IDB.get('assets', id); if (!a) { Store.dirtyAssets.delete(id); continue; }
       if (size + a.data.length > LIM) await flushA();
@@ -3741,7 +3927,7 @@ const Sync = {
     await flushA();
     // 2) contents
     let cb = [];
-    const flushC = async () => { if (!cb.length) return; await Backend.call('push', { contents: cb }); for (const c of cb) { const cur = await IDB.get('contents', c.id); if (!cur || cur.rev === c.rev) Store.dirtyContents.delete(c.id); } Store.persistDirty(); cb = []; size = 0; };
+    const flushC = async () => { if (!cb.length) return; await call('push', { contents: cb }); for (const c of cb) { const cur = await IDB.get('contents', c.id); if (!cur || cur.rev === c.rev) Store.dirtyContents.delete(c.id); } Store.persistDirty(); cb = []; size = 0; };
     size = 0;
     for (const id of [...Store.dirtyContents]) {
       const c = await IDB.get('contents', id); if (!c) { Store.dirtyContents.delete(id); continue; }
@@ -3754,26 +3940,28 @@ const Sync = {
     const metas = [...Store.items.values()].filter(m => m._dirty).map(m => { const o = Object.assign({}, m); delete o._dirty; return o; });
     for (let i = 0; i < metas.length; i += 150) {
       const part = metas.slice(i, i + 150);
-      const r = await Backend.call('push', { items: part });
+      const r = await call('push', { items: part });
       const rej = new Set(r.rejected || []);
       for (const m of part) { const cur = Store.items.get(m.id); if (cur && cur.updatedAt === m.updatedAt) { delete cur._dirty; if (rej.has(m.id)) cur.updatedAt = 0; IDB.put('items', cur); } }
     }
     // 4) permanent deletes
-    if (Store.purgeQueue.length) { const ids = Store.purgeQueue.slice(); await Backend.call('purge', { ids }); Store.purgeQueue = Store.purgeQueue.filter(x => !ids.includes(x)); Store.persistDirty(); }
+    if (Store.purgeQueue.length) { const ids = Store.purgeQueue.slice(); await call('purge', { ids }); Store.purgeQueue = Store.purgeQueue.filter(x => !ids.includes(x)); Store.persistDirty(); }
   },
-  async pull(full) {
+  async pull(full, call) {
     const since = full ? 0 : ((await IDB.get('kv', 'lastPull')) || 0);
-    const r = await Backend.call('pull', { since });
+    const r = await call('pull', { since }), puts = [], dels = [], fresh = [];
     let changed = false;
     for (const m of r.items || []) {
       const loc = Store.items.get(m.id);
-      if (m.purged) { if (loc) { Store.items.delete(m.id); await IDB.del('items', m.id); await IDB.del('contents', m.id); changed = true; } continue; }
+      if (m.purged) { if (loc) { Store.items.delete(m.id); dels.push(m.id); changed = true; } continue; }
       if (!loc || m.updatedAt > loc.updatedAt || (!loc._dirty && m.updatedAt !== loc.updatedAt)) {
-        Store.items.set(m.id, m); await IDB.put('items', m); changed = true;
-        if (loc && loc.contentRev !== m.contentRev) Bus.emit('remoteContent', m);
+        if (loc && loc.contentRev !== m.contentRev) fresh.push(m.id);
+        puts.push(Store.merge(m)); changed = true;
       }
     }
-    await IDB.put('kv', r.serverTime, 'lastPull');
+    /* เขียนทั้งหมดในธุรกรรมเดียว (เดิมทีละรายการ — คลังใหญ่ครั้งแรกช้ามาก) */
+    await IDB.tx(['items', 'contents', 'kv'], 'readwrite', s => { puts.forEach(m => s('items').put(m)); dels.forEach(id => { s('items').delete(id); s('contents').delete(id); }); s('kv').put(r.serverTime, 'lastPull'); });
+    fresh.forEach(id => { const m = Store.items.get(id); if (m) Bus.emit('remoteContent', m); });
     if (changed) { Bus.emit('items', { remote: true }); Theme.apply(); }
   }
 };
@@ -3796,15 +3984,25 @@ function toast(msg, type = 'ok', ms = 2600, opt = {}) {
 }
 function modal({ title, body, foot, cls = '', onClose, icon: ic }) {
   const scrim = h('div', { class: 'scrim' });
-  const m = h('div', { class: 'modal ' + cls });
+  const m = h('div', { class: 'modal ' + cls, role: 'dialog', 'aria-modal': 'true', 'aria-label': String(title || '').replace(/<[^>]*>/g, '') });
+  const back = document.activeElement && document.activeElement.matches('button:focus-visible,[tabindex]:focus-visible') ? document.activeElement : null;   // เปิดด้วยคีย์บอร์ด → ปิดแล้วโฟกัสกลับที่เดิม
   const head = h('div', { class: 'modal-h', html: (ic ? icon(ic) : '') + `<h3>${esc(title)}</h3>` });
-  const x = h('button', { class: 'ibtn sm', html: icon('x'), title: 'ปิด' }); head.append(x);
+  const x = h('button', { class: 'ibtn sm', html: icon('x'), title: 'ปิด', 'aria-label': 'ปิด' }); head.append(x);
   const b = h('div', { class: 'modal-b' }); if (typeof body === 'string') b.innerHTML = body; else if (body) b.append(body);
   m.append(head, b);
   if (foot) { const f = h('div', { class: 'modal-f' }); f.append(...[].concat(foot)); m.append(f); }
   scrim.append(m); document.body.append(scrim);
-  const close = () => { if (scrim._closed) return; scrim._closed = true; scrim.classList.add('closing'); setTimeout(() => scrim.remove(), 170); document.removeEventListener('keydown', onKey); onClose && onClose(); };
-  const onKey = e => { if (e.key === 'Escape') close(); };
+  const close = () => { if (scrim._closed) return; scrim._closed = true; scrim.classList.add('closing'); setTimeout(() => scrim.remove(), 170); document.removeEventListener('keydown', onKey); if (back && document.contains(back)) back.focus({ preventScroll: true }); onClose && onClose(); };
+  /* เปิดซ้อนกันหลายชั้น: ปุ่ม Esc/Tab มีผลเฉพาะหน้าต่างบนสุด */
+  const onKey = e => {
+    if (e.defaultPrevented || (e.key !== 'Escape' && e.key !== 'Tab')) return;
+    const top = $$('.scrim').filter(s => !s._closed).pop(); if (top !== scrim) return;
+    if (e.key === 'Escape') { e.preventDefault(); return close(); }
+    if (openPop) return;
+    const L = $$('button,input,select,textarea,a[href],[tabindex="0"],[contenteditable="true"]', m).filter(q => !q.disabled && q.offsetParent); if (!L.length) return;
+    const a = document.activeElement, i = L.indexOf(a);
+    if (!m.contains(a) || (e.shiftKey ? i === 0 : i === L.length - 1)) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); }
+  };
   x.onclick = close; scrim.addEventListener('pointerdown', e => { if (e.target === scrim) scrim._down = true; }); scrim.addEventListener('click', e => { if (e.target === scrim && scrim._down) close(); scrim._down = false; });
   document.addEventListener('keydown', onKey);
   hydrateIcons(m);
@@ -3832,7 +4030,9 @@ function promptBox(title, value = '', placeholder = '', okText = 'ตกลง')
   });
 }
 let openPop = null;
-function closePop() { if (openPop) { openPop.remove(); openPop = null; } }
+function closePop() { if (openPop) { const p = openPop; openPop = null; p._off && p._off(); p.remove(); } }
+/* Esc ปิดเมนูลอยก่อนเสมอ (หน้าต่าง/สมุดที่อยู่ข้างหลังไม่ถูกปิดไปด้วย) */
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !openPop) return; const p = openPop, a = p._anchor, inside = p.contains(document.activeElement); e.preventDefault(); e.stopImmediatePropagation(); closePop(); if (inside && a && a.focus && document.contains(a)) a.focus({ preventScroll: true }); }, true);
 function popover(anchor, content, opts = {}) {
   closePop();
   const p = h('div', { class: 'pop ' + (opts.cls || '') }); if (typeof content === 'string') p.innerHTML = content; else p.append(content);
@@ -3843,8 +4043,17 @@ function popover(anchor, content, opts = {}) {
   if (y + ph > H - 10) y = Math.max(10, r.top - ph - 8);
   p.style.left = Math.round(clamp(x, 10, W - pw - 10)) + 'px'; p.style.top = Math.round(clamp(y, 10, H - ph - 10)) + 'px';
   p.style.transformOrigin = (opts.alignRight ? 'right' : opts.center ? 'center' : 'left') + (y < r.top ? ' bottom' : ' top');
-  openPop = p;
-  setTimeout(() => { const off = e => { if (!p.contains(e.target)) { closePop(); document.removeEventListener('pointerdown', off, true); } else if (!document.body.contains(p)) document.removeEventListener('pointerdown', off, true); }; document.addEventListener('pointerdown', off, true); }, 0);
+  openPop = p; p._anchor = anchor;
+  const off = e => {
+    if (p.contains(e.target)) return;
+    closePop();
+    if (!(anchor instanceof Element) || !anchor.contains(e.target)) return;
+    /* แตะปุ่มเดิมซ้ำ = ปิดเมนู (เดิมปิดแล้วเปิดขึ้นมาใหม่ทันที) */
+    const eat = ev => { document.removeEventListener('click', eat, true); if (anchor.contains(ev.target)) { ev.stopPropagation(); ev.preventDefault(); } };
+    document.addEventListener('click', eat, true); setTimeout(() => document.removeEventListener('click', eat, true), 600);
+  };
+  p._off = () => document.removeEventListener('pointerdown', off, true);
+  setTimeout(() => { if (openPop === p) document.addEventListener('pointerdown', off, true); }, 0);
   return p;
 }
 /* 2.10 — เมนูแบบใหม่: ไอคอนในกล่องสี • หัวข้อหมวด • ปุ่มลัดแบบไทล์ • คีย์ลัดเป็นป้าย • ใช้ลูกศรขึ้น/ลงได้ */
@@ -3871,7 +4080,6 @@ function menu(anchor, items, opts = {}) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = L[(i + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length]; n && n.focus(); }
     else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); (e.key === 'Home' ? L[0] : L[L.length - 1]).focus(); }
     else if (e.key === 'Enter' || e.key === ' ') { if (i >= 0) { e.preventDefault(); L[i].click(); } }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(); anchor && anchor.focus && anchor.focus(); }
   });
   if (anchor && anchor.matches && anchor.matches(':focus-visible')) setTimeout(() => { const f = all()[0]; f && f.focus(); }, 30);
   return p;
@@ -4063,7 +4271,7 @@ function coverEl(doc, opts = {}) {
   const wrap = h('div', { class: 'cover-wrap' + (doc.type === 'whiteboard' || doc.land ? ' land' : '') });
   if (doc.type === 'whiteboard' && !c.style) { wrap.append(h('div', { class: 'cover wb-cover', html: `<div class="ttl">${esc(doc.name)}</div><div class="emoji">${esc(c.emoji || '🧑‍🏫')}</div>` })); return wrap; }
   const cv = h('div', { class: 'cover cv-' + st, style: { '--c1': col[0], '--c2': col[1] } });
-  if (st === 'photo' && c.img) { Store.getAsset(c.img).then(d => { if (d) cv.style.background = `url("${d}") center/cover`; }); }
+  if (st === 'photo' && c.img) { Store.getAsset(c.img).then(d => { if (d) cv.style.background = `url("${d}") center/cover`; }).catch(() => { }); }
   if (st !== 'minimal' && st !== 'kraft') cv.append(h('div', { class: 'spine' }));
   if (!opts.noTitle) cv.append(h('div', { class: 'ttl' }, doc.name || 'ไม่มีชื่อ'));
   if (c.emoji) cv.append(h('div', { class: 'emoji' }, c.emoji));
@@ -4484,7 +4692,7 @@ const SheetSetup = {
    ===================================================================== */
 const QUOTES = ['“การเรียนรู้ไม่เคยทำให้จิตใจเหนื่อยล้า” — ลีโอนาร์โด ดา วินชี', 'ทีละหน้า ทีละบท — ความสม่ำเสมอชนะความเร็วเสมอ ✨', '“The expert in anything was once a beginner.”', 'วันนี้อ่านแค่ 25 นาทีก็ยังดีกว่าไม่ได้เริ่ม 📖', 'จดให้สวย = อยากกลับมาอ่าน = จำได้นานขึ้น 🧠', '“Small steps every day.” — ก้าวเล็ก ๆ ทุกวันพาไปถึงเป้าหมาย', 'ความรู้คือสิ่งเดียวที่ยิ่งแบ่งปันยิ่งงอกงาม 🌱', 'พักสายตาทุก 20 นาที มองไกล 20 ฟุต 20 วินาที 👀', '“Learning never exhausts the mind.”', 'สอบผ่านไม่ใช่ปลายทาง แต่ความเข้าใจคือของจริง 💡'];
 const Lib = {
-  view: 'home', folder: null, query: '',
+  view: 'home', folder: null, query: '', _later: [],
   init() {
     $('#btnMenu').onclick = () => $('#sidebar').classList.toggle('open');
     /* 2.15 — ย่อแถบเมนูเหลือเฉพาะไอคอน (จอกว้าง) • บนมือถือปุ่มนี้ปิดเมนู */
@@ -4534,7 +4742,7 @@ const Lib = {
     mainEl.addEventListener('click', e => { const sb = $('#sidebar'); if (sb.classList.contains('open') && !e.target.closest('#btnMenu')) { sb.classList.remove('open'); e.stopPropagation(); e.preventDefault(); } }, true);
     Bus.on('items', d => { if (!$('#libView').classList.contains('hidden')) Lib.renderSoon(); });
   },
-  renderSoon: debounce(() => { if (Auth.session && IDB.db) Lib.render(); }, 60),
+  renderSoon: debounce(() => { if (!Auth.session || !IDB.db) return; if ($('.card.dragging')) return Lib.renderSoon(); Lib.render(); }, 60),   // กำลังลากการ์ดอยู่ → รอวางก่อนค่อยวาดใหม่
   show() { ['#authView', '#editorView'].forEach(s => $(s).classList.add('hidden')); $('#libView').classList.remove('hidden'); this.sel = null; this.animate(); this.render(); },
   go(view, folder = null) { this.view = view; this.folder = folder; this.query = ''; $('#searchIn').value = ''; $('#libView .topbar').classList.remove('searching'); $('#sidebar').classList.remove('open'); if (this.sel) this.selectMode(false, true); this.animate(); this.render(); $('#libContent').scrollTop = 0; },
   /* ปุ่มรีเฟรช / ดึงลงเพื่อรีเฟรช — ดึงข้อมูลล่าสุดจาก Google Sheets (หรืออ่านจากเครื่องใหม่) แล้ววาดคลังใหม่ */
@@ -4545,7 +4753,7 @@ const Lib = {
     try {
       if (Backend.mode() === 'local') {
         const fresh = await IDB.all('items'), seen = new Set();
-        for (const m of fresh) { seen.add(m.id); const cur = Store.items.get(m.id); if (!cur || (m.updatedAt || 0) > (cur.updatedAt || 0)) Store.items.set(m.id, m); }
+        for (const m of fresh) { seen.add(m.id); const cur = Store.items.get(m.id); if (!cur || (m.updatedAt || 0) > (cur.updatedAt || 0)) Store.merge(m); }
         for (const [id, m] of Store.items) if (!seen.has(id) && !m._dirty && now() - (m.updatedAt || 0) > 5000) Store.items.delete(id);
         this.render(); toast('รีเฟรชแล้ว • ข้อมูลอยู่ในเครื่องนี้');
       } else {
@@ -4562,6 +4770,7 @@ const Lib = {
     const set = (d, anim) => { ind.style.transition = anim ? 'transform .25s var(--ease-out),opacity .25s' : 'none'; ind.style.transform = `translate(-50%,${Math.min(d, 110) - 50}px) rotate(${d * 3}deg)`; ind.style.opacity = Math.min(1, d / TH); ind.classList.toggle('ready', d >= TH); };
     lc.addEventListener('touchstart', e => { if (e.touches.length !== 1 || lc.scrollTop > 0 || this.sel || $('.card.dragging')) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; on = false; }, { passive: true });
     lc.addEventListener('touchmove', e => {
+      if ($('.card.dragging') && e.cancelable) e.preventDefault();      // กำลังลากการ์ดด้วยนิ้ว/ปากกา → หน้าจอไม่เลื่อนแย่ง
       if (y0 == null) return; if ($('.card.dragging') || lc.scrollTop > 0) { y0 = null; if (on) set(0, true); on = false; return; }
       dy = (e.touches[0].clientY - y0) * 0.5; if (dy <= 4) { if (on) set(0, false); on = false; return; }
       on = true; set(dy, false); if (e.cancelable) e.preventDefault();
@@ -4573,6 +4782,17 @@ const Lib = {
   animate() { this._anim = true; clearTimeout(this._animT); this._animT = setTimeout(() => { this._anim = false; $('#libContent').classList.remove('anim'); }, 1000); },
   render() { this.renderSide(); this.renderContent(); },
   liveDocs() { return Store.docs().filter(d => !d.trashed); },
+  /* โครงสร้างคลังคำนวณรอบเดียว: โฟลเดอร์แม่หายไป / อยู่ในถังขยะ / วนเป็นวง (เกิดได้เมื่อแก้พร้อมกันหลายเครื่อง) → แสดงที่คลังหลัก ไม่มีสมุดหายจากสายตา */
+  idx() {
+    const F = new Map(), docs = [], folders = [], par = new Map(), subs = new Map(), ins = new Map(); let trash = 0;
+    for (const m of Store.items.values()) { if (m.kind !== 'doc' && m.kind !== 'folder') continue; if (m.trashed) trash++; else if (m.kind === 'doc') docs.push(m); else { folders.push(m); F.set(m.id, m); } }
+    const up = f => (f.parent && F.get(f.parent)) || null, add = (M, k, v) => { const a = M.get(k); a ? a.push(v) : M.set(k, [v]); };
+    folders.forEach(f => { const p = up(f); let ok = !!p, n = 0; for (let q = p; q; q = up(q)) if (q === f || ++n > folders.length) { ok = false; break; } par.set(f.id, ok ? p.id : null); });
+    folders.forEach(f => add(subs, par.get(f.id), f)); docs.forEach(d => add(ins, F.has(d.folder) ? d.folder : null, d));
+    return { docs, folders, trash, subs: id => subs.get(id) || [], inside: id => ins.get(id) || [], count: id => (subs.get(id) || []).length + (ins.get(id) || []).length,
+      path: id => { const out = []; for (let f = F.get(id); f; f = F.get(par.get(f.id))) out.unshift(f); return out; },
+      tree: fn => { const go = (id, d) => Lib.sorted(subs.get(id) || []).forEach(f => { fn(f, d); go(f.id, d + 1); }); go(null, 0); } };
+  },
   appName() { return (Store.settings.appName || '').trim() || CONFIG.APP_NAME; },
   async renameApp() {
     const n = await promptBox('ตั้งชื่อสมุดโน้ตของคุณ', this.appName(), 'เช่น โน้ตของบอส', 'บันทึกชื่อ');
@@ -4581,11 +4801,11 @@ const Lib = {
   renderSide() {
     const s = Auth.session; $('#userName').textContent = s.display; ProfileCard.paintSide();
     $('#appName').textContent = this.appName(); document.title = this.appName();
-    $('#userSub').innerHTML = (Auth.isAdmin() ? '<span class="role-badge">ADMIN</span> ' : '') + '@' + esc(s.user) + ' • ' + (Backend.mode() === 'local' ? 'ในเครื่อง' : 'Google Sheets');
-    const docs = this.liveDocs(), trash = Store.docs().filter(d => d.trashed).length + Store.folders().filter(f => f.trashed).length;
+    $('#userSub').innerHTML = (Auth.isAdmin() ? '<span class="role-badge">ADMIN</span> ' : '') + '@' + esc(s.user); $('#userSub').title = 'เก็บข้อมูล: ' + (Backend.mode() === 'local' ? 'ในเครื่องนี้' : 'Google Sheets');
+    const ix = this.idx(), docs = ix.docs, trash = ix.trash;
     /* 2.15 — เมนูจัดกลุ่ม: พื้นที่ทำงาน • เครื่องมือ AI / เอกสาร • การจัดการระบบ (ย่อแถบเหลือไอคอนได้) */
     const groups = [
-      ['พื้นที่ทำงาน', [['home', 'home', 'หน้าหลัก', ''], ['all', 'pages', 'สมุดทั้งหมด', docs.filter(d => d.type !== 'whiteboard').length], ['fav', 'star', 'รายการโปรด', docs.filter(d => d.fav).length + Store.folders().filter(f => f.fav && !f.trashed).length],
+      ['พื้นที่ทำงาน', [['home', 'home', 'หน้าหลัก', ''], ['all', 'pages', 'สมุดทั้งหมด', docs.filter(d => d.type !== 'whiteboard').length], ['fav', 'star', 'รายการโปรด', docs.filter(d => d.fav).length + ix.folders.filter(f => f.fav).length],
         ['recent', 'clock', 'ล่าสุด', ''], ['boards', 'board', 'ไวท์บอร์ด', docs.filter(d => d.type === 'whiteboard').length]]],
       ['เครื่องมือ AI / เอกสาร', [['summary', 'sparkles', 'สรุปเนื้อหา', ''], ['format', 'fmtDoc', 'จัดรูปแบบเอกสาร', '']]],
       ['การจัดการระบบ', [['trash', 'trash', 'ถังขยะ', trash || '']].concat(Auth.isAdmin() ? [['admin', 'users', 'จัดการบัญชีผู้ใช้', '']] : [], [['settings', 'settings', 'ตั้งค่า', ''], ['whatsnew', 'gift', 'มีอะไรใหม่', WhatsNew.badge()]])]
@@ -4602,19 +4822,18 @@ const Lib = {
       });
     });
     const nf = $('#navFolders'); nf.innerHTML = '';
-    const tree = (parent, depth) => this.sorted(Store.folders().filter(f => !f.trashed && (f.parent || null) === parent)).forEach(f => {
+    ix.tree((f, depth) => {
       const el = h('div', { class: 'nav-item' + (this.view === 'folder' && this.folder === f.id ? ' on' : ''), style: { paddingLeft: 12 + depth * 16 + 'px' }, 'data-folder': f.id,
-        html: `<span class="folder-dot" style="background:${esc(f.color || '#5476b8')}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.icon ? f.icon + ' ' : '')}${esc(f.name)}</span><span class="count">${docs.filter(d => d.folder === f.id).length || ''}</span>` });
+        html: `<span class="folder-dot" style="background:${esc(f.color || '#5476b8')}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.icon ? f.icon + ' ' : '')}${esc(f.name)}</span><span class="count">${ix.inside(f.id).length || ''}</span>` });
       el.onclick = () => this.go('folder', f.id);
       el.oncontextmenu = e => { e.preventDefault(); this.folderMenu(f, el); };
-      nf.append(el); tree(f.id, depth + 1);
+      nf.append(el);
     });
-    tree(null, 0);
     if (!nf.children.length) nf.append(h('div', { class: 'tiny muted', style: { padding: '4px 12px' } }, 'ยังไม่มีโฟลเดอร์ — กด + เพื่อสร้าง'));
   },
   sorted(arr) {
     const s = Store.settings.sort;
-    const cmp = { manual: (a, b) => (a.order ?? 0) - (b.order ?? 0) || (b.createdAt || 0) - (a.createdAt || 0), name: (a, b) => (a.name || '').localeCompare(b.name || '', 'th'), updated: (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0), created: (a, b) => (b.createdAt || 0) - (a.createdAt || 0) }[s] || ((a, b) => 0);
+    const cmp = { manual: (a, b) => (a.order ?? 0) - (b.order ?? 0) || (b.createdAt || 0) - (a.createdAt || 0), name: (a, b) => TH_COLL.compare(a.name || '', b.name || ''), updated: (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0), created: (a, b) => (b.createdAt || 0) - (a.createdAt || 0) }[s] || ((a, b) => 0);
     return arr.slice().sort(cmp);
   },
   renderContent() {
@@ -4622,14 +4841,17 @@ const Lib = {
     /* หน้าสรุปเนื้อหาเปิดอยู่แล้ว → ไม่วาดใหม่ตอนซิงค์ (ไม่ให้ช่องพิมพ์หลุดโฟกัส/งานที่ทำอยู่หาย) */
     if (this.view === 'summary' && !this.query && Study.root && Study.root.parentNode === c) { $('#tbTitle').textContent = 'สรุปเนื้อหา'; return; }
     if (this.view === 'format' && !this.query && Fmt.root && Fmt.root.parentNode === c) { $('#tbTitle').textContent = 'จัดรูปแบบเอกสาร'; return; }
+    const ti = $('.todo-add input', c), foc = ti && document.activeElement === ti, caret = foc && [ti.selectionStart, ti.selectionEnd]; this._todoDraft = ti ? ti.value : '';   // กำลังพิมพ์รายการค้างอยู่ — ซิงค์เข้ามาก็ไม่หาย
+    const y0 = c.scrollTop; this._later = []; this._full = y0 > 200;
     c.innerHTML = '';
     c.className = 'content ' + ({ list: 'list', big: 'v-big', compact: 'v-compact' }[st0.view] || '') + ' bg-' + (st0.libBg || 'mesh') + (this._anim ? ' anim' : '') + (this.sel ? ' selecting' : '');
-    this.renderBody(c); this.paintBulk();
+    this.renderBody(c); this.paintBulk(); if (y0 && c.scrollTop !== y0) c.scrollTop = y0;
+    if (foc) { const n = $('.todo-add input', c); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(...caret); } catch (e) { } } }
     const f = this.view === 'folder' && Store.get(this.folder);
     $('#tbTitle').textContent = this.query ? 'ผลการค้นหา' : f ? (f.icon ? f.icon + ' ' : '') + f.name : ({ home: this.appName(), all: 'สมุดทั้งหมด', fav: 'รายการโปรด', recent: 'ล่าสุด', boards: 'ไวท์บอร์ด', summary: 'สรุปเนื้อหา', format: 'จัดรูปแบบเอกสาร', trash: 'ถังขยะ' }[this.view] || this.appName());
   },
   renderBody(c) {
-    const docs = this.liveDocs(), folders = Store.folders().filter(f => !f.trashed);
+    const ix = this._ix = this.idx(), docs = ix.docs, folders = ix.folders;
     const byOpened = list => list.slice().sort((a, b) => (b.openedAt || b.updatedAt || 0) - (a.openedAt || a.updatedAt || 0));
     if (this.query) {
       const q = this.query.toLowerCase();
@@ -4648,14 +4870,13 @@ const Lib = {
         rh._tools.append(h('button', { class: 'btn sm ghost sh-more', html: 'ดูทั้งหมด' + icon('chevR', 'sm'), onclick: () => this.go('recent') }));
         c.append(rh); this.grid(c, [], recent, { noDrag: true, strip: true });
       }
-      const top = folders.filter(f => !f.parent), loose = docs.filter(d => !d.folder);
+      const top = ix.subs(null), loose = ix.inside(null);
       c.append(this.secHead('คลังของฉัน', '', true, top.length + loose.length));
       return this.grid(c, top, loose, { reorder: true, parent: null });
     }
     if (this.view === 'folder') {
       const f = Store.get(this.folder); if (!f || f.trashed) return this.go('home');
-      const crumbs = []; let p = f; while (p) { crumbs.unshift(p); p = p.parent && Store.get(p.parent); }
-      const sub = folders.filter(x => x.parent === f.id), inside = docs.filter(d => d.folder === f.id);
+      const crumbs = ix.path(f.id), sub = ix.subs(f.id), inside = ix.inside(f.id);
       const head = this.secHead((f.icon ? f.icon + ' ' : '') + f.name, '', true, sub.length + inside.length);
       const cr = h('div', { class: 'crumbs' }, h('a', { onclick: () => this.go('home') }, 'คลัง'));
       crumbs.forEach(x => { cr.insertAdjacentHTML('beforeend', icon('chevR', 'sm')); cr.append(h('a', { onclick: () => this.go('folder', x.id) }, x.name)); });
@@ -4699,7 +4920,7 @@ const Lib = {
     this.sel = on ? new Set() : null; this._lastSel = null;
     if (!quiet) this.renderContent(); else if (!on) this.paintBulk();
   },
-  visibleIds() { const out = []; $$('#libContent .card').forEach(c => { if (!out.includes(c.dataset.id)) out.push(c.dataset.id); }); return out; },
+  visibleIds() { this.flush(); const out = []; $$('#libContent .card').forEach(c => { if (!out.includes(c.dataset.id)) out.push(c.dataset.id); }); return out; },
   toggleSel(id, ev) {
     if (!this.sel) return;
     if (ev && ev.shiftKey && this._lastSel) {
@@ -4734,26 +4955,39 @@ const Lib = {
     const save = list => { list.forEach(x => Store.put(x, { quiet: true })); Bus.emit('items', {}); };
     if (act === 'fav') { const v = !items.every(x => x.fav); items.forEach(x => { x.fav = v; }); save(items); toast(v ? `เพิ่ม ${n} รายการในรายการโปรด ⭐` : `นำ ${n} รายการออกจากรายการโปรด`); }
     else if (act === 'move') this.moveDialog(items, done);
-    else if (act === 'export') { if (docs.length) Exporter.lumi(docs.map(d => d.id), docs.length > 1 ? 'lumi-' + docs.length + '-notes-' + new Date().toISOString().slice(0, 10) : undefined); }
+    else if (act === 'export') { if (docs.length) Exporter.lumi(docs.map(d => d.id), docs.length > 1 ? 'lumi-' + docs.length + '-notes-' + dayKey() : undefined); }
     else if (act === 'trash') {
       if (folders.length && !await confirmBox('ย้ายไปถังขยะ', `ย้าย ${n} รายการไปถังขยะ? (สมุดที่อยู่ในโฟลเดอร์ที่เลือกจะย้ายออกมาไว้ที่ชั้นบน)`, 'ย้ายไปถังขยะ', true)) return;
-      const t = now();
-      folders.forEach(f => { Store.docs().filter(d => d.folder === f.id && !items.includes(d)).forEach(d => { d.folder = f.parent || null; Store.put(d, { quiet: true }); }); Store.folders().filter(x => x.parent === f.id && !items.includes(x)).forEach(x => { x.parent = f.parent || null; Store.put(x, { quiet: true }); }); f.trashed = true; });
-      docs.forEach(d => { d.trashed = true; d.trashedAt = t; });
-      save(items); done();
-      if (folders.some(f => f.id === this.folder)) this.go('home');
-      toast(`ย้าย ${n} รายการไปถังขยะแล้ว`, 'ok', 6000, { action: 'เลิกทำ', run: () => { items.forEach(x => { x.trashed = false; delete x.trashedAt; }); save(items); toast('กู้คืนแล้ว'); } });
+      done(); this.toTrash(items, `ย้าย ${n} รายการไปถังขยะแล้ว`);
     }
-    else if (act === 'restore') { items.forEach(x => { x.trashed = false; delete x.trashedAt; if (x.folder && (!Store.get(x.folder) || Store.get(x.folder).trashed) && !items.some(f => f.id === x.folder)) x.folder = null; if (x.parent && (!Store.get(x.parent) || Store.get(x.parent).trashed) && !items.some(f => f.id === x.parent)) x.parent = null; }); save(items); done(); toast(`กู้คืน ${n} รายการแล้ว`); }
+    else if (act === 'restore') { this.restore(items); done(); toast(`กู้คืน ${n} รายการแล้ว`); }
     else if (act === 'purge') {
       if (!await confirmBox('ลบถาวร', `ลบ ${n} รายการถาวร? จะถูกลบออกจาก Google Sheets ด้วยและกู้คืนไม่ได้`, 'ลบถาวร', true)) return;
       if (docs.length) await this.purgeDocs(docs); if (folders.length) await Store.purge(folders.map(f => f.id)); done(); toast(`ลบถาวร ${n} รายการแล้ว`);
     }
   },
+  /* ย้ายไปถังขยะ — ของข้างในโฟลเดอร์ขยับออกมาชั้นบน และ “เลิกทำ” คืนทุกอย่างกลับที่เดิมครบ */
+  toTrash(items, msg) {
+    const t = now(), moved = [], ids = new Set(items.map(x => x.id)), save = list => { list.forEach(x => Store.put(x, { quiet: true })); Bus.emit('items', {}); };
+    const home = f => { let p = f.parent || null; for (let n = 0; p && ids.has(p) && n < 200; n++) p = (Store.get(p) || {}).parent || null; return ids.has(p) ? null : p; };
+    items.forEach(f => { if (f.kind !== 'folder') return; const to = home(f); for (const x of Store.items.values()) { const k = x.kind === 'doc' ? 'folder' : 'parent'; if ((x.kind === 'doc' || x.kind === 'folder') && x[k] === f.id && !ids.has(x.id) && !x.trashed) { moved.push([x.id, k, f.id, to]); x[k] = to; } } });
+    items.forEach(x => { x.trashed = true; x.trashedAt = t; });
+    save(items.concat(moved.map(m => Store.get(m[0])))); if (ids.has(this.folder) && this.view === 'folder') this.go('home');
+    toast(msg, 'ok', 6000, { action: 'เลิกทำ', run: () => {
+      const back = items.map(x => Store.get(x.id)).filter(Boolean); back.forEach(x => { x.trashed = false; delete x.trashedAt; });
+      moved.forEach(([id, k, from, to]) => { const x = Store.get(id); if (x && (x[k] || null) === to) { x[k] = from; back.push(x); } });
+      save(back); toast('กู้คืนแล้ว');
+    } });
+  },
+  restore(items) {
+    const dead = id => { const f = id && Store.get(id); return id && (!f || (f.trashed && !items.includes(f))); };
+    items.forEach(x => { x.trashed = false; delete x.trashedAt; if (dead(x.folder)) x.folder = null; if (dead(x.parent)) x.parent = null; });
+    items.forEach(x => Store.put(x, { quiet: true })); Bus.emit('items', {});
+  },
   dashboard() {
     const s = Auth.session, hr = new Date().getHours();
     const greet = hr < 5 ? 'ดึกแล้วนะ' : hr < 12 ? 'สวัสดีตอนเช้า' : hr < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
-    const q = QUOTES[Math.floor(now() / 864e5) % QUOTES.length];
+    const q = QUOTES[Math.floor((now() - new Date().getTimezoneOffset() * 6e4) / 864e5) % QUOTES.length];
     const wrap = h('div', { class: 'hello' });
     const emo = hr < 5 ? '🌙' : hr < 12 ? '☀️' : hr < 17 ? '🌤️' : '🌆';
     const card = h('div', { class: 'hello-card', html: `<div class="sheen"></div>` });
@@ -4765,7 +4999,7 @@ const Lib = {
     const st = Store.settings, docs = this.liveDocs();
     const pages = docs.reduce((a, d) => a + (d.pages || 0), 0);
     const stats = h('div', { class: 'stats' });
-    [`📚 ${docs.filter(d => d.type !== 'whiteboard').length} สมุด`, `📄 ${pages} หน้า`, `🔥 ต่อเนื่อง ${st.streak && st.streak.n || 1} วัน`, `⭐ ${docs.filter(d => d.fav).length} โปรด`, `⏱️ วันนี้ ${st.pomo.day === new Date().toISOString().slice(0, 10) ? st.pomo.today || 0 : 0} รอบ`].forEach(t => stats.append(h('span', {}, t)));
+    [`📚 ${docs.filter(d => d.type !== 'whiteboard').length} สมุด`, `📄 ${pages} หน้า`, `🔥 ต่อเนื่อง ${st.streak && st.streak.n || 1} วัน`, `⭐ ${docs.filter(d => d.fav).length} โปรด`, `⏱️ วันนี้ ${st.pomo.day === dayKey() ? st.pomo.today || 0 : 0} รอบ`].forEach(t => stats.append(h('span', {}, t)));
     hm.append(stats);
     const todos = st.todos || [];
     if (todos.length) {                                                   // วงแหวนความคืบหน้าสิ่งที่ต้องทำวันนี้
@@ -4776,7 +5010,7 @@ const Lib = {
     const w = h('div', { class: 'widgets' });
     const pomo = h('div', { class: 'widget' }); Pomo.mount(pomo, true);
     const ex = h('div', { class: 'widget' });
-    const exams = (st.exams || []).filter(e => new Date(e.date).getTime() + 864e5 > now()).sort((a, b) => a.date.localeCompare(b.date));
+    const today = dayKey(), exams = (st.exams || []).filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
     ex.append(h('h4', { html: icon('calendar', 'sm') + '<span class="h4t">นับถอยหลังวันสอบ</span>' + (exams.length ? `<span class="tiny muted">${exams.length} วิชา</span>` : '') }));
     const lst = h('div', { class: 'scroll', style: { flex: 1, minHeight: 0 } });
     if (!exams.length) lst.append(h('div', { class: 'small muted' }, `ยังไม่มีวันสอบ • สมุด ${docs.length} เล่ม • ${pages} หน้า`));
@@ -4800,9 +5034,9 @@ const Lib = {
         const del = h('button', { class: 'ibtn sm', title: 'ลบ', html: icon('x', 'sm'), onclick: () => Store.saveSettings({ todos: Store.settings.todos.filter(x => x.id !== t.id) }) });
         ul.append(h('label', { class: 'todo-item' + (t.done ? ' done' : '') }, cb, h('span', {}, t.t), del));
       });
-      const inp = h('input', { placeholder: 'เพิ่มรายการ แล้วกด Enter', maxlength: 120 });
-      const add = () => { const v = inp.value.trim(); if (!v) return; Store.saveSettings({ todos: (Store.settings.todos || []).concat([{ id: uid('t'), t: v, done: false }]).slice(-30) }); };
-      inp.onkeydown = e => { if (e.key === 'Enter') add(); };
+      const inp = h('input', { placeholder: 'เพิ่มรายการ แล้วกด Enter', maxlength: 120, 'aria-label': 'เพิ่มสิ่งที่ต้องทำ' }); inp.value = this._todoDraft || '';
+      const add = () => { const v = inp.value.trim(); if (!v) return; inp.value = ''; Store.saveSettings({ todos: (Store.settings.todos || []).concat([{ id: uid('t'), t: v, done: false }]).slice(-30) }); };
+      inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) add(); };
       const row = h('div', { class: 'todo-add' }, inp, h('button', { class: 'btn sm', html: icon('plus', 'sm'), title: 'เพิ่มรายการ', onclick: add }));
       if (done) row.append(h('button', { class: 'btn sm ghost', title: 'ล้างรายการที่เสร็จแล้ว', onclick: () => Store.saveSettings({ todos: Store.settings.todos.filter(x => !x.done) }) }, 'ล้างที่เสร็จ'));
       box.append(ul, row);
@@ -4811,9 +5045,9 @@ const Lib = {
   },
   examDialog() {
     const st = Store.settings; const list = h('div', { class: 'col' });
-    const draw = () => { list.innerHTML = ''; (st.exams || []).forEach((e, i) => list.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, `${e.name} — ${new Date(e.date).toLocaleDateString('th-TH', { dateStyle: 'medium' })}`), h('button', { class: 'ibtn sm', html: icon('trash', 'sm'), onclick: () => { st.exams.splice(i, 1); Store.saveSettings({ exams: st.exams }); draw(); } })))); };
+    const draw = () => { list.innerHTML = ''; (st.exams || []).forEach((e, i) => list.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, `${e.name} — ${new Date(e.date + 'T00:00').toLocaleDateString('th-TH', { dateStyle: 'medium' })}`), h('button', { class: 'ibtn sm', html: icon('trash', 'sm'), onclick: () => { st.exams.splice(i, 1); Store.saveSettings({ exams: st.exams }); draw(); } })))); };
     const n = h('input', { placeholder: 'ชื่อวิชา เช่น สอบกลางภาค ชีวะ' }), d = h('input', { type: 'date' });
-    const add = h('button', { class: 'btn primary', onclick: () => { if (!n.value || !d.value) return; st.exams = (st.exams || []).concat([{ name: n.value, date: d.value }]); Store.saveSettings({ exams: st.exams }); n.value = ''; draw(); } }, 'เพิ่ม');
+    const add = h('button', { class: 'btn primary', onclick: () => { if (!n.value.trim() || !d.value) return toast('ใส่ชื่อวิชาและวันสอบก่อนนะ', 'err'); st.exams = (st.exams || []).concat([{ name: n.value.trim(), date: d.value }]); Store.saveSettings({ exams: st.exams }); n.value = ''; draw(); } }, 'เพิ่ม');
     draw(); modal({ title: 'วันสอบ', icon: 'calendar', body: h('div', { class: 'col' }, list, h('div', { class: 'row wrap' }, n, d, add)), onClose: () => Lib.render() });
   },
   grid(c, folders, docs, opt = {}) {
@@ -4829,7 +5063,8 @@ const Lib = {
       if (!list.length) return;
       if (both) wrap.append(h('div', { class: 'grp-label', html: icon(ic, 'sm') + `<span>${label}</span><b>${list.length}</b>` }));
       const g = h('div', { class: 'grid' + (opt.strip ? ' strip' : '') + (ic === 'folder' ? ' g-folders' : '') });
-      (opt.strip ? list : this.sorted(list)).forEach(x => g.append(make(x))); wrap.append(g);
+      const L = opt.strip ? list : this.sorted(list), N = this._full ? L.length : 60; L.slice(0, N).forEach(x => g.append(make(x))); wrap.append(g);
+      if (L.length > N) this.later(g, L.slice(N), make);
     };
     group(folders, f => this.folderCard(f, opt), 'โฟลเดอร์', 'folder');
     group(docs, d => this.docCard(d, opt), !wb ? 'สมุด' : !nb ? 'ไวท์บอร์ด' : 'สมุดและไวท์บอร์ด', 'note');
@@ -4837,14 +5072,21 @@ const Lib = {
     c.append(wrap); hydrateIcons(wrap);
     if (opt.reorder && !opt.trash) Reorder.attach(wrap, opt.parent);
   },
+  /* คลังใหญ่: แสดง 60 รายการแรกทันที ที่เหลือเติมทีละชุดในเฟรมถัดไป (พิมพ์ค้นหาไม่สะดุด) */
+  later(g, rest, make) {
+    let i = 0; const job = n => { const f = document.createDocumentFragment(); for (const x of rest.slice(i, i += n)) f.append(make(x)); hydrateIcons(f); g.append(f); return i < rest.length; }, q = this._later; q.push(job);
+    const step = () => { if (this._later !== q || !g.isConnected || !q.includes(job)) return; if (job(50)) requestAnimationFrame(step); else q.splice(q.indexOf(job), 1); };
+    requestAnimationFrame(step);
+  },
+  flush() { this._later.splice(0).forEach(job => job(1e9)); },
   folderCard(f, opt) {
-    const n = this.liveDocs().filter(d => d.folder === f.id).length + Store.folders().filter(x => x.parent === f.id && !x.trashed).length;
+    const n = (this._ix || this.idx()).count(f.id);
     const card = h('div', { class: 'card' + (this.sel && this.sel.has(f.id) ? ' picked' : ''), 'data-id': f.id, 'data-kind': 'folder' });
     const shape = h('div', { class: 'folder-shape', style: { '--fc': f.color || '#5476b8' }, html: `<div class="peek"></div><span class="femoji">${esc(f.icon || '')}</span><span class="fcount">${n}</span>` });
     const star = h('button', { class: 'star' + (f.fav ? ' on' : ''), html: icon('star', 'sm'), title: 'รายการโปรด' });
     star.onclick = e => { e.stopPropagation(); f.fav = !f.fav; Store.put(f); };
     const more = h('button', { class: 'ibtn sm more', html: icon('moreV', 'sm'), title: 'ตัวเลือกเพิ่มเติม', 'aria-haspopup': 'menu' }); more.onclick = e => { e.stopPropagation(); opt.trash ? this.trashMenu(f, more) : this.folderMenu(f, more); };
-    card.append(shape, star, h('span', { class: 'pick', html: icon('check', 'sm') }), h('div', { class: 'meta' }, h('div', { class: 'grow' }, h('div', { class: 'name' }, f.name), h('div', { class: 'sub', html: `<span class="nw">โฟลเดอร์</span> • <span class="nw">${n} รายการ</span>` })), more));
+    card.append(shape, star, h('span', { class: 'pick', html: icon('check', 'sm') }), h('div', { class: 'meta' }, h('div', { class: 'grow' }, h('div', { class: 'name' }, f.name), h('div', { class: 'sub', html: `<span class="nw">${n} รายการ</span>` })), more));
     card.onclick = e => { if (card._dragged) return; if (this.sel) return this.toggleSel(f.id, e); opt.trash ? this.trashMenu(f, card) : this.go('folder', f.id); };
     card.oncontextmenu = e => { e.preventDefault(); opt.trash ? this.trashMenu(f, { x: e.clientX, y: e.clientY }) : this.folderMenu(f, { x: e.clientX, y: e.clientY }); };
     return card;
@@ -4876,7 +5118,7 @@ const Lib = {
       { icon: 'download', label: 'ส่งออก PDF', run: () => Exporter.pdf(d.id) }, { icon: 'share', label: 'ส่งออกไฟล์ .lumi (สำรอง/ส่งต่อ)', run: () => Exporter.lumi([d.id]) },
       { icon: 'sparkles', label: 'สรุปเนื้อหาสมุดนี้', run: () => Summarizer.fromDoc(d.id) },
       { icon: 'fmtDoc', label: 'จัดรูปแบบสมุดนี้ใหม่', run: () => Formatter.fromDoc(d.id) }, '-',
-      { icon: 'trash', label: 'ย้ายไปถังขยะ', danger: true, run: () => { d.trashed = true; d.trashedAt = now(); Store.put(d); toast('ย้าย “' + (d.name || 'ไม่มีชื่อ') + '” ไปถังขยะแล้ว', 'ok', 6000, { action: 'เลิกทำ', run: () => { d.trashed = false; delete d.trashedAt; Store.put(d); toast('กู้คืนแล้ว'); } }); } }
+      { icon: 'trash', label: 'ย้ายไปถังขยะ', danger: true, run: () => this.toTrash([d], 'ย้าย “' + (d.name || 'ไม่มีชื่อ') + '” ไปถังขยะแล้ว') }
     ]);
   },
   folderMenu(f, anchor) {
@@ -4888,12 +5130,12 @@ const Lib = {
       { icon: 'note', label: 'สร้างสมุดในโฟลเดอร์นี้', run: () => NewDoc.open('notebook', f.id) },
       { icon: 'folder', label: 'ย้ายโฟลเดอร์…', run: () => this.moveDialog([f]) },
       { icon: 'chevU', label: 'เลื่อนขึ้น', run: () => this.nudge(f, -1) }, { icon: 'chevD', label: 'เลื่อนลง', run: () => this.nudge(f, 1) }, '-',
-      { icon: 'trash', label: 'ย้ายไปถังขยะ', danger: true, run: async () => { if (!await confirmBox('ย้ายโฟลเดอร์ไปถังขยะ', `โฟลเดอร์ “${esc(f.name)}” จะถูกย้ายไปถังขยะ (สมุดข้างในจะย้ายออกมาที่คลังหลัก)`)) return; Store.docs().filter(d => d.folder === f.id).forEach(d => { d.folder = f.parent || null; Store.put(d, { quiet: true }); }); Store.folders().filter(x => x.parent === f.id).forEach(x => { x.parent = f.parent || null; Store.put(x, { quiet: true }); }); f.trashed = true; Store.put(f); if (this.folder === f.id) this.go('home'); } }
+      { icon: 'trash', label: 'ย้ายไปถังขยะ', danger: true, run: async () => { if (!await confirmBox('ย้ายโฟลเดอร์ไปถังขยะ', `โฟลเดอร์ “${esc(f.name)}” จะถูกย้ายไปถังขยะ (สมุดข้างในจะย้ายออกมาที่คลังหลัก)`)) return; this.toTrash([f], 'ย้ายโฟลเดอร์ “' + f.name + '” ไปถังขยะแล้ว'); } }
     ]);
   },
   trashMenu(x, anchor) {
     menu(anchor, [
-      { icon: 'restore', label: 'กู้คืน', run: () => { x.trashed = false; if (x.folder && (!Store.get(x.folder) || Store.get(x.folder).trashed)) x.folder = null; Store.put(x); toast('กู้คืนแล้ว'); } },
+      { icon: 'restore', label: 'กู้คืน', run: () => { this.restore([x]); toast('กู้คืนแล้ว'); } },
       { icon: 'trash', label: 'ลบถาวร', danger: true, run: async () => { if (await confirmBox('ลบถาวร', `ลบ “${esc(x.name)}” ถาวร? จะถูกลบออกจาก Google Sheets ด้วยและกู้คืนไม่ได้`, 'ลบถาวร', true)) { x.kind === 'doc' ? await this.purgeDocs([x]) : await Store.purge([x.id]); toast('ลบถาวรแล้ว'); } } }
     ]);
   },
@@ -4901,8 +5143,8 @@ const Lib = {
     // ลบ asset ที่ไม่มีสมุดอื่นใช้อยู่
     const ids = docs.map(d => d.id), dead = new Set();
     for (const d of docs) (d.assets || []).forEach(a => dead.add(a));
-    for (const o of Store.docs()) if (!ids.includes(o.id)) (o.assets || []).forEach(a => dead.delete(a));
-    for (const a of dead) await IDB.del('assets', a).catch(() => {});
+    for (const o of Store.docs()) if (!ids.includes(o.id)) { (o.assets || []).forEach(a => dead.delete(a)); if (o.cover && o.cover.img) dead.delete(o.cover.img); }
+    const pc = Store.settings.profile && Store.settings.profile.card; if (pc && pc.photo) dead.delete(pc.photo);
     await Store.purge(ids.concat([...dead]));
   },
   async newFolder(parent = null) {
@@ -4930,14 +5172,14 @@ const Lib = {
   },
   moveDialog(items, onDone) {
     const list = h('div', { class: 'col', style: { gap: '4px' } });
-    const isDesc = (fid, anc) => { let p = Store.get(fid); while (p) { if (p.id === anc) return true; p = p.parent && Store.get(p.parent); } return false; };
-    const opts = [[null, '🏠 คลังหลัก (ไม่อยู่ในโฟลเดอร์)']].concat(Store.folders().filter(f => !f.trashed && !items.some(it => it.kind === 'folder' && (it.id === f.id || isDesc(f.id, it.id)))).map(f => [f.id, (f.icon || '📁') + ' ' + f.name]));
+    const ix = this.idx(), opts = [[null, '🏠 คลังหลัก (ไม่อยู่ในโฟลเดอร์)', 0]];
+    ix.tree((f, d) => { if (!ix.path(f.id).some(a => items.includes(a))) opts.push([f.id, (f.icon || '📁') + ' ' + f.name, d]); });   // ย้ายเข้าโฟลเดอร์ย่อยของตัวเองไม่ได้
     let md;
-    opts.forEach(([id, n]) => list.append(h('div', { class: 'menu-item', tabindex: '0', onclick: () => { items.forEach(it => { if (it.kind === 'folder') it.parent = id; else it.folder = id; Store.put(it, { quiet: true }); }); Bus.emit('items', {}); md.close(); toast(items.length > 1 ? `ย้าย ${items.length} รายการแล้ว` : 'ย้ายแล้ว'); onDone && onDone(); } }, n)));
+    opts.forEach(([id, n, d]) => list.append(h('div', { class: 'menu-item', role: 'button', tabindex: '0', style: { paddingLeft: 12 + d * 20 + 'px' }, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }, onclick: () => { items.forEach(it => { if (it.kind === 'folder') it.parent = id; else it.folder = id; Store.put(it, { quiet: true }); }); Bus.emit('items', {}); md.close(); toast(items.length > 1 ? `ย้าย ${items.length} รายการแล้ว` : 'ย้ายแล้ว'); onDone && onDone(); } }, n)));
     md = modal({ title: 'ย้ายไปที่…', icon: 'folder', body: list });
   },
   nudge(item, dir) {
-    const sibs = this.sorted(item.kind === 'folder' ? Store.folders().filter(f => !f.trashed && (f.parent || null) === (item.parent || null)) : this.liveDocs().filter(d => (d.folder || null) === (item.folder || null)));
+    const ix = this.idx(), all = item.kind === 'folder' ? ix.folders : ix.docs, of = item.kind === 'folder' ? 'subs' : 'inside', home = [null].concat(ix.folders.map(f => f.id)).find(id => ix[of](id).includes(item)), sibs = all.includes(item) ? this.sorted(ix[of](home ?? null)) : [];
     if (Store.settings.sort !== 'manual') Store.saveSettings({ sort: 'manual' });
     sibs.forEach((s, i) => { if (s.order !== i) { s.order = i; Store.put(s, { quiet: true }); } });
     const i = sibs.indexOf(item), j = i + dir; if (j < 0 || j >= sibs.length) return;
@@ -4954,7 +5196,7 @@ const Lib = {
 const Reorder = {
   attach(grid, parent) {
     grid.addEventListener('pointerdown', e => {
-      const card = e.target.closest('.card'); if (!card || e.button > 0 || e.target.closest('button') || Lib.sel) return;
+      const card = e.target.closest('.card'); if (!card || e.button > 0 || e.target.closest('button') || Lib.sel) return; Lib.flush();
       const sx = e.clientX, sy = e.clientY, isTouch = e.pointerType !== 'mouse'; let started = false, timer, ghost, marker, target = null, into = null;
       card._dragged = false;
       const start = () => {
@@ -4986,12 +5228,12 @@ const Reorder = {
         const sideFolder = document.elementFromPoint(ev.clientX, ev.clientY); $$('.nav-item.drop').forEach(n => n.classList.remove('drop'));
         const nf = sideFolder && sideFolder.closest('[data-folder]'); if (nf && card.dataset.kind === 'doc') { nf.classList.add('drop'); into = nf; marker.style.display = 'none'; }
       };
-      const end = () => {
+      const end = ev => {
         clearTimeout(timer); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
         if (!started) return;
         card.classList.remove('dragging'); ghost && ghost.remove(); marker && marker.remove(); $$('.nav-item.drop').forEach(n => n.classList.remove('drop'));
         setTimeout(() => card._dragged = false, 50);
-        const item = Store.get(card.dataset.id);
+        const item = Store.get(card.dataset.id); if (!item || (ev && ev.type === 'pointercancel')) return Lib.render();   // ระบบยกเลิกการลากเอง → คืนที่เดิม ไม่วางมั่ว
         if (into) { const fid = into.dataset.id || into.dataset.folder; item.folder = fid; Store.put(item); toast('ย้ายเข้าโฟลเดอร์ “' + (Store.get(fid) || {}).name + '” แล้ว'); return; }
         if (!target || target.el.dataset.kind !== card.dataset.kind) return Lib.render();
         const kind = card.dataset.kind, ids = $$(`.card[data-kind="${kind}"]:not(.drag-ghost)`, grid).map(c => c.dataset.id).filter(id => id !== item.id);
@@ -5135,16 +5377,27 @@ function pickFile(accept, multiple = false) {
 /* =====================================================================
    Stroke geometry — compact point encoding + variable-width outlines
    ===================================================================== */
-const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', B64I = {}; [...B64].forEach((c, i) => B64I[c] = i);
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', B64I = {}; const B64D = new Uint8Array(128); [...B64].forEach((c, i) => { B64I[c] = i; B64D[c.charCodeAt(0)] = i; });
+/* รูปแบบเดิมทุกตัวอักษร (เปิดข้ามเวอร์ชันได้) แต่ใช้ตารางค้นหา → เข้ารหัส/ถอดรหัสเร็วขึ้นหลายเท่า */
 function encodePts(a, q = 4) {
   let s = '', px = 0, py = 0, pp = 0;
-  const vi = n => { n = n < 0 ? -n * 2 - 1 : n * 2; let o = ''; do { let b = n % 32; n = Math.floor(n / 32); if (n > 0) b += 32; o += B64[b]; } while (n > 0); return o; };
-  for (let i = 0; i < a.length; i += 3) { const x = Math.round(a[i] * q), y = Math.round(a[i + 1] * q), p = Math.round((a[i + 2] ?? .5) * 63); s += vi(x - px) + vi(y - py) + vi(p - pp); px = x; py = y; pp = p; }
+  const put = n => { n = n < 0 ? -n * 2 - 1 : n * 2; if (n < 32) s += B64[n]; else if (n < 1024) s += B64[32 + (n & 31)] + B64[n >> 5]; else { while (n > 31) { s += B64[32 + n % 32]; n = Math.floor(n / 32); } s += B64[n]; } };
+  for (let i = 0; i < a.length; i += 3) {
+    let x = Math.round(a[i] * q), y = Math.round(a[i + 1] * q), p = Math.round((a[i + 2] ?? .5) * 63);
+    if (!isFinite(x)) x = px; if (!isFinite(y)) y = py; if (!isFinite(p)) p = pp;
+    put(x - px); put(y - py); put(p - pp); px = x; py = y; pp = p;
+  }
   return s;
 }
 function decodePts(s, q = 4) {
-  const out = [], acc = [0, 0, 0]; let i = 0, k = 0;
-  while (i < s.length) { let n = 0, mul = 1, b; do { b = B64I[s[i++]]; n += (b % 32) * mul; mul *= 32; } while (b >= 32 && i <= s.length); const v = n % 2 ? -(n + 1) / 2 : n / 2; acc[k] += v; out.push(k === 2 ? acc[2] / 63 : acc[k] / q); k = (k + 1) % 3; }
+  const out = [], N = s.length; let i = 0, x = 0, y = 0, p = 0;
+  while (i < N) {
+    let n = 0, sh = 0, b;
+    do { b = B64D[s.charCodeAt(i++)]; n += sh < 25 ? (b & 31) << sh : (b & 31) * 2 ** sh; sh += 5; } while (b > 31 && i < N); x += n % 2 ? -(n + 1) / 2 : n / 2;
+    n = sh = 0; do { b = B64D[s.charCodeAt(i++)]; n += sh < 25 ? (b & 31) << sh : (b & 31) * 2 ** sh; sh += 5; } while (b > 31 && i < N); y += n % 2 ? -(n + 1) / 2 : n / 2;
+    n = sh = 0; do { b = B64D[s.charCodeAt(i++)]; n += sh < 25 ? (b & 31) << sh : (b & 31) * 2 ** sh; sh += 5; } while (b > 31 && i < N); p += n % 2 ? -(n + 1) / 2 : n / 2;
+    out.push(x / q, y / q, p / 63);
+  }
   return out;
 }
 const PEN_TYPES = [
@@ -5252,8 +5505,18 @@ function drawStroke(ctx, s, alphaMul = 1) {
   }
   ctx.globalAlpha = 1;
 }
-function serStroke(s) { const o = { id: s.id, t: s.t, c: s.c, w: +s.w.toFixed(2), q: 16, P: encodePts(s.pts, 16) }; ['pen', 'a', 'fill', 'fa', 'closed', 'dash', 'flat', 'g'].forEach(k => { if (s[k] != null && s[k] !== false) o[k] = s[k]; }); return o; }
-function deStroke(o) { const s = Object.assign({}, o); s.pts = o.P ? decodePts(o.P, o.q || 4) : (o.pts || []); delete s.P; delete s.q; return s; }
+/* เส้นที่เขียนเสร็จแล้วไม่เปลี่ยนอีก → จำรหัสจุดไว้ (_e) บันทึกครั้งต่อไปไม่ต้องเข้ารหัสใหม่ทั้งเล่ม */
+function encOf(s) { const e = s._e; if (e && e.r === s.pts && e.n === s.pts.length) return e.P; const P = encodePts(s.pts, 16); s._e = { r: s.pts, n: s.pts.length, P }; return P; }
+/* เส้นแบบเร็ว (ลากผ่านหน้าใหม่ • ภาพย่อหน้า) — หน้าตาใกล้เคียงเส้นจริง ไม่ต้องสร้างขอบเส้นละเอียด */
+function quickStroke(ctx, s) {
+  const p = s.pts, n = p.length; if (n < 3) return;
+  ctx.globalAlpha = s.t === 'pencil' ? 0.8 : s.a ?? 1; ctx.strokeStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (let i = 3; i < n; i += 3) ctx.lineTo(p[i], p[i + 1]); if (n === 3) ctx.lineTo(p[0] + 0.01, p[1]);
+  ctx.stroke(); ctx.globalAlpha = 1;
+}
+const isVarW = s => !(s.t === 'shape' || s.t === 'hl' || !VARW[s.t === 'pencil' ? 'pencil' : s.pen]);
+function serStroke(s) { const o = { id: s.id, t: s.t, c: s.c, w: +s.w.toFixed(2), q: 16, P: encOf(s) }; ['pen', 'a', 'fill', 'fa', 'closed', 'dash', 'flat', 'g'].forEach(k => { if (s[k] != null && s[k] !== false) o[k] = s[k]; }); return o; }
+function deStroke(o) { const s = Object.assign({}, o); s.pts = o.P ? decodePts(o.P, o.q || 4) : (o.pts || []); if (o.P && o.q === 16) s._e = { r: s.pts, n: s.pts.length, P: o.P }; delete s.P; delete s.q; return s; }
 function bbHit(bb, x0, y0, x1, y1) { return bb[2] >= x0 && bb[0] <= x1 && bb[3] >= y0 && bb[1] <= y1; }
 function distToSeg(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; let t = l ? ((px - ax) * dx + (py - ay) * dy) / l : 0; t = clamp(t, 0, 1); return Math.hypot(px - ax - t * dx, py - ay - t * dy); }
 function strokeHits(s, x, y, r) {
@@ -5416,7 +5679,7 @@ const SEL_MODES = [['rect', 'สี่เหลี่ยม', '<rect x="4" y="5"
 const SIZES = { pen: [1.2, 2.2, 3.6, 6], pencil: [1.2, 2.2, 3.4], hl: [10, 18, 28], eraser: [10, 22, 44, 80], shape: [1.5, 2.5, 4.5], tape: [] };
 const Editor = {
   doc: null, data: null, L: [], view: { x: 0, y: 0, z: 1 }, W: 0, H: 0, dpr: 1, tool: 'pen', T: null,
-  undo: [], redo: [], dirty: false, ptrs: new Map(), act: null, pinch: null, hidden: new Set(), sel: null, imgs: new Map(), objEls: new Map(), revealed: new Set(), editing: null,
+  undo: [], redo: [], dirty: false, _hot: new Set(), ptrs: new Map(), act: null, pinch: null, hidden: new Set(), sel: null, imgs: new Map(), objEls: new Map(), revealed: new Set(), editing: null,
   init() {
     this.stage = $('#stage'); this.bgC = $('#bgC'); this.inkC = $('#inkC'); this.liveC = $('#liveC'); this.world = $('#world'); this.worldTop = $('#worldTop'); this.ui = $('#ui');
     this.bgX = this.bgC.getContext('2d'); this.inkX = this.inkC.getContext('2d'); this.liveX = this.liveC.getContext('2d', { desynchronized: true });
@@ -5451,7 +5714,7 @@ const Editor = {
     $('#edRecenter').onclick = () => this.recenter();
     $('#pgAdd').onclick = () => Pages.add();
     $('#pgInd').onclick = () => Pages.toggle(true);
-    Bus.on('remoteContent', m => { Tabs.drop(m.id); if (this.doc && this.doc.id === m.id) { if (!this.dirty && !this.act && !this.editing) this.reload(); else toast('มีการแก้ไขจากอุปกรณ์อื่น — จะบันทึกของคุณเป็นเวอร์ชันล่าสุด'); } });
+    Bus.on('remoteContent', m => { Tabs.drop(m.id); if (this.doc && this.doc.id === m.id) { if (!this.dirty && !this.act && !this.editing) this.reload(); else if (!this.dirty) this._stale = true; else toast('มีการแก้ไขจากอุปกรณ์อื่น — จะบันทึกของคุณเป็นเวอร์ชันล่าสุด'); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.doc) this.save(); });
     window.addEventListener('pagehide', () => { if (this.doc) this.save(); });
     this.buildTools(); this.initExtras();
@@ -5473,7 +5736,7 @@ const Editor = {
     } catch (e) { ld.remove(); toast('เปิดสมุดไม่ได้: ' + e.message, 'err'); this.doc = null; return Lib.show(); }
     this.isWB = !!this.data.wb; this.stage.classList.toggle('wb', this.isWB); this.world.classList.toggle('wb', this.isWB);
     this.stopFlip(); this.undo = keep ? keep.undo : []; this.redo = keep ? keep.redo : []; this.dirty = false; this.sel = null; this.hidden.clear(); this.revealed = new Set(keep ? keep.revealed : []); Rulers.reset(); this.worldTop.innerHTML = ''; this.ui.innerHTML = ''; this.ui.classList.remove('r-dim');
-    const pos = JSON.parse(localStorage.getItem('lumi.pos.' + id) || 'null');
+    let pos = LS.get('lumi.pos.' + id); if (pos && ![pos.x, pos.y, pos.z].every(Number.isFinite)) pos = null;
     this.vm = this.isWB ? 'one' : (localStorage.getItem('lumi.vm.' + id) || 'one'); this.bookSp = pos && pos.sp || 0;
     this.layout(); this.resizeCanvases(); this._stTop = this.stage.getBoundingClientRect().top; this.paintViewBtn(); ToolDock.place();
     if (this.spreads) this.view = this.bookHome();
@@ -5482,14 +5745,17 @@ const Editor = {
     this.buildObjs(); this.applyView(); this.render(); this.updUndo(); this.setTool(this.autoBack || this.tool);
     try { Rulers.restore(); } catch (e) { console.error(e); }
     ld.remove();
-    const op = JSON.parse(localStorage.getItem('lumi.opened.' + Auth.session.user) || '{}'); op[id] = now(); localStorage.setItem('lumi.opened.' + Auth.session.user, JSON.stringify(op)); meta.openedAt = op[id];
+    const ok = 'lumi.opened.' + Auth.session.user, op = LS.get(ok, {}); op[id] = now(); LS.set(ok, op); meta.openedAt = op[id];
     const ids = []; this.data.pages.forEach(p => { if (p.bg) ids.push(p.bg); p.objs.forEach(o => o.asset && ids.push(o.asset)); });
-    if (ids.length) Store.prefetchAssets(ids).then(() => { ids.forEach(a => this.ensureImg(a)); this.refreshImgs(); }).catch(e => toast('โหลดรูปบางส่วนไม่สำเร็จ: ' + e.message, 'err'));
+    if (ids.length) Store.prefetchAssets(ids).then(() => { if (this.doc === meta) this.refreshImgs(); }).catch(e => toast('โหลดรูปบางส่วนไม่สำเร็จ: ' + e.message, 'err'));
     setTimeout(() => { this.stage.focus({ preventScroll: true }); this.positionSubbar(); }, 50);
   },
   async reload() { Rulers.persist(); Rulers.reset(); const v = { ...this.view }; const id = this.doc.id; this.doc = null; await this.open(id); this.view = v; this.applyView(); this.render(); },
-  hydrate(raw) { const d = JSON.parse(JSON.stringify(raw)); d.pages = (d.pages || []).map(p => Object.assign(p, { strokes: (p.strokes || []).map(deStroke), objs: p.objs || [] })); if (!d.pages.length) d.pages.push(d.wb ? { id: uid('p'), w: 0, h: 0, strokes: [], objs: [] } : newPage()); return d; },
-  serialize() { return { v: 1, wb: this.data.wb || undefined, bg: this.data.bg, pages: this.data.pages.map(p => { const o = Object.assign({}, p, { strokes: p.strokes.map(serStroke), objs: p.objs.map(x => Object.assign({}, x)) }); return o; }) }; },
+  hydrate(raw) { const d = Object.assign({}, raw, raw.bg ? { bg: Object.assign({}, raw.bg) } : null); d.pages = (d.pages || []).filter(Boolean).map(p => Object.assign({}, p, { strokes: (p.strokes || []).map(deStroke), objs: JSON.parse(JSON.stringify(p.objs || [])) })); if (!d.pages.length) d.pages.push(d.wb ? { id: uid('p'), w: 0, h: 0, strokes: [], objs: [] } : newPage()); return d; },
+  serialize() {
+    const ed = this.editing, objs = L => L.filter(x => !(ed && ed.isNew && x === ed.o && !x.note && !htmlToText(x.html).trim())).map(x => ed && x === ed.o ? Object.assign({}, x, { html: sanitizeHTML(x.html) }) : Object.assign({}, x));
+    return { v: 1, wb: this.data.wb || undefined, bg: this.data.bg, pages: this.data.pages.map(p => Object.assign({}, p, { strokes: p.strokes.map(serStroke), objs: objs(p.objs) })) };
+  },
   markDirty() { this.dirty = true; this.saveSoon(); },
   saveSoon: debounce(() => Editor.save(), 1200),
   async save() {
@@ -5497,15 +5763,23 @@ const Editor = {
     const texts = [], assets = new Set();
     this.data.pages.forEach(p => { if (p.txt) texts.push(p.txt); if (p.bg) assets.add(p.bg); p.objs.forEach(o => { if (o.type === 'text' && o.html) texts.push(htmlToText(o.html)); if (o.asset) assets.add(o.asset); }); });
     if (this.doc.cover && this.doc.cover.img) assets.add(this.doc.cover.img);
-    try { await Store.putContent(this.doc.id, this.serialize(), { pages: this.data.pages.length, text: texts.join(' ').replace(/\s+/g, ' ').slice(0, 3000), assets: [...assets] }); }
-    catch (e) { this.dirty = true; toast('บันทึกไม่สำเร็จ: ' + e.message, 'err'); }
+    const doc = this.doc, data = this.serialize(), patch = { pages: this.data.pages.length, text: texts.join(' ').replace(/\s+/g, ' ').slice(0, 3000), assets: [...assets] };
+    try { await Store.putContent(doc.id, data, patch); this._sf = 0; }
+    catch (e) {
+      console.warn('save', e); const n = this._sf = (this._sf || 0) + 1, rev = doc.contentRev; if (this.doc === doc) this.dirty = true;
+      if (n === 1 || n % 6 === 0) toast('บันทึกไม่สำเร็จ กำลังลองใหม่ให้อัตโนมัติ… (' + (e.message || e) + ')', 'err', 5000);
+      setTimeout(() => {                                                // ลองใหม่เอง — แม้ปิดสมุดไปแล้วงานก็ไม่หาย
+        if (this.doc === doc) return this.save();
+        if (Store.get(doc.id) === doc && doc.contentRev === rev) Store.putContent(doc.id, data, patch).then(() => { const s = Tabs.stash.get(doc.id); if (s) { s.dirty = false; s.rev = doc.contentRev || 0; } }).catch(er => toast('บันทึก “' + (doc.name || '') + '” ไม่สำเร็จ: ' + er.message, 'err', 6000));
+      }, Math.min(30000, 1500 * 2 ** Math.min(n, 5)));
+    }
   },
   async close(silent) {
     this.finishText(); this.clearSel(); Pages.hide();
     this.stopFlip();
-    if (this.doc) { localStorage.setItem('lumi.pos.' + this.doc.id, JSON.stringify(Object.assign({}, this.view, this.spreads ? { sp: this.bookSp } : {}))); Rulers.persist(); await this.save(); Tabs.keep(this); }
+    if (this.doc) { LS.set('lumi.pos.' + this.doc.id, Object.assign({}, this.view, this.spreads ? { sp: this.bookSp } : {})); Rulers.persist(); await this.save(); Tabs.keep(this); }
     Rulers.reset(); this.ui.classList.remove('r-dim');
-    this.doc = null; this.data = null; this.world.innerHTML = ''; this.worldTop.innerHTML = ''; this.ui.innerHTML = ''; this.objEls.clear();
+    this.doc = null; this.data = null; this.world.innerHTML = ''; this.worldTop.innerHTML = ''; this.ui.innerHTML = ''; this.objEls.clear(); this.imgs.clear(); this._hot.clear();
     if (!silent) { sessionStorage.removeItem('lumi.lastDoc'); Lib.show(); Sync.schedule(300); }
   },
   paintFav() { const b = $('#edFav'); b.innerHTML = icon('star'); b.classList.toggle('on', !!this.doc.fav); },
@@ -5625,12 +5899,29 @@ const Editor = {
     this.renderBg(); this.renderInk();
     this.bgC.style.transform = ''; this.inkC.style.transform = '';
     this.last = { ...this.view }; this.slow = performance.now() - t0 > 20;
+    if (!this.gesture && !this.isWB && this.L.length > 1) this.warmSoon();
+  },
+  /* หยุดเลื่อนแล้ว: เตรียมหน้าข้าง ๆ ไว้ล่วงหน้าทีละนิดตอนเครื่องว่าง (พลิกหน้าไม่กระตุก) + คืนหน่วยความจำของหน้าที่อยู่ไกล (สมุดหลายร้อยหน้าไม่ทำให้ iPad เด้ง) */
+  warmSoon: debounce(() => Editor.warm(), 180),
+  warm() {
+    const doc = this.data; if (!doc || this.isWB || !this.L.length) return;
+    const i = this.curL().i, near = Math.max(2, this.cols * 2), far = near * 3 + 2, dist = L => Math.abs(L.i - i);
+    for (const L of this.L) if (dist(L) > far && this._hot.has(L.p)) { L.p.strokes.forEach(s => { s._p = null; }); this._hot.delete(L.p); }
+    if (this.imgs.size > far * 2) { const keep = new Set(this.L.filter(L => dist(L) <= far).map(L => L.p.bg)); for (const id of [...this.imgs.keys()]) if (!keep.has(id)) this.imgs.delete(id); }
+    const q = []; this.L.filter(L => dist(L) <= near).sort((a, b) => dist(a) - dist(b)).forEach(L => { if (L.p.bg) this.ensureImg(L.p.bg); this._hot.add(L.p); for (const s of L.p.strokes) if (!s._p) q.push(s); });
+    if (!q.length) return; const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 900 }) : f => setTimeout(f, 24); let k = 0;
+    const run = () => {
+      if (this.data !== doc) return; if (this.act || this.gesture) return this.warmSoon();
+      const t0 = performance.now(); while (k < q.length && performance.now() - t0 < 6) { if (!q[k]._p) buildStroke(q[k]); k++; }
+      if (k < q.length) idle(run);
+    };
+    idle(run);
   },
   pageScreen(L) { const { x, y, z } = this.view; return [x + L.x * z, y + L.y * z]; },
   visibleL() { const { x, y, z } = this.view; if (this.isWB) return this.L; if (this.spreads) return this.pageLs(); return this.L.filter(L => { const sy = y + L.y * z, sx = x + L.x * z; return sy < this.H && sy + L.p.h * z > 0 && sx < this.W && sx + L.p.w * z > 0; }); },
   ensureImg(id) {
     if (!id || this.imgs.has(id)) return this.imgs.get(id);
-    this.imgs.set(id, null); Store.image(id).then(img => { if (img) { this.imgs.set(id, img); this.requestRender(); } else this.imgs.delete(id); });
+    this.imgs.set(id, null); Store.image(id).then(img => { if (!this.imgs.has(id)) return; if (img) { this.imgs.set(id, img); if (this.data && this.visibleL().some(L => L.p.bg === id)) this.requestRender(); } else setTimeout(() => this.imgs.delete(id), 4000); });
     return null;
   },
   renderBg() {
@@ -5670,8 +5961,13 @@ const Editor = {
     const d = this.dpr, { z } = this.view, [sx, sy] = this.pageScreen(L), p = L.p;
     c.setTransform(d * z, 0, 0, d * z, d * sx, d * sy);
     if (!this.isWB) { c.save(); c.beginPath(); c.rect(0, 0, p.w, p.h); c.clip(); }
-    const vx0 = -sx / z, vy0 = -sy / z, vx1 = (this.W - sx) / z, vy1 = (this.H - sy) / z;
-    for (const s of only || p.strokes) { if (this.hidden.has(s.id)) continue; if (!s.bb) buildStroke(s); if (bbHit(s.bb, vx0, vy0, vx1, vy1)) drawStroke(c, s); }
+    const vx0 = -sx / z, vy0 = -sy / z, vx1 = (this.W - sx) / z, vy1 = (this.H - sy) / z, t0 = performance.now();
+    if (!only) this._hot.add(p);
+    for (const s of only || p.strokes) {
+      if (this.hidden.has(s.id)) continue; if (!s.bb) strokeBB(s); if (!bbHit(s.bb, vx0, vy0, vx1, vy1)) continue;
+      /* กำลังปัดผ่านหน้าที่ยังไม่เคยวาด → วาดแบบเร็วก่อน พอหยุดนิ้วค่อยวาดคมจริง (ไม่กระตุก) */
+      if (!s._p && this.gesture && !only && isVarW(s) && performance.now() - t0 > 5) quickStroke(c, s); else drawStroke(c, s);
+    }
     if (!this.isWB) c.restore();
   },
   liveTransform(L) { const d = this.dpr, { z } = this.view, [sx, sy] = this.pageScreen(L); this.liveX.setTransform(d * z, 0, 0, d * z, d * sx, d * sy); },
@@ -5927,7 +6223,7 @@ const Editor = {
     const T = this.T[tool], s = { id: uid('s'), t: tool, c: T.c, w: T.w, pts: [] };
     if (tool === 'pen') s.pen = T.type; if (tool === 'hl') s.a = 0.38;
     const snap = Rulers.pick(wx, wy), sm = clamp(Store.settings.smoothing ?? .55, 0, .9), k = 1 - sm * 0.72;
-    const incremental = tool === 'pen' && VARW[s.pen];
+    const incremental = (tool === 'pen' || tool === 'pencil') && isVarW(s);
     let lx = null, ly = null, lp = 0.5, drawnTo = 0, holdT = null, recog = null, raf = 0, liveP = null;
     const self = this, minD = 0.45 / this.view.z;
     const push = (ev, final) => {
@@ -5945,7 +6241,7 @@ const Editor = {
       const c = this.liveX; this.liveTransform(L);
       if (!this.isWB) { c.save(); c.beginPath(); c.rect(0, 0, L.p.w, L.p.h); c.clip(); }
       /* 2.10 — คมที่สุดตอนเขียน: ต่อเส้นลงใน Path2D เดียวแล้วเติมสีทั้งเส้นใหม่ทุกเฟรม (เดิมเติมทีละท่อน ขอบซ้อนกันจนแตก/หนา) */
-      if (incremental) { const n = s.pts.length / 3; if (n > drawnTo) { liveP = capsulePath(s, Math.max(0, drawnTo - 1), liveP || new Path2D()); drawnTo = n; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.liveC.width, this.liveC.height); c.restore(); c.fillStyle = s.c; c.fill(liveP); } }
+      if (incremental) { const n = s.pts.length / 3; if (n > drawnTo) { liveP = capsulePath(s, Math.max(0, drawnTo - 1), liveP || new Path2D()); drawnTo = n; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.liveC.width, this.liveC.height); c.restore(); c.fillStyle = tool === 'pencil' ? pencilPattern(c, s.c) : s.pen === 'glitter' ? glitterPattern(c, s.c) : s.c; if (tool === 'pencil') c.globalAlpha = 0.92; c.fill(liveP); c.globalAlpha = 1; } }
       else { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.liveC.width, this.liveC.height); this.liveTransform(L); if (!this.isWB) { c.beginPath(); c.rect(0, 0, L.p.w, L.p.h); c.clip(); } const t = Object.assign({}, s, { _p: null }); if (tool === 'hl' && T.straight && s.pts.length > 6 && this.isStraightish(s.pts)) t.pts = this.straighten(s.pts); drawStroke(c, buildStroke(t)); }
       if (!this.isWB) c.restore();
     };
@@ -6135,7 +6431,7 @@ const Editor = {
     if (mod && k === 'x' && this.sel) { e.preventDefault(); Sel.copy(); Sel.remove(); return; }
     if (mod && k === 'd' && this.sel) { e.preventDefault(); Sel.duplicate(); return; }
     if (mod && k === 'a') { e.preventDefault(); Sel.selectAll(); return; }
-    if (mod && k === 's') { e.preventDefault(); this.save(); Sync.run(); toast('บันทึกแล้ว'); return; }
+    if (mod && k === 's') { e.preventDefault(); this.save().then(() => { if (this.dirty) return; Sync.run(); toast('บันทึกแล้ว'); }); return; }
     if (mod) return;
     if ((e.key === 'Delete' || e.key === 'Backspace') && this.sel) { e.preventDefault(); Sel.remove(); return; }
     const ar = Rulers.active;
@@ -6164,8 +6460,8 @@ const Editor = {
     const items = Array.from(e.clipboardData ? e.clipboardData.items : []);
     const img = items.find(i => i.type.startsWith('image/'));
     if (img) { e.preventDefault(); return this.insertImages([img.getAsFile()]); }
-    if (Sel.clip) { e.preventDefault(); return Sel.paste(); }
     const txt = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (Sel.isOwn(txt)) { e.preventDefault(); return Sel.paste(); }
     if (txt) { e.preventDefault(); const L = this.curL(), [wx, wy] = this.toWorld(this.W / 2, this.H / 3); this.addText(L, wx - L.x - 150, wy - L.y, esc(txt).replace(/\n/g, '<br>')); }
   }
 };
@@ -6225,10 +6521,10 @@ Object.assign(Editor, {
   objEl(o) {
     let el;
     if (o.type === 'img') {
-      el = h('div', { class: 'obj img' }); const im = h('img', { alt: '', draggable: 'false' });
+      el = h('div', { class: 'obj img' }); const im = h('img', { alt: '', draggable: 'false', decoding: 'async' });
       if (o.crop) { el.style.overflow = 'hidden'; Object.assign(im.style, { position: 'absolute', width: 100 / o.crop.w + '%', height: 100 / o.crop.h + '%', left: -o.crop.x / o.crop.w * 100 + '%', top: -o.crop.y / o.crop.h * 100 + '%', maxWidth: 'none' }); }
       el.append(im);
-      const d = Store.assetCache.get(o.asset); if (d) im.src = d; else { el.style.background = 'repeating-linear-gradient(45deg,#eef2f8 0 10px,#e3e8f0 10px 20px)'; Store.getAsset(o.asset).then(v => { if (v) { im.src = v; el.style.background = ''; } }); }
+      const d = Store.assetCache.get(o.asset); if (d) im.src = d; else { el.style.background = 'repeating-linear-gradient(45deg,#eef2f8 0 10px,#e3e8f0 10px 20px)'; Store.getAsset(o.asset).then(v => { if (v) { im.src = v; el.style.background = ''; } }).catch(() => { }); }
       if (o.op != null) el.style.opacity = o.op;
     } else if (o.type === 'text') {
       el = h('div', { class: 'obj text' + (o.bg ? ' sticky' : '') + (o.note ? ' note' : '') + (o.lh ? ' lhfix' : ''), html: sanitizeHTML(o.html) });
@@ -6325,12 +6621,13 @@ Object.assign(Editor, {
     const work = Object.assign({}, o), arr = L.p.objs.slice(); arr[idx] = work; L.p.objs = arr; el._o = work;
     this.editing = { L, o: work, el, orig: o, isNew }; o = work;
     el.classList.add('editing'); el.contentEditable = 'true'; el.spellcheck = false;
-    el.oninput = () => { o.html = el.innerHTML; o.h = el.offsetHeight; this.positionUI(); };
+    el.oninput = () => { o.html = el.innerHTML; o.h = el.offsetHeight; this.markDirty(); this.positionUI(); };   // บันทึกอัตโนมัติระหว่างพิมพ์ — ปิดแอพกะทันหันข้อความไม่หาย
     setTimeout(() => { el.focus({ preventScroll: true }); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }, 30);
     TextBar.show(); this.positionUI();
   },
   finishText() {
     const ed = this.editing; if (!ed) return; this.editing = null; TextBar.hide();
+    if (this._stale) { this._stale = false; setTimeout(() => { if (this.doc && !this.dirty && !this.act && !this.editing) this.reload(); }, 60); }   // มีของใหม่จากเครื่องอื่นเข้ามาระหว่างเปิดกล่องข้อความ
     const { L, o, el, orig } = ed; el.contentEditable = 'false'; el.classList.remove('editing'); el.oninput = null;
     o.html = sanitizeHTML(el.innerHTML).replace(/^(<br>)+$/, ''); o.h = el.offsetHeight;
     const empty = !htmlToText(o.html).trim();
@@ -6339,7 +6636,7 @@ Object.assign(Editor, {
     const nu = Object.assign({}, o); const objs = L.p.objs.slice(); objs[idx] = nu;
     if (ed.isNew) { const op = this.undo[this.undo.length - 1]; if (op && op.ch && op.ch[0].pid === L.p.id) { op.ch[0].a.o = objs; L.p.objs = objs; this.syncObjs(L); this.markDirty(); return; } }
     const prev = L.p.objs.slice(); prev[idx] = orig; L.p.objs = prev;
-    if (JSON.stringify(orig) !== JSON.stringify(nu)) this.commit(L, { o: objs }); else { L.p.objs = objs; this.syncObjs(L); }
+    if (JSON.stringify(orig) !== JSON.stringify(nu)) { this._stale = false; this.commit(L, { o: objs }); } else { L.p.objs = objs; this.syncObjs(L); }
   },
   /* ---------------- selection API ---------------- */
   select(L, sIds, oIds) { this.finishText(); this.sel = { L, s: new Set(sIds), o: new Set(oIds) }; if (!this.sel.s.size && !this.sel.o.size) this.sel = null; this.positionUI(); },
@@ -6413,7 +6710,7 @@ const ColorPop = {
    Selection — lasso / marquee / tap; move, scale, rotate, recolor…
    ===================================================================== */
 const Sel = {
-  clip: null, box: null, bar: null, key: '', M: null,
+  clip: null, clipText: null, box: null, bar: null, key: '', M: null,
   items() { const { L, s, o } = Editor.sel; return { L, S: L.p.strokes.filter(x => s.has(x.id)), O: L.p.objs.filter(x => o.has(x.id)) }; },
   corners(o) { const hh = o.h || 30, cx = o.x + o.w / 2, cy = o.y + hh / 2, a = (o.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [cx + c * i * o.w / 2 - s * j * hh / 2, cy + s * i * o.w / 2 + c * j * hh / 2]); },
   bbox(S, O, M) {
@@ -6472,7 +6769,15 @@ const Sel = {
     Editor.commit(L, { s: L.p.strokes.concat(ns), o: L.p.objs.concat(no) }); Editor.render(); Editor.select(L, ns.map(s => s.id), no.map(o => o.id));
   },
   duplicate() { const { L, S, O } = this.items(); this.cloneTo(L, S, O, 24, 24); },
-  copy() { const { S, O } = this.items(); this.clip = { S: S.map(serStroke), O: O.map(o => Object.assign({}, o)) }; },
+  /* คัดลอก: เก็บของจริงไว้ในแอพ + ใส่ข้อความลงคลิปบอร์ดเครื่อง → ตอนวางรู้ว่าอันไหนใหม่กว่า (คัดลอกจากแอพอื่นมาก็วางได้ถูกอัน) */
+  copy() {
+    const { S, O } = this.items(); this.clip = { S: S.map(serStroke), O: O.map(o => Object.assign({}, o)) };
+    const txt = O.filter(o => o.type === 'text').map(o => htmlToText(o.html)).filter(Boolean).join('\n') || `Lumi Note • ${S.length + O.length} รายการ`; this.clipText = txt;
+    const on = e => { e.clipboardData.setData('text/plain', txt); e.preventDefault(); e.stopImmediatePropagation(); }; let ok = false;
+    document.addEventListener('copy', on, true); try { ok = document.execCommand('copy'); } catch (e) { } document.removeEventListener('copy', on, true);
+    if (!ok) (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).catch(() => { if (this.clipText === txt) this.clipText = null; });
+  },
+  isOwn(txt) { const n = s => String(s || '').replace(/\r/g, '').trim(); return !!this.clip && (this.clipText == null || !n(txt) || n(txt) === n(this.clipText)); },
   paste() {
     if (!this.clip) return toast('ยังไม่มีสิ่งที่คัดลอกไว้', 'err');
     const L = Editor.curL(), S = this.clip.S.map(deStroke).map(buildStroke), O = this.clip.O, b = this.bbox(S, O);
@@ -7050,7 +7355,7 @@ const Rulers = {
    Toolbar & contextual sub-toolbar
    ===================================================================== */
 Object.assign(Editor, {
-  saveTools() { localStorage.setItem('lumi.tools', JSON.stringify(this.T)); },
+  saveTools() { LS.set('lumi.tools', this.T); },
   buildTools() {
     const box = $('#edTools'); box.innerHTML = '';
     TOOL_DEFS.forEach(d => {
@@ -7095,9 +7400,13 @@ Object.assign(Editor, {
     const colors = (list, key) => {
       list.forEach((c, i) => {
         const s = h('div', { class: 'csw' + (T.c === c ? ' on' : ''), style: { background: c }, title: c + ' — กดค้าง/คลิกขวาเพื่อแก้สี' });
-        let lp; s.onpointerdown = () => { lp = setTimeout(() => { lp = 'x'; ColorPop.open(s, c, v => { T.c = v; this.saveTools(); this.paintTools(); }, { onSave: v => { const nv = normHex(v); if (!nv) return; const arr = Store.settings[key].slice(); arr[i] = nv; Store.saveSettings({ [key]: arr }); T.c = nv; this.saveTools(); this.renderSubbar(); this.paintTools(); } }); }, 520); };
-        s.onpointerup = () => { if (lp !== 'x') { clearTimeout(lp); T.c = c; this.saveTools(); this.paintTools(); $$('.csw', sb).forEach(x => x.classList.toggle('on', x === s)); } };
-        s.oncontextmenu = e => { e.preventDefault(); clearTimeout(lp); lp = 'x'; s.onpointerdown(); };
+        const edit = () => { clearTimeout(lp); lp = 'x'; ColorPop.open(s, c, v => { T.c = v; this.saveTools(); this.paintTools(); }, { onSave: v => { const nv = normHex(v); if (!nv) return; const arr = (Store.settings[key] || list).slice(); arr[i] = nv; Store.saveSettings({ [key]: arr }); T.c = nv; this.saveTools(); this.renderSubbar(); this.paintTools(); } }); };
+        let lp = null, x0 = 0, y0 = 0; const drop = () => { if (lp !== 'x') { clearTimeout(lp); lp = null; } };
+        s.onpointerdown = e => { if (e.button) return; clearTimeout(lp); x0 = e.clientX; y0 = e.clientY; lp = setTimeout(edit, 520); };
+        s.onpointermove = e => { if (lp && lp !== 'x' && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) drop(); };      // ปัดเลื่อนแถบสี ≠ กดค้าง
+        s.onpointercancel = s.onpointerleave = drop;
+        s.onpointerup = () => { if (lp && lp !== 'x') { drop(); T.c = c; this.saveTools(); this.paintTools(); $$('.csw', sb).forEach(x => x.classList.toggle('on', x === s)); } };
+        s.oncontextmenu = e => { e.preventDefault(); if (lp !== 'x' || !$('.pop')) edit(); };
         sb.append(s);
       });
       const plus = h('button', { class: 'ibtn sm', title: 'สีอื่น / ใส่รหัสสี', html: icon('palette', 'sm') });
@@ -7110,7 +7419,7 @@ Object.assign(Editor, {
     };
     switch (t) {
       case 'pen': PEN_TYPES.forEach(([id, n]) => sb.append(h('button', { class: 'pen-type' + (T.type === id ? ' on' : ''), onclick: () => { T.type = id; this.saveTools(); this.renderSubbar(); } }, n))); sep(); colors(st.penColors, 'penColors'); sep(); sizes(SIZES.pen, 0.5, 14, 0.1); break;
-      case 'pencil': colors(['#3d3d3d', '#6b4f3a', '#1f2a44', '#c0392b', '#2e7d32', '#1565c0', '#8e44ad', '#7f8c8d'], 'penColors'); sep(); sizes(SIZES.pencil, 0.5, 10, 0.1); hint('เอียงดินสอเพื่อแรเงา'); break;
+      case 'pencil': colors(st.pencilColors || ['#3d3d3d', '#6b4f3a', '#1f2a44', '#c0392b', '#2e7d32', '#1565c0', '#8e44ad', '#7f8c8d'], 'pencilColors'); sep(); sizes(SIZES.pencil, 0.5, 10, 0.1); hint('เอียงดินสอเพื่อแรเงา'); break;
       case 'hl': colors(st.hlColors, 'hlColors'); sep(); sizes(SIZES.hl, 4, 44, 1); sep(); sb.append(h('button', { class: 'pen-type' + (T.straight ? ' on' : ''), onclick: () => { T.straight = !T.straight; this.saveTools(); this.renderSubbar(); } }, '➖ เส้นตรงอัตโนมัติ')); break;
       case 'eraser': { const seg = h('div', { class: 'seg' }); [['stroke', 'ลบทั้งเส้น'], ['pixel', 'ลบบางส่วน'], ['hl', 'ลบเฉพาะไฮไลท์']].forEach(([m, n]) => seg.append(h('button', { class: T.mode === m ? 'on' : '', onclick: () => { T.mode = m; this.saveTools(); this.renderSubbar(); } }, n))); sb.append(seg); sep(); sizes(SIZES.eraser, 4, 120, 1); sep(); sb.append(h('button', { class: 'btn sm danger', onclick: () => this.clearPage() }, 'ล้างหน้านี้')); break; }
       case 'shape': {
@@ -7138,7 +7447,7 @@ Object.assign(Editor, {
         sb.append(h('button', { class: 'pen-type' + (st.lineSnap ? ' on' : ''), title: 'จัดตัวอักษรให้ตรงเส้นบรรทัดของกระดาษ', onclick: () => { Store.saveSettings({ lineSnap: !Store.settings.lineSnap }); this.renderSubbar(); } }, '≡ ตรงบรรทัด'));
         hint('แตะบนกระดาษเพื่อพิมพ์'); break;
       }
-      case 'tape': colors(['#a5d8ff', '#ffc9de', '#b2f2bb', '#ffec99', '#d0bfff', '#ffd8a8', '#ced4da'], 'penColors'); sep(); hint('ลากเพื่อปิดคำตอบ • แตะเทปเพื่อเปิด/ปิด'); sb.append(h('button', { class: 'btn sm', onclick: () => this.revealAll() }, 'เปิด/ปิดทั้งหมด')); break;
+      case 'tape': colors(st.tapeColors || ['#a5d8ff', '#ffc9de', '#b2f2bb', '#ffec99', '#d0bfff', '#ffd8a8', '#ced4da'], 'tapeColors'); sep(); hint('ลากเพื่อปิดคำตอบ • แตะเทปเพื่อเปิด/ปิด'); sb.append(h('button', { class: 'btn sm', onclick: () => this.revealAll() }, 'เปิด/ปิดทั้งหมด')); break;
       case 'lasso': case 'select': {
         /* 2.10 — รูปแบบการเลือก */
         const seg = h('div', { class: 'seg sel-modes', role: 'radiogroup', 'aria-label': 'รูปแบบการเลือก' });
@@ -7533,7 +7842,7 @@ const Tabs = {
   },
   /* ปุ่ม + : เลือกสมุดเล่มอื่นมาเปิดเป็นแท็บใหม่ */
   more() {
-    const op = JSON.parse(localStorage.getItem('lumi.opened.' + (Auth.session ? Auth.session.user : '')) || '{}');
+    const op = LS.get('lumi.opened.' + (Auth.session ? Auth.session.user : ''), {});
     const docs = Store.docs().filter(d => !d.trashed && !this.ids.includes(d.id)).sort((a, b) => (op[b.id] || b.updatedAt || 0) - (op[a.id] || a.updatedAt || 0)).slice(0, 9);
     const items = docs.map(d => ({ icon: d.type === 'whiteboard' ? 'board' : 'note', label: d.name || 'ไม่มีชื่อ', run: () => Editor.open(d.id) }));
     menu($('#edTabs .tb-add'), items.concat(items.length ? ['-'] : [], [{ icon: 'search', label: 'ค้นหาสมุดเล่มอื่น…', hint: '⌘K', run: () => Palette.open() }, { icon: 'home', label: 'กลับไปที่คลัง (แท็บยังเปิดอยู่)', run: () => Editor.close() }]), { alignRight: false });
@@ -7592,9 +7901,20 @@ function renderPageThumb(page, w, imgs) {
   const x = c.getContext('2d'); x.setTransform(s * d, 0, 0, s * d, 0, 0);
   drawPaper(x, page, s * d * 1.5, null, page.bg ? imgs.get(page.bg) : null);
   page.objs.forEach(o => { if (o.type === 'img' && imgs.get(o.asset)) { x.save(); x.translate(o.x + o.w / 2, o.y + o.h / 2); x.rotate((o.rot || 0) * Math.PI / 180); x.drawImage(imgs.get(o.asset), -o.w / 2, -o.h / 2, o.w, o.h); x.restore(); } else if (o.type === 'text') { x.fillStyle = o.bg || 'rgba(60,80,120,.18)'; const n = Math.max(1, Math.round((o.h || 30) / ((o.size || 18) * 1.5))); for (let i = 0; i < n; i++) x.fillRect(o.x + 4, o.y + 6 + i * (o.size || 18) * 1.5, o.w * (i === n - 1 ? 0.6 : 0.95), (o.size || 18) * 0.6); } else if (o.type === 'tape') { x.fillStyle = o.c; x.fillRect(o.x, o.y, o.w, o.h); } });
-  page.strokes.forEach(st => drawStroke(x, st));
+  const rough = s * d < 0.7; page.strokes.forEach(st => rough && isVarW(st) ? quickStroke(x, st) : drawStroke(x, st));
   return c;
 }
+/* ภาพย่อหน้า: จำไว้จนกว่าหน้านั้นจะเปลี่ยนจริง • รอรูปโหลดครบก่อนวาด (หน้า PDF ไม่ขึ้นเป็นกระดาษเปล่า) */
+const Thumbs = {
+  map: new WeakMap(),
+  key: p => [p.strokes, p.objs, p.bg, p.tpl, p.paper, p.lc, p.ls, p.gs, p.top, p.w, p.h],
+  get(p) { const t = this.map.get(p), k = this.key(p); return t && t.k.every((v, i) => v === k[i]) ? t.c : null; },
+  async make(p, w) {
+    const k = this.key(p), imgs = new Map(), ids = [...new Set([p.bg, ...p.objs.map(o => o.type === 'img' && o.asset)].filter(Boolean))]; let ok = true;
+    await Promise.all(ids.map(async id => { const im = await Store.image(id); if (im) imgs.set(id, im); else ok = false; }));
+    const c = renderPageThumb(p, w, imgs); if (ok) this.map.set(p, { k, c }); return c;
+  }
+};
 const Pages = {
   el: null,
   toggle(force) { if (this.el && !force) return this.hide(); this.show(); },
@@ -7615,16 +7935,17 @@ const Pages = {
     const self = Pages; if (!self.el || !Editor.data) return; const E = Editor, cur = E.curL();
     self.list.innerHTML = '';
     if (E.isWB) { self.list.append(h('div', { class: 'small muted', style: { padding: '8px' } }, 'ไวท์บอร์ดมีพื้นที่ไม่สิ้นสุด — ใช้สองนิ้วเลื่อนและซูม หรือกด 0 เพื่อดูทั้งหมด')); return; }
-    const io = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting && !en.target._done) { en.target._done = 1; const L = E.L[+en.target.dataset.i]; if (!L) return; [L.p.bg, ...L.p.objs.map(o => o.asset)].forEach(a => a && E.ensureImg(a)); en.target.querySelector('.ph-c').replaceWith(renderPageThumb(L.p, 150, E.imgs)); } }), { root: self.list });
+    const io = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting && !en.target._done) { en.target._done = 1; const L = E.L[+en.target.dataset.i], ph = en.target.querySelector('.ph-c'); if (L && ph) Thumbs.make(L.p, 150).then(c => { if (ph.isConnected) ph.replaceWith(c); }).catch(e => console.warn('thumb', e)); } }), { root: self.list, rootMargin: '240px 0px' });
     E.L.forEach((L, i) => {
       if (self.bm && !L.p.bm) return;
       const t = h('div', { class: 'pthumb' + (cur === L ? ' cur' : ''), 'data-i': i });
-      t.append(h('div', { class: 'ph-c', style: { width: '150px', height: Math.round(150 * L.p.h / L.p.w) + 'px', background: L.p.paper, borderRadius: '4px' } }), h('div', { class: 'pn' }, 'หน้า ' + (i + 1)));
+      const old = Thumbs.get(L.p);
+      t.append(old || h('div', { class: 'ph-c', style: { width: '150px', height: Math.round(150 * L.p.h / L.p.w) + 'px', background: L.p.paper, borderRadius: '4px' } }), h('div', { class: 'pn' }, 'หน้า ' + (i + 1)));
       if (L.p.bm) t.append(h('div', { class: 'bm', html: icon('bookmark') }));
       const more = h('button', { class: 'ibtn sm pmore', html: icon('moreV', 'sm') });
       more.onclick = e => { e.stopPropagation(); self.pageMenu(i, more); };
       t.append(more); t.onclick = () => { E.goPage(i); self.refresh(); };
-      self.list.append(t); io.observe(t);
+      self.list.append(t); if (!old) io.observe(t);
     });
     hydrateIcons(self.list);
     const c = $('.pthumb.cur', self.list); if (c) c.scrollIntoView({ block: 'nearest' });
@@ -7717,7 +8038,9 @@ const Importer = {
   },
   async pdf(f, pr) {
     const lib = await needLib('pdf'); const buf = await readAs(f, 'readAsArrayBuffer');
-    const pdf = await lib.getDocument({ data: buf }).promise, out = [];
+    let pdf; const out = [];
+    try { pdf = await lib.getDocument({ data: buf }).promise; }
+    catch (e) { throw new Error(e && e.name === 'PasswordException' ? 'ไฟล์ PDF นี้ใส่รหัสผ่านไว้ — ปลดรหัสก่อนแล้วนำเข้าใหม่' : e && e.name === 'InvalidPDFException' ? 'ไฟล์ PDF เสียหรือไม่สมบูรณ์' : (e && e.message) || 'เปิดไฟล์ PDF ไม่ได้'); }
     for (let i = 1; i <= pdf.numPages; i++) {
       pr.set((i - 1) / pdf.numPages * 0.9, `กำลังแปลงหน้า ${i} / ${pdf.numPages}`);
       const pg = await pdf.getPage(i), vp1 = pg.getViewport({ scale: 1 }), land = vp1.width > vp1.height;
@@ -7731,6 +8054,7 @@ const Importer = {
       out.push({ id: uid('p'), w: W, h: H, tpl: 'blank', paper: '#ffffff', bg, txt });
       c.width = c.height = 0; pg.cleanup && pg.cleanup();
     }
+    try { await pdf.destroy(); } catch (e) { }                           // คืนหน่วยความจำของตัวอ่าน PDF
     return out;
   },
   async images(files, pr) {
@@ -7890,7 +8214,7 @@ async function svgImage(svg) { const src = 'data:image/svg+xml;charset=utf-8,' +
 async function rasterPage(page, scale, opts = {}) {
   const off = opts.off || [0, 0], W = opts.w || page.w, H = opts.h || page.h;
   const c = document.createElement('canvas'); c.width = Math.round(W * scale); c.height = Math.round(H * scale);
-  const x = c.getContext('2d'); x.setTransform(scale, 0, 0, scale, 0, 0);
+  const x = c.getContext('2d'); if (!x) throw new Error('หน่วยความจำไม่พอสำหรับสร้างภาพ'); x.setTransform(scale, 0, 0, scale, 0, 0);
   const bg = page.bg ? await Store.image(page.bg) : null;
   if (opts.wbBg) { x.fillStyle = opts.wbBg; x.fillRect(0, 0, W, H); } else drawPaper(x, page, scale * 1.4, null, bg);
   x.translate(off[0], off[1]);
@@ -7924,7 +8248,7 @@ const Exporter = {
       let pdf = null;
       for (let i = 0; i < list.length; i++) {
         pr.set(i / list.length, `กำลังสร้างหน้า ${i + 1} / ${list.length}`);
-        const { page, opts } = list[i], W = opts.w || page.w, H = opts.h || page.h, sc = Math.min(2, Math.sqrt(4.5e6 / (W * H)));
+        const { page, opts } = list[i], W = opts.w || page.w, H = opts.h || page.h, sc = Math.min(2, Math.sqrt((opts.w ? 12e6 : 4.5e6) / (W * H)), 8192 / Math.max(W, H));
         const c = await rasterPage(page, sc, opts), img = c.toDataURL('image/jpeg', 0.9), pw = W * 0.75, ph = H * 0.75;
         if (!pdf) pdf = new J.jsPDF({ unit: 'pt', format: [pw, ph], orientation: pw > ph ? 'landscape' : 'portrait', compress: true });
         else pdf.addPage([pw, ph], pw > ph ? 'landscape' : 'portrait');
@@ -7937,8 +8261,13 @@ const Exporter = {
     const E = Editor; await E.save();
     const d = { wb: E.isWB, bg: E.data.bg, pages: E.data.pages };
     const { page, opts } = E.isWB ? await this.wbPage(d) : { page: L.p, opts: {} };
-    const c = await rasterPage(page, 2, opts);
-    c.toBlob(b => shareOrDownload(safeName(E.doc.name) + (E.isWB ? '' : '-p' + (L.i + 1)) + '.png', b), 'image/png');
+    const W = opts.w || page.w, H = opts.h || page.h, name = safeName(E.doc.name) + (E.isWB ? '' : '-p' + (L.i + 1)) + '.png';
+    /* iPad จำกัดผืนผ้าใบ ~16 ล้านพิกเซล / ด้านละ 8192 — ไวท์บอร์ดใหญ่มากลดความละเอียดให้พอดี (เดิมได้ไฟล์เปล่า) */
+    const sc = Math.min(2, Math.sqrt(16e6 / (W * H)), 8192 / Math.max(W, H));
+    try {
+      const c = await rasterPage(page, sc, opts), b = await new Promise(r => c.toBlob(r, 'image/png')); c.width = c.height = 0;
+      if (!b) throw new Error('หน่วยความจำไม่พอ'); await shareOrDownload(name, b);
+    } catch (e) { console.error(e); toast('ส่งออกรูปไม่สำเร็จ: ' + e.message, 'err'); }
   },
   /* สร้างข้อมูลไฟล์ .lumi (ใช้ทั้งส่งออกเองและสำรองอัตโนมัติลงโฟลเดอร์) */
   async build(ids, full, onProg) {
@@ -7961,18 +8290,19 @@ const Exporter = {
       const out = await this.build(ids, !!name, v => pr.set(v));
       const file = (name || (ids.length === 1 ? safeName(Store.get(ids[0]).name) : 'lumi-notes')) + '.lumi';
       await shareOrDownload(file, new Blob([JSON.stringify(out)], { type: 'application/json' }));
-    } finally { pr.close(); }
+    } catch (e) { console.error(e); toast('ส่งออกไม่สำเร็จ: ' + (e.message || e), 'err', 5000); } finally { pr.close(); }
   },
-  backupAll() { const ids = Store.docs().filter(d => !d.trashed).map(d => d.id); this.lumi(ids, 'lumi-backup-' + new Date().toISOString().slice(0, 10)); },
+  backupAll() { const ids = Store.docs().filter(d => !d.trashed).map(d => d.id); this.lumi(ids, 'lumi-backup-' + dayKey()); },
   async importLumi(f) {
     let j; try { j = JSON.parse(await readAs(f, 'readAsText')); } catch (e) { return toast('ไฟล์ไม่ถูกต้อง', 'err'); }
     if (j.format !== 'lumi-note') return toast('ไม่ใช่ไฟล์ Lumi Note', 'err');
-    for (const k in j.assets || {}) await Store.putAsset(j.assets[k]);
+    const amap = {}; for (const k in j.assets || {}) if (typeof j.assets[k] === 'string') { const n = await Store.putAsset(j.assets[k]); if (n !== k) amap[k] = n; }
     const fmap = {};
     for (const fo of j.folders || []) { const nid = Store.get(fo.id) ? uid('f_') : fo.id; fmap[fo.id] = nid; }
     for (const fo of j.folders || []) Store.put(Object.assign({}, fo, { id: fmap[fo.id], parent: fo.parent ? fmap[fo.parent] || null : null }), { quiet: true });
     for (const { meta, content } of j.docs || []) {
-      const id = Store.get(meta.id) ? uid('d_') : meta.id;
+      if (!meta || !meta.id) continue; const id = Store.get(meta.id) ? uid('d_') : meta.id;
+      if (Object.keys(amap).length) { const nz = a => amap[a] || a; if (meta.assets) meta.assets = meta.assets.map(nz); if (meta.cover && meta.cover.img) meta.cover.img = nz(meta.cover.img); ((content && content.pages) || []).forEach(p => { if (p.bg) p.bg = nz(p.bg); (p.objs || []).forEach(o => { if (o.asset) o.asset = nz(o.asset); }); }); }
       Store.put(Object.assign({}, meta, { id, folder: meta.folder ? (fmap[meta.folder] || (Store.get(meta.folder) ? meta.folder : null)) : null, trashed: false }), { quiet: true });
       await Store.putContent(id, content || { v: 1, pages: [] });
     }
@@ -8250,13 +8580,24 @@ function StudyEngine() {
     /* เดาหัวข้อจากรูปแบบบรรทัด (เอกสารที่ไม่มี # กำกับ เช่น PDF/OCR/ข้อความที่วาง) */
     const nextContent = i => { for (let j = i + 1; j < blocks.length; j++) if (blocks[j].t !== 'gap') return blocks[j]; return null; };
     const prevBlock = i => (i > 0 ? blocks[i - 1] : null);
+    const numOf = s => /^[\d๐-๙]{1,2}[.)]?$/.test(s || '') ? +s.replace(/[.)]/, '').replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c)) : 0;
+    let hn = 0, liN = 0;                                                       // เลขหัวข้อล่าสุด / เลขรายการล่าสุด
     blocks.forEach((b, i) => {
+      if (b.t === 'src' || b.t === 'h' && b.lv === 1) hn = 0;
       if (b.t !== 'p' && b.t !== 'li') return;
       const t = b.text, nx = nextContent(i), pv = prevBlock(i);
       const titleish = t.length <= 60 && !/[.!?。,;]$/.test(t) && !/หมายถึง|หมายความว่า|(?:^|\s)คือ\s|ได้แก่/.test(t) && /[A-Za-zก-ฮ]/.test(t);
-      if (CHAP_RE.test(t) && t.length <= 90) { Object.assign(b, { t: 'h', lv: /^(?:บทที่|บท|ภาค|Chapter|Part|หน่วย|Unit|Module)/i.test(t) ? 1 : 2 }); return; }
+      if (CHAP_RE.test(t) && t.length <= 90 && b.t === 'li' && numOf(b.mark)) { hn = numOf(b.mark); liN = 0; Object.assign(b, { t: 'h', lv: 2, text: hn + '. ' + t }); return; }   // “1. บทนำ” = หัวข้อที่ 1
+      if (CHAP_RE.test(t) && t.length <= 90) { Object.assign(b, { t: 'h', lv: /^(?:บทที่|บท|ภาค|Chapter|Part|หน่วย|Unit|Module)/i.test(t) ? 1 : 2 }); hn = 0; return; }
       if (b.t === 'li' && !(pv && pv.t === 'li') && /^[\d๐-๙]{1,2}(?:\.[\d๐-๙]{1,2})*[.)]?$/.test(b.mark) && titleish && t.length <= 50 && nx && nx.t === 'p' && nx.text.length > t.length * 1.6) {
+        if (numOf(b.mark)) { hn = numOf(b.mark); liN = 0; }
         Object.assign(b, { t: 'h', lv: b.mark.split('.').filter(Boolean).length >= 2 ? 3 : 2, text: b.mark.replace(/[.)]$/, '') + '. ' + t }); return;
+      }
+      /* “3. …” ที่ต่อจากหัวข้อ “2. …” = หัวข้อถัดไป แม้ใต้หัวข้อจะเป็นรายการย่อยหรือตาราง (เดิมถูกนับเป็นรายการ เนื้อหาจึงไปอยู่ผิดหัวข้อ) */
+      if (b.t === 'li' && numOf(b.mark)) {
+        const n = numOf(b.mark);
+        if (hn && n === hn + 1 && liN !== n - 1 && titleish && t.length <= 60 && nx && nx.t !== 'src') { hn = n; liN = 0; Object.assign(b, { t: 'h', lv: 2, text: n + '. ' + t }); return; }
+        liN = n;
       }
       const fresh = !pv || /^(gap|h|src|mark)$/.test(pv.t) || (t.length <= 32 && (t.match(/ /g) || []).length <= 3 && nx && typeof nx.text === 'string' && nx.text.length >= t.length * 2);
       if (b.t === 'p' && titleish && t.length >= 3 && t.length <= 45 && fresh && nx && (nx.t === 'p' || nx.t === 'li') && nx.text.length > t.length * 1.3 && !HEAD_END.test(t) && !/:$/.test(t) && !CONT_START.test(t)) {
@@ -11481,8 +11822,7 @@ const StudyOut = {
     const S = Study.st(), tabName = (SX_TABS.find(t => t[0] === S.tab) || ['', '', ''])[2];
     const name = h('input', { value: ('สรุป: ' + B.title + (S.tab !== 'notes' ? ' (' + tabName + ')' : '')).slice(0, 90), style: { width: '100%' } });
     const sel = h('select', { style: { width: '100%' } }); sel.append(h('option', { value: '' }, '📚 คลังของฉัน (ไม่อยู่ในโฟลเดอร์)'));
-    const tree = (parent, d) => Lib.sorted(Store.folders().filter(f => !f.trashed && (f.parent || null) === parent)).forEach(f => { sel.append(h('option', { value: f.id }, '  '.repeat(d) + (d ? '└ ' : '📁 ') + (f.icon ? f.icon + ' ' : '') + f.name)); tree(f.id, d + 1); });
-    tree(null, 0); if (Lib.view === 'folder' && Lib.folder) sel.value = Lib.folder;
+    Lib.idx().tree((f, d) => { sel.append(h('option', { value: f.id }, '  '.repeat(d) + (d ? '└ ' : '📁 ') + (f.icon ? f.icon + ' ' : '') + f.name)); }); if (Lib.view === 'folder' && Lib.folder) sel.value = Lib.folder;
     let ci = 2, emo = { notes: '📒', slides: '🖥️', map: '🧠', cards: '🃏', sheet: '📄' }[S.tab] || '✨';
     const sw = h('div', { class: 'sx-swatches' }), prev = h('div', { class: 'sx-cover-prev' });
     const paint = () => { sw.innerHTML = ''; COVER_COLORS.forEach((c, i) => sw.append(h('button', { class: 'sx-sw' + (i === ci ? ' on' : ''), style: { background: `linear-gradient(135deg,${c[0]},${c[1]})` }, title: 'สีปก ' + (i + 1), onclick: () => { ci = i; paint(); } }))); prev.style.background = `linear-gradient(135deg,${COVER_COLORS[ci][0]},${COVER_COLORS[ci][1]})`; prev.innerHTML = `<span>${emo}</span><b>${esc(name.value || 'สรุป')}</b>`; };
@@ -11935,14 +12275,14 @@ const Study = {
       return;
     }
     const need = st.missing.reduce((a, f) => a + f.size, 0), off = navigator.onLine === false;
-    const btn = h('button', { class: 'btn primary sx-pack-btn', disabled: off || null, html: `📥 ดาวน์โหลดชุดภาษาไทยออฟไลน์ (Offline OCR Pack ~${Math.max(1, Math.round(need / 1048576))}MB)` });
+    const btn = h('button', { class: 'btn primary sx-pack-btn', disabled: off || null, html: `📥 ดาวน์โหลดชุดออฟไลน์ (~${Math.max(1, Math.round(need / 1048576))} MB)` });
     btn.onclick = () => this.downloadPack();
     b.className = 'sx-pack need' + (st.ocrReady ? ' part' : '');
     b.append(h('div', { class: 'sx-pack-i' }, st.ocrReady ? '🟡' : '📦'),
       h('div', { class: 'sx-pack-t' },
         h('b', {}, st.ocrReady ? 'OCR ไทย-อังกฤษพร้อมออฟไลน์แล้ว — เหลือตัวอ่านเอกสารอีกเล็กน้อย' : 'ยังไม่มีชุดภาษาไทยสำหรับใช้งานแบบออฟไลน์'),
         h('span', {}, off ? '📴 ตอนนี้ออฟไลน์อยู่ — เชื่อมต่ออินเทอร์เน็ตสักครู่เพื่อดาวน์โหลดครั้งเดียว แล้วใช้ได้ตลอดแม้ไม่มีเน็ต' : `ดาวน์โหลดครั้งเดียว (${mb(need)}) — เครื่องสแกน OCR, ชุดภาษาไทย/อังกฤษ และตัวอ่าน PDF • Word • PowerPoint จะถูกเก็บใน IndexedDB + Cache ของเครื่อง • ถ้ายังไม่โหลด ระบบจะโหลดให้อัตโนมัติเมื่อใส่รูปครั้งแรกขณะออนไลน์`),
-        h('div', { class: 'sx-pack-miss tiny muted' }, 'ยังขาด: ' + st.missing.map(f => f.label).join(', '))),
+        h('details', { class: 'sx-pack-miss tiny muted' }, h('summary', {}, `ดูรายการไฟล์ (${st.missing.length})`), st.missing.map(f => f.label).join(' • '))),
       h('div', { class: 'sx-pack-a' }, btn));
   },
   async downloadPack() {
@@ -12699,7 +13039,9 @@ const FmtParse = {
   },
   parse(raw) {
     const L = this.clean(raw).split('\n'), B = [];
-    let para = [], gap = true, co = null;
+    let para = [], gap = true, co = null, hn = 0;                       // hn = เลขของหัวข้อที่มีเลขกำกับล่าสุด (1. → 2. → 3.)
+    /* บรรทัด “3. …” ที่ต่อจากหัวข้อ “2. …” = หัวข้อถัดไป ไม่ใช่รายการ (แม้ใต้หัวข้อจะเป็นรายการหรือตาราง) — n ที่ต่อรายการเดิมพอดียังเป็นรายการ */
+    const nextHead = (l, expect, nx) => { const m = l.match(this.OL); if (!m || !hn || !nx || l.length > 70 || this.END.test(l) || !/^[\d๐-๙]+$/.test(m[1])) return false; const n = this.num(m[1]); return n === hn + 1 && n !== expect; };
     const last = () => B[B.length - 1];
     const push = b => { b.gap = gap; B.push(b); gap = false; co = null; return b; };
     const flush = () => { if (para.length) { const b = push({ t: 'p', text: para.join('\n') }); para = []; return b; } };
@@ -12731,13 +13073,14 @@ const FmtParse = {
         if (r === 'sep') continue;
       }
       if ((m = l.match(this.LABEL))) { flush(); co = push({ t: 'co', tone: this.toneOf(m[1]), title: m[1], text: m[2] || '', items: [] }); continue; }
+      if (co && !lv && (nextHead(l, co.items.length ? co.items.length + 1 : 0, nextLine(i)) || l.length <= 90 && (this.CHAP1.test(l) || this.CHAP2.test(l) && !this.END.test(l)))) co = null;   // หัวข้อถัดไปไม่ใช่ส่วนหนึ่งของกล่องหมายเหตุ
       if (co) {
         const bm = l.match(this.BUL) || l.match(this.OL);
         if (bm) co.items.push(bm[2]); else co.text = (co.text ? co.text + ' ' : '') + l;
         continue;
       }
-      if (l.length <= 90 && this.CHAP1.test(l)) { flush(); push({ t: 'h', lv: 1, text: l }); continue; }
-      if (l.length <= 90 && this.CHAP2.test(l) && !this.END.test(l)) { flush(); push({ t: 'h', lv: 2, text: l }); continue; }
+      if (l.length <= 90 && this.CHAP1.test(l)) { flush(); hn = 0; push({ t: 'h', lv: 1, text: l }); continue; }
+      if (l.length <= 90 && this.CHAP2.test(l) && !this.END.test(l)) { flush(); hn = 0; push({ t: 'h', lv: 2, text: l }); continue; }
       if (l.length <= 40 && this.LEGAL.test(l) && !this.END.test(l)) { flush(); push({ t: 'h', lv: 3, text: l }); continue; }
       if ((m = l.match(this.DOTNUM)) && l.length <= 80 && !this.END.test(l) && !this.BUL.test(nextLine(i))) { flush(); push({ t: 'h', lv: 3, text: l, dn: m[1].split('.').length }); continue; }
       if ((m = l.match(this.BUL))) { flush(); addItem(false, m[2], lv, 0); continue; }
@@ -12746,7 +13089,7 @@ const FmtParse = {
         const contList = p && p.t === 'list' && p.ol && !para.length, nm = nx.match(this.OL);
         const nxOne = nm && /^[\d๐-๙]+$/.test(nm[1]) && this.num(nm[1]) === 1, expect = contList ? p.items.filter(x => !x.lv).length + p.start : 1;
         const headish = n > 0 && !lv && l.length <= 70 && !this.END.test(l) && nx && (nxOne && !(contList && n === expect) || !nm && !this.BUL.test(nx) && nx.length > l.length && !contList);
-        if (headish) { flush(); push({ t: 'h', lv: 2, text: l, numbered: true }); continue; }
+        if (headish || !lv && nextHead(l, contList ? expect : 0, nx)) { flush(); hn = n; push({ t: 'h', lv: 2, text: l, numbered: true }); continue; }
         flush(); addItem(true, m[2], lv, n); continue;
       }
       para.push(l);
@@ -13081,6 +13424,19 @@ const FmtRender = {
     return v;
   },
   varCss(cfg) { const v = this.vars(cfg); return Object.keys(v).map(k => `${k}:${v[k]}`).join(';'); },
+  /* หน้าตาหัวข้อชุดเดียวสำหรับ Word / Excel — ถอดจาก CSS ของหน้าตัวอย่าง (.fm-h1–.fm-h3) ให้ไฟล์ที่ส่งออกตรงกับที่เห็น */
+  headLook(b, cfg) {
+    const P = this.pal(cfg), base = this.base(cfg), lv = clamp(b.lv || 1, 1, 3), bd = !!cfg.badge;
+    const o = { em: (base === 'legal' ? [1.3, 1.12, 1.02] : [1.5, 1.26, 1.08])[lv - 1], fill: null, color: base === 'minimal' ? (lv === 3 ? P.mute : P.ink) : P.head, bar: null, line: null, dot: null, center: base === 'legal' && lv === 1 };
+    const solid = c => { o.fill = c; o.color = '#ffffff'; };
+    if (FmtDeco.auto(cfg)) { if (lv === 1) solid(P.a); else if (lv === 2) o.fill = P.soft; else o.dot = P.a2; }
+    else if (base === 'exec') { if (lv === 1 && bd) solid(P.head); if (lv === 2) { o.bar = P.a; if (bd) o.fill = P.soft; } }
+    else if (base === 'legal') { if (lv === 1 && bd) solid(P.head); if (lv === 2) { if (bd) { o.fill = P.soft; o.bar = P.head; } else o.line = P.line; } }
+    else if (base === 'cute') { if (lv === 1 && bd) solid(P.a); if (lv === 2 && bd) o.fill = P.soft; if (lv === 3) o.dot = P.a2; }
+    else if (lv === 2 && bd) o.fill = P.soft;
+    if (b.bg) o.fill = b.bg; if (b.fg) o.color = b.fg;
+    return o;
+  },
   coIcon(b, cfg) { const c = FM_CO[b.tone] || FM_CO.note; return this.cute(cfg) ? c[2] : c[0]; },
   coTitle(b, cfg) { const c = FM_CO[b.tone] || FM_CO.note; return this.cute(cfg) && (!b.title || b.title === c[1]) ? c[3] : (b.title || c[1]); },
   /* เลขหัวข้อ + ไอคอนของแต่ละหัวข้อ (ใช้ร่วมกันทั้ง HTML / Word / Markdown) */
@@ -13531,7 +13887,6 @@ const FmtDocx = {
     const box4 = (c, sz, v) => ['top', 'left', 'bottom', 'right'].map(s => `<w:${s} w:val="${v || 'single'}" w:sz="${sz}" w:space="4" w:color="${this.hx(c)}"/>`).join('');
     const line = Math.max(240, Math.round(240 * cfg.lh / 1.3)), body = [], nums = [];
     let numId = 2;
-    const H = { 1: 1.5, 2: 1.25, 3: 1.08 };
     /* ชื่อเรื่อง */
     const kick = [FM_KIND[D.kind] || '', new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' • ');
     if (D.pre) String(D.pre).split('\n').forEach(l => body.push(this.para(this.runs((fancy ? '🗓  ' : '') + l, { color: royal ? NAVY : P.ink }, F), { jc: 'center', sp: 'w:after="80"', bdr: meadow ? box4('#c8b6f5', 8, 'dashed') : null, ind: meadow ? boxInd(l, cfg.size) : null })));
@@ -13550,12 +13905,11 @@ const FmtDocx = {
     }
     D.blocks.forEach((b, i) => {
       if (b.t === 'h') {
-        const x = lab[i] || {}, lv = Math.min(3, (x.rank || 0) + 1), txt = (cfg.icons && x.icon && !fancy ? x.icon + ' ' : '') + (cfg.num && x.num ? x.num + ' ' : '') + FmtCore.plain(b.text), hpx = cfg.size * H[lv] * (b.fs || 1);
+        const x = lab[i] || {}, lv = Math.min(3, (x.rank || 0) + 1), txt = (cfg.icons && x.icon && !fancy ? x.icon + ' ' : '') + (cfg.num && x.num ? x.num + ' ' : '') + FmtCore.plain(b.text), look = FmtRender.headLook(b, cfg), hpx = cfg.size * look.em * (b.fs || 1);
         if (royal) { body.push(this.para(this.runs('❦  ', { px: hpx, color: GOLD }, F) + this.runs(txt, { px: hpx, b: true, color: b.fg || NAVY }, F) + this.runs('  ❦', { px: hpx, color: GOLD }, F), { style: 'Heading' + lv, keep: true, jc: b.al ? JC[b.al] : 'center', shd: b.bg || null })); return; }
         if (meadow) { body.push(this.para(this.runs('🌼 ' + txt + ' 🌼', { px: hpx, b: true, color: b.fg || '#6b4fb8' }, F), { style: 'Heading' + lv, keep: true, jc: 'center', shd: b.bg || '#efe6fc', ind: boxInd('🌼 ' + txt + ' 🌼', hpx), bdr: box4('#c8b6f5', 12) })); return; }
-        const badge = cfg.badge && lv <= 2, fill = badge ? (lv === 1 || base === 'exec' && lv === 2 ? P.a : P.soft) : null, white = badge && (lv === 1 || base === 'exec');
-        const bdr = !badge && base === 'exec' && lv === 2 ? `<w:left ${this.side(P.a, 24, 8)}/>` : !badge && base === 'legal' && lv === 2 ? `<w:bottom ${this.side(P.line, 6, 2)}/>` : cute && lv === 3 ? `<w:bottom w:val="dotted" w:sz="12" w:space="1" w:color="${this.hx(P.a2)}"/>` : null;
-        body.push(this.para(this.runs(txt, { px: hpx, b: true, color: b.fg || (white ? '#ffffff' : P.head) }, F), { style: 'Heading' + lv, keep: true, shd: b.bg || fill, bdr, jc: b.al ? JC[b.al] : base === 'legal' && lv === 1 ? 'center' : null }));
+        const bdr = look.bar ? `<w:left ${this.side(look.bar, 24, 8)}/>` : look.line ? `<w:bottom ${this.side(look.line, 6, 2)}/>` : look.dot ? `<w:bottom w:val="dotted" w:sz="12" w:space="1" w:color="${this.hx(look.dot)}"/>` : null;
+        body.push(this.para(this.runs(txt, { px: hpx, b: true, color: look.color }, F), { style: 'Heading' + lv, keep: true, shd: look.fill, bdr, jc: b.al ? JC[b.al] : look.center ? 'center' : null }));
       } else if (b.t === 'p') body.push(this.para(this.runs(b.text, { px: (b.lead ? cfg.size * 1.12 : cfg.size) * (b.fs || 1), color: b.fg || (b.lead ? P.head : null) }, F), { ind: base === 'legal' && !b.al ? 'w:firstLine="720"' : null, shd: b.bg || null, jc: b.al ? JC[b.al] : null }));
       else if (b.t === 'pb') body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
       else if (b.t === 'list') {
@@ -15074,15 +15428,14 @@ const FmtXlsx = {
       const al = b.al ? HA[b.al] : null, sc = b.fs || 1;
       if (b.t === 'pb') { if (rows.length) breaks.push(rows.length); return; }
       if (b.t === 'h') {
-        const x = lab[i] || {}, rank = Math.min(2, x.rank || 0), px = fpx * [1.5, 1.26, 1.08][rank] * sc;
+        const x = lab[i] || {}, rank = Math.min(2, x.rank || 0), look = FmtRender.headLook(b, cfg), px = fpx * look.em * sc;
         const t = (cfg.icons && x.icon && !fancy ? x.icon + ' ' : '') + (cfg.num && x.num ? x.num + ' ' : '') + FmtCore.plain(b.text);
         gap(rank ? 6 : 9);
         if (royal) line('❦  ' + t + '  ❦', { px: px * 0.95, b: true, color: b.fg || NAVY, h: al || 'center', raw: true, runs: [{ t: '❦  ', f: { color: GOLD } }, { t, f: { b: true } }, { t: '  ❦', f: { color: GOLD } }] });
         else if (meadow) { const w = Math.max(CW * 0.34, tw(t, px, true) + px * 3 + 90), G = ['medium', '#c8b6f5']; line('🌼 ' + t + ' 🌼', { px, b: true, span: mid(w), h: 'center', color: b.fg || '#6b4fb8', fill: b.bg || '#efe6fc', bd: { l: G, r: G, t: G, b: G }, pad: 8 }); }
         else {
-          const badge = cfg.badge && rank <= 1, fill = b.bg || (badge ? (rank === 0 || base === 'exec' ? P.a : P.soft) : null), white = badge && (rank === 0 || base === 'exec');
-          const bd = base === 'exec' && rank === 1 ? { l: ['thick', P.a] } : base === 'legal' && rank === 1 && !badge ? { b: ['thin', P.line] } : (cute || dk) && rank === 2 ? { b: ['dotted', P.a2] } : null;
-          line(t, { px, b: true, color: b.fg || (white ? '#ffffff' : base === 'minimal' ? P.ink : P.head), fill, bd, h: al || (base === 'legal' && rank === 0 ? 'center' : 'left'), pad: 8 });
+          const bd = look.bar ? { l: ['thick', look.bar] } : look.line ? { b: ['thin', look.line] } : look.dot ? { b: ['dotted', look.dot] } : null;
+          line(t, { px, b: true, color: look.color, fill: look.fill, bd, h: al || (look.center ? 'center' : 'left'), ind: (look.bar || look.fill) && !look.center && (!al || al === 'left') ? 1 : 0, pad: 8 });
         }
         gap(3); return;
       }
@@ -16016,8 +16369,7 @@ const Fmt = {
     const S = this.st(), D = S.doc;
     const name = h('input', { value: ((this.el.fname.value || '').trim() || D.title).slice(0, 90), style: { width: '100%' } });
     const sel = h('select', { style: { width: '100%' } }); sel.append(h('option', { value: '' }, '📚 คลังของฉัน (ไม่อยู่ในโฟลเดอร์)'));
-    const tree = (parent, d) => Lib.sorted(Store.folders().filter(f => !f.trashed && (f.parent || null) === parent)).forEach(f => { sel.append(h('option', { value: f.id }, '  '.repeat(d) + (d ? '└ ' : '📁 ') + (f.icon ? f.icon + ' ' : '') + f.name)); tree(f.id, d + 1); });
-    tree(null, 0);
+    Lib.idx().tree((f, d) => { sel.append(h('option', { value: f.id }, '  '.repeat(d) + (d ? '└ ' : '📁 ') + (f.icon ? f.icon + ' ' : '') + f.name)); });
     const cute = FmtRender.cute(S.cfg);
     let ci = cute ? 16 : FmtRender.base(S.cfg) === 'legal' ? 1 : 2, emo = cute ? '🎀' : { legal: '⚖️', exec: '📊', minimal: '📄' }[FmtRender.base(S.cfg)] || '📄';
     const sw = h('div', { class: 'sx-swatches' }), prev = h('div', { class: 'sx-cover-prev' });
@@ -16083,7 +16435,7 @@ const Pomo = {
   done() {
     const s = this.load(), was = s.mode; s.run = false; this.chime();
     if (was === 'work' && Auth.session && IDB.db) {
-      const c = this.cfg(), today = new Date().toISOString().slice(0, 10), p = Object.assign({}, c, { today: c.day === today ? c.today + 1 : 1, day: today, total: (c.total || 0) + 1 });
+      const c = this.cfg(), today = dayKey(), p = Object.assign({}, c, { today: c.day === today ? c.today + 1 : 1, day: today, total: (c.total || 0) + 1 });
       Store.saveSettings({ pomo: p }); toast(`เยี่ยม! ครบ ${p.today} รอบแล้ววันนี้ 🍅 พักสายตาสักครู่นะ`, 'ok', 5000);
     } else toast('หมดเวลาพัก — กลับมาลุยกันต่อ! 💪', 'ok', 4000);
     s.mode = was === 'work' ? 'brk' : 'work'; s.left = this.dur(s.mode); this.persist();
@@ -16102,7 +16454,7 @@ const Pomo = {
       const bw = mk('work', 'โฟกัส'), bb = mk('brk', 'พัก'); modes.append(bw, bb);
       const set = h('button', { class: 'ibtn sm', html: icon('settings'), title: 'ตั้งเวลา', onclick: () => this.settings() });
       el.append(head, h('div', { class: 'row', style: { alignItems: 'center', gap: '10px' } }, time, h('span', { style: { flex: 1 } }), play, rst, set), h('div', { class: 'row', style: { alignItems: 'center', gap: '10px' } }, modes, lbl));
-      v.paint = () => { const st = this.load(), c = this.cfg(), today = new Date().toISOString().slice(0, 10); time.textContent = this.fmt(this.remaining()); play.innerHTML = icon(st.run ? 'pause' : 'play'); bw.classList.toggle('on', st.mode === 'work'); bb.classList.toggle('on', st.mode === 'brk'); lbl.textContent = st.run ? (st.mode === 'work' ? 'กำลังโฟกัส…' : 'พักผ่อน…') : 'พร้อมแล้ว'; cnt.textContent = `วันนี้ ${c.day === today ? c.today : 0} รอบ 🍅`; };
+      v.paint = () => { const st = this.load(), c = this.cfg(), today = dayKey(); time.textContent = this.fmt(this.remaining()); play.innerHTML = icon(st.run ? 'pause' : 'play'); bw.classList.toggle('on', st.mode === 'work'); bb.classList.toggle('on', st.mode === 'brk'); lbl.textContent = st.run ? (st.mode === 'work' ? 'กำลังโฟกัส…' : 'พักผ่อน…') : 'พร้อมแล้ว'; cnt.textContent = `วันนี้ ${c.day === today ? c.today : 0} รอบ 🍅`; };
     } else {
       const card = h('div', { class: 'pomo-card' }), x = h('button', { class: 'ibtn sm', html: icon('x'), title: 'ซ่อน', onclick: () => this.toggleFloat(false) });
       card.append(ring, time, play, rst, x); el.append(card);
@@ -16316,7 +16668,7 @@ const AdminDialog = {
         .map(u => [u.user, u.display, this.ST[u.st][1], u.src !== 'here' ? '-' : u.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้ใช้', u.src !== 'here' ? '-' : u.status === 'disabled' ? 'ระงับ' : 'ใช้งาน',
           d(u.created), d(u.lastLogin), u.logins || 0, u.items == null ? '' : u.items, u.src === 'own' ? 'ชีต …' + u.where + (u.device ? ' • ' + u.device : '') : u.device || '', u.appVer || '']));
     toast(`ส่งออก ${(rows.length - 1).toLocaleString('th-TH')} รายชื่อเป็นไฟล์ CSV (เปิดใน Excel / Google Sheets ได้)`, 'ok', 2600);
-    shareOrDownload('lumi-users-' + new Date().toISOString().slice(0, 10) + '.csv', new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    shareOrDownload('lumi-users-' + dayKey() + '.csv', new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   },
   async reset(u) {
     const pw = await this.askNewPw('ตั้งรหัสผ่านใหม่ให้ @' + u.user, h('div', { class: 'small muted' }, 'เจ้าของบัญชีจะถูกออกจากระบบทุกอุปกรณ์ แล้วเข้าใหม่ด้วยรหัสผ่านนี้')); if (pw == null) return;
@@ -16533,7 +16885,7 @@ const Diag = {
 const SettingsDialog = {
   open(tab = 'look') {
     const body = h('div'), tabs = h('div', { class: 'tabs' }), pane = h('div');
-    const T = [['look', 'หน้าตา'], ['write', 'การเขียน'], ['account', 'บัญชี & ซิงค์'], ['storage', 'ที่เก็บข้อมูล'], ['data', 'ข้อมูล'], ['keys', 'ทางลัด'], ['about', 'เกี่ยวกับ']];
+    const T = [['look', 'หน้าตา'], ['write', 'การเขียน'], ['account', 'บัญชี & ซิงค์'], ['storage', 'ที่เก็บข้อมูล'], ['data', 'ข้อมูล'], ['keys', 'ทางลัด'], ['about', 'เกี่ยวกับ']]; if (!T.some(t => t[0] === tab)) tab = T[0][0];
     const sw = (on, fn) => { const e = h('button', { class: 'switch' + (on ? ' on' : ''), type: 'button' }); e.onclick = () => { on = !on; e.classList.toggle('on', on); fn(on); }; return e; };
     const row = (t, d, ctl) => h('div', { class: 'set-row' }, h('div', { class: 'lbl', html: `<b>${t}</b>${d ? `<span>${d}</span>` : ''}` }), ctl);
     const sec = (t, ...rows) => h('div', { class: 'set-sec' }, h('h4', {}, t), ...rows);
@@ -16808,7 +17160,7 @@ const AutoBackup = {
   dir: null, last: 0, changed: false, busy: false, asked: false,
   ok() { return 'showDirectoryPicker' in window && window.isSecureContext && !Install.hosted(); },
   init() {
-    Bus.on('items', () => { if (this.dir && Auth.session) this.changed = true; });
+    ['items', 'content'].forEach(n => Bus.on(n, () => { if (this.dir && Auth.session) this.changed = true; }));
     setInterval(() => this.maybe(), 5 * 60000);
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.maybe(); });
   },
@@ -17281,16 +17633,16 @@ async function squareImage(src, size, q = 0.84) {
    WhatsNew — “มีอะไรใหม่” ของเวอร์ชันนี้ แสดงครั้งเดียวหลังอัปเดต (และดูซ้ำได้ใน ตั้งค่า → เกี่ยวกับ)
    ===================================================================== */
 const WhatsNew = {
-  title: 'จัดรูปแบบเอกสาร: แก้ไขแบบ Word/Excel • ตกแต่งกระดาษ • ส่งออก Excel',
+  title: 'เร็วขึ้น เสถียรขึ้น แม่นยำขึ้น • หน้าตาใหม่ที่เรียบและคม',
   items: [
-    ['✏️', 'แก้ไขเอกสารได้ทุกส่วนในหน้าตัวอย่าง', 'แถบเครื่องมือแบบ Word: ตัวหนา ไฮไลต์ สีตัวอักษร/พื้น จัดชิด ขนาด แทรกหัวข้อ/ย่อหน้า/รายการ/ตาราง/ขึ้นหน้าใหม่ ย้าย ทำซ้ำ ลบ • เลิกทำ/ทำซ้ำ (Ctrl+Z / Ctrl+Y)'],
-    ['▦', 'ตารางแบบ Excel', 'เพิ่ม/ลบแถว-คอลัมน์ รวม/แยกช่อง ลากเส้นขอบปรับความกว้างคอลัมน์และความสูงแถว ลากมุมย่อ/ขยายทั้งตาราง • Tab ไปช่องถัดไป • วางข้อมูลจาก Excel ได้'],
-    ['🎨', 'ตกแต่งกระดาษ', 'พื้นหลังสำเร็จรูป (ท้องฟ้า & ทุ่งดอกไม้ • ทางการน้ำเงิน-ทอง • สีน้ำ • จุด • ใบไม้ • ปาร์ตี้ • สมุดมีเส้น • กราฟ • คราฟท์) หรืออัปโหลดรูปให้แอพจัดให้อ่านง่าย • สีกระดาษ • สติกเกอร์ลากวางได้'],
-    ['🪄', 'จัดบรรทัดอัจฉริยะ + พอดี 1 หน้า', 'ตัดบรรทัดสมดุลที่ขอบคำ คอลัมน์ตารางพอดีเนื้อหา จัดกึ่งกลางอัตโนมัติ • ย่อทั้งเอกสารให้พอดีกระดาษ 1 หน้าได้'],
-    ['📗', 'ส่งออก Excel (.xlsx)', 'ตาราง หัวเรื่อง และสีตกแต่งเหมือนหน้าตัวอย่าง พร้อมพื้นหลังกระดาษตอนพิมพ์'],
-    ['🖥️', 'ตัวอย่างอยู่ทางขวา', 'ตั้งค่าทางซ้าย ดูผลทางขวาตลอด ลากเส้นกลางปรับความกว้าง ซูมเข้า/ออกได้'],
+    ['⚡', 'เปิดสมุดและเลื่อนหน้าไวขึ้นมาก', 'เปิดสมุดหนา ๆ เร็วขึ้น บันทึกระหว่างเขียนไม่สะดุด เลื่อนข้ามหน้าลื่น เพราะเตรียมหน้าถัดไปไว้ล่วงหน้า • เปิดแอพทิ้งไว้เฉย ๆ ไม่กินแบต'],
+    ['🛡️', 'งานไม่หาย', 'พิมพ์ข้อความค้างไว้ก็บันทึกให้อัตโนมัติ • บันทึกไม่สำเร็จจะลองใหม่เอง • พื้นที่เต็มมีคำเตือน • สลับบัญชีแล้วข้อมูลไม่ปนกัน'],
+    ['🎯', 'สรุปและจัดเอกสารตรงขึ้น', 'หัวข้อที่มีเลข (1. 2. 3.) ที่ตามด้วยรายการไม่ถูกกลืนเข้ากล่องหมายเหตุอีก • หัวข้อใน Word / Excel สีและขนาดตรงกับหน้าตัวอย่าง'],
+    ['🎨', 'หน้าตาใหม่', 'หน้าหลักเรียบขึ้น ปุ่มหลักเด่นชัด ตัวหนังสือรองอ่านง่ายขึ้น โหมดมืดไม่จ้า • มือถือและ iPad แนวตั้งเห็นชื่อสมุดเต็ม'],
+    ['📋', 'คัดลอก / วางถูกอัน', 'คัดลอกจากแอพอื่นหลังคัดลอกในสมุด จะได้ของที่คัดลอกล่าสุดเสมอ'],
+    ['↩️', 'ลบแล้วเลิกทำได้ครบ', 'ย้ายลงถังขยะหลายรายการแล้วกดเลิกทำ กลับเข้าโฟลเดอร์เดิมครบ • สมุดที่โฟลเดอร์แม่หายไปกลับมาแสดงในคลัง'],
   ],
-  prev: ['2.18 — ตกแต่งน่ารัก • ส่งออกพร้อมตัวอย่าง • Mind Map 5 แบบ', ['จัดรูปแบบเอกสาร: ตกแต่งอัตโนมัติ (ท้องฟ้าสดใส • สวนดอกไม้ • ธงราว) หรือใช้รูปของตัวเอง', 'อ่านข้อความจากรูปเป็นระเบียบขึ้น + อ่านภาพด้วย AI', 'สรุปเนื้อหา: ส่งออกพร้อมตัวอย่าง • Mind Map 5 รูปแบบ']],
+  prev: ['2.19–2.23 — แก้ไขแบบ Word/Excel • ส่งออก Excel • ปุ่มบันทึกเหนือตัวอย่าง', ['แก้ไขเอกสารและตารางได้ทุกส่วนในหน้าตัวอย่าง พร้อมตกแต่งกระดาษ', 'ส่งออก Excel (.xlsx) และจัดให้พอดี 1 หน้า', 'แถบบันทึก & ส่งออกอยู่เหนือตัวอย่าง กดครั้งเดียว', 'ปุ่ม “เปิดตำแหน่งไฟล์” ดูไฟล์ที่บันทึกล่าสุด']],
   mm(v) { return String(v || CONFIG.APP_VERSION).split('.').slice(0, 2).join('.'); },
   /* “ไม่ต้องแสดงจุดแจ้งของใหม่” — จำทั้งในเครื่อง และในการตั้งค่าของบัญชี (ซิงค์ไปเครื่องอื่น) */
   off() { return localStorage.getItem('lumi.updQuiet') === '1' || !!(Auth.session && IDB.db && Store.settings.updQuiet); },
@@ -17384,12 +17736,13 @@ const Updater = {
   async apply() {
     const p = this.pending; if (!p || this.applying) return; this.applying = true; clearInterval(this.timer);
     try {
-      if (Editor.doc) { Editor.finishText(); await Editor.save(); localStorage.setItem('lumi.pos.' + Editor.doc.id, JSON.stringify(Editor.view)); }
+      if (Editor.doc) { Editor.finishText(); await Editor.save(); LS.set('lumi.pos.' + Editor.doc.id, Editor.view); }
       Store.persistDirty.flush && Store.persistDirty.flush();
       if (Auth.session && Backend.mode() !== 'local' && Sync.hasDirty()) await Promise.race([Sync.run({ pull: false }), sleep(8000)]);
       await sleep(300);
     } catch (e) { console.warn('update save', e); }
-    localStorage.setItem('lumi.updTry', JSON.stringify({ v: p.v.version, t: Date.now() }));
+    if (Editor.doc && Editor.dirty) { this.applying = false; clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 15000); return; }   // ยังบันทึกไม่ลง → ไม่รีเฟรชทับงาน รอรอบหน้า
+    LS.set('lumi.updTry', { v: p.v.version, t: Date.now() });
     this.reload(p.v);
   },
   execUrl() {
@@ -17545,6 +17898,7 @@ const App = {
     AuthView.init(); HeroTyper.init(); Install.init(); Lib.init(); Editor.init(); GlobalDrop.init(); Updater.init(); Palette.init(); A11y.init(); AutoBackup.init(); this.ripples();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => this.loadExtraFonts(), { timeout: 4000 });
     Bus.on('authExpired', () => { if (!Auth.session || Auth.session.mode === 'local') return; toast('เซสชันหมดอายุ — กรุณาเข้าสู่ระบบอีกครั้ง', 'err', 4000); this.logout(true); });
+    let fullT = 0; Bus.on('storageFull', () => { if (now() - fullT < 30000) return; fullT = now(); toast('พื้นที่จัดเก็บในเครื่องเต็ม — ลบสมุด/ไฟล์ที่ไม่ใช้ หรือสำรองเป็นไฟล์ .lumi แล้วลองใหม่ (งานที่เปิดอยู่ยังไม่หาย)', 'err', 9000); });
     document.addEventListener('visibilitychange', () => { if (!Auth.session) return; if (document.hidden) { Editor.doc && Editor.save(); Store.persistDirty.flush && Store.persistDirty.flush(); if (Sync.hasDirty()) Sync.run({ pull: false }); } else Sync.run(); });
     window.addEventListener('online', () => { this.net(); Directory.flush(); if (!Auth.session) return; Sync.run(); if (Backend.mode() !== 'local') toast('กลับมาออนไลน์แล้ว — กำลังซิงค์งานของคุณ ☁️'); });
     window.addEventListener('offline', () => { this.net(); if (Auth.session && Backend.mode() !== 'local') { Sync.setState('offline'); toast('ออฟไลน์อยู่ — งานยังบันทึกในเครื่องตามปกติ และจะซิงค์ให้เมื่อกลับมาออนไลน์', 'err', 4500); } });
@@ -17556,9 +17910,9 @@ const App = {
     AuthView.show();
   },
   async enter() {
-    const s = Auth.session; await Store.open(s); await AutoBackup.load();
-    const st = Store.settings, today = new Date().toISOString().slice(0, 10);
-    if (st.streak.last !== today) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); Store.saveSettings({ streak: { last: today, n: st.streak.last === y ? st.streak.n + 1 : 1 } }); }
+    const s = Auth.session; Sync.reset(); await Store.open(s); await AutoBackup.load();
+    const st = Store.settings, today = dayKey();
+    if (st.streak.last !== today) { const y = dayKey(Date.now(), -1); Store.saveSettings({ streak: { last: today, n: st.streak.last === y ? st.streak.n + 1 : 1 } }); }
     Theme.apply(); Lib.view = 'home'; Lib.folder = null; Lib.show();
     Directory.srv = null;
     if (Backend.mode() === 'local') Directory.note(s); else Directory.flush();
@@ -17574,6 +17928,7 @@ const App = {
     if (localStorage.getItem('lumi.pomoFloat')) Pomo.toggleFloat(true);
     const last = sessionStorage.getItem('lumi.lastDoc'); if (last && Store.get(last) && !Store.get(last).trashed) Editor.open(last);
     WhatsNew.maybe();
+    if (/[?&]v=[\d.]+/.test(location.search) && !Backend.isGas()) { const q = new URLSearchParams(location.search); q.delete('v'); const s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); }   // อัปเดตเสร็จแล้ว ไม่ต้องค้าง ?v= ไว้ในลิงก์
     if (/[?&]go=search\b/.test(location.search)) { history.replaceState(null, '', location.pathname); setTimeout(() => Palette.open(), 350); }   // ทางลัดจากไอคอนแอพ
   },
   /* ฟอนต์ลายมือ/ตกแต่งสำหรับกล่องข้อความ — โหลดเบื้องหลัง ไม่ให้หน้าแรกช้า */
@@ -17628,8 +17983,8 @@ const App = {
       await Sync.run();
       if (Sync.hasDirty() && !await confirmBox('ยังซิงค์ไม่ครบ', 'มีข้อมูลบางส่วนยังไม่ได้ซิงค์ขึ้น Google Sheets — ข้อมูลจะยังอยู่ในเครื่องนี้และซิงค์ให้เมื่อเข้าสู่ระบบครั้งหน้า ต้องการออกจากระบบหรือไม่?', 'ออกจากระบบ')) return;
     }
-    clearTimeout(this.syncTimer); clearTimeout(Sync.timer); Store.persistDirty.flush && Store.persistDirty.flush();
-    sessionStorage.removeItem('lumi.lastDoc'); Auth.logout(); Tabs.reset(); IDB.close(); Store.items.clear(); $('#pomoFloat').classList.add('hidden');
+    clearTimeout(this.syncTimer); Sync.reset(); Store.persistDirty.flush && Store.persistDirty.flush();
+    sessionStorage.removeItem('lumi.lastDoc'); Auth.logout(); Tabs.reset(); Sel.clip = Sel.clipText = null; IDB.close(); Store.items.clear(); $('#pomoFloat').classList.add('hidden');
     $('#authPass').value = ''; $('#authPass2').value = ''; AuthView.tab = 'login'; AuthView.show(); Theme.apply(); this.net(); Palette.close();
   }
 };

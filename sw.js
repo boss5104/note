@@ -4,10 +4,10 @@
    - ไม่ยุ่งกับการซิงค์ Google Sheets (script.google.com) และการเช็กเวอร์ชัน
    - 2.11 สรุปเนื้อหาออฟไลน์: ไลบรารี/เครื่องสแกน OCR/ชุดภาษาไทย-อังกฤษ เก็บถาวรใน 'study-offline-v1'
      (แคชเดียวกับที่หน้าแอพใช้ผ่าน Cache API) — ใช้สำเนาในเครื่องก่อนเสมอ ไม่ลบเมื่ออัปเดตเวอร์ชัน */
-const VERSION = '2.23.0';
+const VERSION = '2.24.0';
 const SHELL = 'lumi-shell-' + VERSION, ASSETS = 'lumi-assets-v1', STUDY = 'study-offline-v1';
-const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon-64.png'];
-const NAV_TIMEOUT = 3500;
+const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon-64.png', 'icons/mascot.webp'];
+const NAV_TIMEOUT = 1500, UPD_TIMEOUT = 12000;      // เปิดปกติรอเน็ตไม่เกิน 1.5 วิ • กำลังอัปเดตเวอร์ชัน (?v=…) รอไฟล์ใหม่ให้ครบ
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -43,7 +43,7 @@ async function study(req) {
   return r;
 }
 
-/* หน้าแอพ: เน็ตก่อน (หมดเวลา 3.5 วิ) → สำเนาในเครื่อง */
+/* หน้าแอพ: เน็ตก่อน (หมดเวลา → สำเนาในเครื่อง แล้วเก็บไฟล์ใหม่ไว้ใช้ครั้งหน้า) • เซิร์ฟเวอร์ตอบผิดพลาดก็ใช้สำเนาในเครื่อง */
 async function page(e) {
   const cache = await caches.open(SHELL);
   const net = (async () => {
@@ -52,9 +52,10 @@ async function page(e) {
     return r;
   })();
   e.waitUntil(net.then(() => {}, () => {}));
-  const cached = () => cache.match('./', { ignoreSearch: true });
+  const cached = () => cache.match('./', { ignoreSearch: true }), wait = /[?&]v=/.test(e.request.url) ? UPD_TIMEOUT : NAV_TIMEOUT;
   try {
-    return await Promise.race([net, new Promise((_, bad) => setTimeout(async () => (await cached()) ? bad(new Error('slow')) : null, NAV_TIMEOUT))]);
+    const r = await Promise.race([net, new Promise((_, bad) => setTimeout(async () => (await cached()) ? bad(new Error('slow')) : null, wait))]);
+    return r.status >= 400 ? (await cached()) || r : r;
   } catch (err) {
     const c = await cached(); if (c) return c;
     return net;
