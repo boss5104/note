@@ -4,7 +4,7 @@
    - ไม่ยุ่งกับการซิงค์ Google Sheets (script.google.com) และการเช็กเวอร์ชัน
    - 2.11 สรุปเนื้อหาออฟไลน์: ไลบรารี/เครื่องสแกน OCR/ชุดภาษาไทย-อังกฤษ เก็บถาวรใน 'study-offline-v1'
      (แคชเดียวกับที่หน้าแอพใช้ผ่าน Cache API) — ใช้สำเนาในเครื่องก่อนเสมอ ไม่ลบเมื่ออัปเดตเวอร์ชัน */
-const VERSION = '2.24.0';
+const VERSION = '2.25.0';
 const SHELL = 'lumi-shell-' + VERSION, ASSETS = 'lumi-assets-v1', STUDY = 'study-offline-v1';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon-64.png', 'icons/mascot.webp'];
 const NAV_TIMEOUT = 1500, UPD_TIMEOUT = 12000;      // เปิดปกติรอเน็ตไม่เกิน 1.5 วิ • กำลังอัปเดตเวอร์ชัน (?v=…) รอไฟล์ใหม่ให้ครบ
