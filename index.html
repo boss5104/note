@@ -3110,8 +3110,35 @@ html[data-dark="1"] .rs{--rb:#4fd1c1;--rc:#f0b060}
 @media (max-width:640px){.rs-head{flex-wrap:wrap}.rs-head .fm-head-t{flex:1}.rs-head-r{margin-left:0;width:100%}.rs-proj{flex:1 1 0;max-width:none;justify-content:space-between}.rs-saved{order:3}.rs-hero{padding:16px 16px 15px;border-radius:16px}.rs-abc,.rs-road,.rs-grid,.rs-xm{grid-template-columns:minmax(0,1fr)}.rs-pc:not(.w){border-right:0}.rs-pc{padding:15px 16px}.rs-cta{position:static;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px}.rs-cta .btn{margin:0;justify-content:center}.rs-tools>div,.rs-tools>div:has(>:nth-child(2):last-child){grid-template-columns:minmax(0,1fr);gap:1px}.rs-wz-o,.rs-ans{flex-direction:column;align-items:stretch}.rs-wz-o .btn,.rs-ans .btn{justify-content:center}.rs-fh{flex-direction:column;gap:10px}.rs-tabs button{flex:0 0 auto}.rs-fr{flex-direction:column;gap:8px}.rs-fr-c{width:100%}.rs-fr-a{margin:0;transform:rotate(90deg)}.rs-ref-a{margin-left:-8px}.rs-form{padding:16px}}
 @media (pointer:coarse){.rs .rs-a{min-height:38px;padding-left:10px;padding-right:10px}.rs-st button{min-height:42px;flex:none}.rs-nav button{min-height:40px;flex:none}.rs .chip{min-height:38px}}
 @media (prefers-reduced-motion:reduce){.rs-pane{animation:none}.rs-fc:hover{transform:none}}
-.hello-card .quick .btn:last-child:nth-child(6){grid-column:1/-1;justify-content:center}
 /* @@end-research225@@ */
+/* =========== 2.25 หน้าตา: เส้นทองบาง หัวหน้าเครื่องมือชุดเดียวกัน ปุ่มลัดเรียงลงตัว =========== */
+.hello-card::after{content:"";display:block;position:absolute;left:0;right:0;top:0;bottom:auto;width:auto;height:1px;border-radius:0;background:linear-gradient(90deg,transparent 4%,rgba(255,226,170,.85) 38%,rgba(255,240,208,.95) 52%,rgba(255,226,170,.55) 70%,transparent 96%);transform:none;animation:none;opacity:1;filter:none;pointer-events:none}
+.hello-card .date{letter-spacing:.01em}
+.hello-card .quick .btn:first-child{grid-column:auto;justify-content:flex-start}
+@media (min-width:641px) and (max-width:1180px){.hello-card .quick{grid-template-columns:repeat(3,minmax(0,1fr))}.hello-card .quick .btn,.hello-card .quick .btn:first-child{justify-content:flex-start;padding:0 16px}}
+@media (max-width:640px){.hello-card .quick .btn:first-child{grid-column:auto;justify-content:flex-start;font-size:13px}}
+.fm-head{background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 46%)}
+.fm-head-ic{width:44px;height:44px;border-radius:13px;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 86%,#0b1020),var(--accent) 48%,var(--accent2));color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 14px -8px var(--accent)}
+.fm-head-t h2{font-size:20px;letter-spacing:-.012em}
+.sx-head .sx-priv{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:12.5px}
+.sx-head .sx-priv svg.i{width:15px;height:15px;color:#168a5b}
+html[data-dark="1"] .sx-head .sx-priv svg.i{color:#5fd6a2}
+@media (max-width:760px){.sx-head{flex-wrap:wrap}.sx-head .fm-head-t{flex:1;min-width:0}.sx-head .sx-priv{margin-left:58px}}
+.fm-srch{max-width:none;margin-left:0}
+/* แสงตกแต่งล้นกรอบแล้วพื้นที่หลักถูกเลื่อนได้ (แถบบนหาย) → ตัดขอบโดยไม่เป็นพื้นที่เลื่อน */
+@supports (overflow:clip){@media (min-width:901px){.main{overflow:clip}}}
+/* ทำวิจัยต่อ */
+.home-rs{display:flex;align-items:center;gap:16px;width:100%;margin:0;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 46%);box-shadow:var(--shadow-sm,none);text-align:left;color:inherit;font:inherit;cursor:pointer;transition:border-color .16s,box-shadow .16s}
+.home-rs:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:var(--shadow)}
+.home-rs .hr-t{flex:1;min-width:0;display:grid;gap:2px}
+.home-rs small{font-size:12.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-rs b{font-size:15px;font-weight:640;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-rs .hr-bar{height:5px;margin-top:6px;border-radius:9px;background:var(--surface2);overflow:hidden}
+.home-rs .hr-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.home-rs .hr-p{font-weight:650;font-variant-numeric:tabular-nums;font-size:14px}
+.home-rs .hr-go{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;font-size:13.5px;white-space:nowrap}
+.home-rs .hr-go svg.i{width:16px;height:16px}
+@media (max-width:640px){.home-rs{gap:12px;padding:13px 14px;margin-top:-8px}.home-rs .hr-go span{display:none}.home-rs b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 </style>
 </head>
 <body>
@@ -3247,7 +3274,7 @@ html[data-dark="1"] .rs{--rb:#4fd1c1;--rc:#f0b060}
    ===================================================================== */
 /* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
    “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
-const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.24.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.25.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -5118,12 +5145,16 @@ const Lib = {
     const s = Auth.session, hr = new Date().getHours();
     const greet = hr < 5 ? 'ดึกแล้วนะ' : hr < 12 ? 'สวัสดีตอนเช้า' : hr < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
     const q = QUOTES[Math.floor((now() - new Date().getTimezoneOffset() * 6e4) / 864e5) % QUOTES.length];
+    /* บรรทัดใต้คำทักทาย: วันสอบใกล้ถึง → งานค้างวันนี้ → คำคม */
+    const S0 = Store.settings, left = (S0.todos || []).filter(t => !t.done).length, nxEx = (S0.exams || []).filter(e => e.date >= dayKey()).sort((a, b) => a.date.localeCompare(b.date))[0];
+    const inD = nxEx ? Math.round((new Date(nxEx.date + 'T00:00').getTime() - new Date().setHours(0, 0, 0, 0)) / 864e5) : 99;
+    const tip = inD === 0 ? `วันนี้สอบ ${nxEx.name} ขอให้ทำได้ดี` : inD <= 14 ? `อีก ${inD} วันสอบ ${nxEx.name}${left ? ` • วันนี้เหลือ ${left} อย่างที่ต้องทำ` : ''}` : left ? `วันนี้เหลือ ${left} อย่างที่ต้องทำ` : q;
     const wrap = h('div', { class: 'hello' });
     const emo = hr < 5 ? '🌙' : hr < 12 ? '☀️' : hr < 17 ? '🌤️' : '🌆';
     const card = h('div', { class: 'hello-card', html: `<div class="sheen"></div>` });
-    const hm = h('div', { class: 'hc-main', html: `<div class="date">${new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} • ${esc(this.appName())}</div><h2>${greet}, ${esc(s.display)} ${emo}</h2><div class="q">${esc(q)}</div>` });
+    const hm = h('div', { class: 'hc-main', html: `<div class="date">${new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} • ${esc(this.appName())}</div><h2>${greet}, ${esc(s.display)} ${emo}</h2><div class="q">${esc(tip)}</div>` });
     const quick = h('div', { class: 'quick' });
-    [['note', 'สมุดใหม่', () => NewDoc.open('notebook')], ['board', 'ไวท์บอร์ด', () => NewDoc.open('whiteboard')], ['upload', 'นำเข้าเอกสาร', () => Importer.pick()], ['sparkles', 'สรุปเนื้อหา', () => Summarizer.open()], ['fmtDoc', 'จัดรูปแบบเอกสาร', () => Formatter.open()], ['research', 'ศูนย์วิจัย — เริ่มจากชื่อเรื่อง', () => Research.open({ tab: 'start' })]]
+    [['note', 'สมุดใหม่', () => NewDoc.open('notebook')], ['board', 'ไวท์บอร์ด', () => NewDoc.open('whiteboard')], ['upload', 'นำเข้าเอกสาร', () => Importer.pick()], ['sparkles', 'สรุปเนื้อหา', () => Summarizer.open()], ['fmtDoc', 'จัดรูปแบบเอกสาร', () => Formatter.open()], ['research', 'ศูนย์วิจัย', () => Research.open({ tab: 'start' })]]
       .forEach(([ic, l, f]) => quick.append(h('button', { class: 'btn', html: icon(ic) + `<span>${l}</span>`, onclick: f })));
     card.append(hm, quick);
     const st = Store.settings, docs = this.liveDocs();
@@ -5147,8 +5178,16 @@ const Lib = {
     exams.slice(0, 4).forEach(e => { const d = Math.ceil((new Date(e.date + 'T00:00').getTime() - new Date().setHours(0, 0, 0, 0)) / 864e5); lst.append(h('div', { class: 'exam-item', html: `<span>${esc(e.name)}</span><b>${d <= 0 ? 'วันนี้!' : 'อีก ' + d + ' วัน'}</b>` })); });
     const addEx = h('button', { class: 'btn sm', html: icon('plus', 'sm') + 'เพิ่มวันสอบ' }); addEx.onclick = () => Lib.examDialog();
     ex.append(lst, addEx); hydrateIcons(ex);
-    w.append(pomo, ex, this.todoWidget()); wrap.append(card, w);
+    w.append(pomo, ex, this.todoWidget()); wrap.append(card, w); const rs = this.researchCard(); if (rs) wrap.append(rs);
     return wrap;
+  },
+  /* 2.25 โครงการวิจัยล่าสุด: ความคืบหน้าและหัวข้อถัดไป */
+  researchCard() {
+    const m = Research.list()[0]; if (!m) return null; const p = clamp(+m.prog || 0, 0, 100), nx = Array.isArray(m.next) ? m.next : null;
+    return h('button', { type: 'button', class: 'home-rs', title: 'เปิดในศูนย์วิจัย', onclick: () => Research.resume(m.id, nx && nx[0]) },
+      h('span', { class: 'fm-head-ic', html: icon('research') }),
+      h('span', { class: 'hr-t' }, h('small', {}, nx ? `ทำวิจัยต่อ • ถัดไป: ${nx[1]}` : 'งานวิจัยของฉัน'), h('b', {}, m.name), h('span', { class: 'hr-bar' }, h('i', { style: { width: p + '%' } }))),
+      h('span', { class: 'hr-p' }, p + '%'), h('span', { class: 'hr-go', html: '<span>เขียนต่อ</span>' + icon('arrowRight', 'sm') }));
   },
   todoWidget() {
     const box = h('div', { class: 'widget full' });
@@ -12657,12 +12696,10 @@ const Study = {
   build() {
     const S = this.st(), E = this.el;
     const r = this.root = h('div', { class: 'sx', id: 'studyRoot' });
-    const hero = h('section', { class: 'sx-hero' },
-      h('div', { class: 'sx-hero-ic', html: icon('sparkles') }),
-      h('div', { class: 'sx-hero-t' },
-        h('h2', {}, 'สรุปบทเรียนอัจฉริยะ เตรียมสอบ'),
-        h('p', {}, 'ใส่ชีท สไลด์ เอกสาร หรือถ่ายรูปหน้าหนังสือ แล้วรับ โน้ตสรุป • สไลด์ • Mind Map • แฟลชการ์ด • ชีทสรุป 1 หน้า — ค่าเริ่มต้นประมวลผลในเครื่องทั้งหมด ไม่ส่งข้อมูลออก • เลือกเปิด “เรียบเรียงด้วย AI” ได้เมื่อต้องการสรุปเชิงลึกขึ้น'),
-        h('div', { class: 'sx-hchips' }, ...['🔒 โหมดในเครื่อง: ข้อมูลไม่ออกจากเครื่อง', '📴 ใช้ได้แม้ไม่มีอินเทอร์เน็ต', '🇹🇭 OCR ไทย + อังกฤษ', '✨ เลือกเรียบเรียงด้วย AI ได้'].map(t => h('span', {}, t)))));
+    const hero = h('section', { class: 'fm-head sx-head' },
+      h('div', { class: 'fm-head-ic', html: icon('sparkles') }),
+      h('div', { class: 'fm-head-t' }, h('h2', {}, 'สรุปเนื้อหา'), h('p', {}, 'ใส่ไฟล์ → ตรวจข้อความ → ได้โน้ตสรุป สไลด์ Mind Map แฟลชการ์ด และชีท 1 หน้า')),
+      h('span', { class: 'sx-priv', title: 'เปิด “เรียบเรียงด้วย AI” ได้เมื่อต้องการ — เนื้อหาจะถูกส่งออกเฉพาะเมื่อเปิด', html: icon('lock', 'sm') + 'ทำงานในเครื่อง ใช้ได้แม้ไม่มีเน็ต' }));
     E.pack = h('div', { class: 'sx-pack', 'aria-live': 'polite' });
     /* ----- การ์ดที่ 1: ใส่เนื้อหา ----- */
     const dz = E.dz = h('div', { class: 'sx-drop', tabindex: '0', role: 'button', 'aria-label': 'เลือกไฟล์เพื่อสรุป', html:
@@ -17783,10 +17820,10 @@ const Research = {
   touch() { this.dirty = true; this._soon = this._soon || debounce(() => this.flush(), 700); this._soon(); this.saved && this.saved(false); },
   async flush() {
     if (!this.dirty || !this.P) return; const u = Auth.session && Auth.session.user; if (!u || u !== this.user) { this.dirty = false; return; }
-    this.dirty = false; const P = this.P, name = (P.info.title || '').trim().slice(0, 160) || 'งานวิจัยยังไม่ตั้งชื่อ', prog = this.progress().pct;
-    if (!this.cur) { this.cur = uid('r_'); Store.put({ id: this.cur, kind: 'research', name, prog, createdAt: now() }); LS.set('lumi.rs.cur', JSON.stringify(this.cur)); }
+    this.dirty = false; const P = this.P, name = (P.info.title || '').trim().slice(0, 160) || 'งานวิจัยยังไม่ตั้งชื่อ', prog = this.progress().pct, next = this.nextSec();
+    if (!this.cur) { this.cur = uid('r_'); Store.put({ id: this.cur, kind: 'research', name, prog, next, createdAt: now() }); LS.set('lumi.rs.cur', JSON.stringify(this.cur)); }
     else if (!Store.get(this.cur)) { this.cur = null; this.dirty = true; return this.flush(); }                 // ถูกลบจากเครื่องอื่นขณะพิมพ์ → เก็บเป็นโครงการใหม่ ไม่ให้งานหาย
-    try { await Store.putContent(this.cur, JSON.parse(JSON.stringify(P)), { name, prog }); this.rev = (Store.get(this.cur) || {}).contentRev || 0; this.saved && this.saved(true); }
+    try { await Store.putContent(this.cur, JSON.parse(JSON.stringify(P)), { name, prog, next }); this.rev = (Store.get(this.cur) || {}).contentRev || 0; this.saved && this.saved(true); }
     catch (e) { this.dirty = true; toast('บันทึกงานวิจัยไม่สำเร็จ: ' + (e.message || e), 'err', 5000); }
   },
   async create(title) { await this.flush(); this.cur = null; this.P = this.blank(); this.at = 'obj'; if (title) { this.P.info.title = title; this.touch(); await this.flush(); } this.tab = 'start'; this.paint(); },
@@ -17809,6 +17846,9 @@ const Research = {
   secs() { const q = this.type(); return RS_SEC.filter(s => !(q === 'qual' && (s.id === 'hyp'))); },
   stat(id) { const s = RS_SEC.find(x => x.id === id), x = this.P.sec[id] || {}; if (x.done) return 2; if (s.f.some(f => String((x.f || {})[f.k] || '').trim()) || this.P.res.some(r => r.sec === id)) return 1; return 0; },
   progress() { if (!this.P) return { pct: 0 }; const L = this.secs().filter(s => !s.opt), n = L.reduce((a, s) => a + [0, .5, 1][this.stat(s.id)], 0); return { pct: Math.round(n / L.length * 100), done: L.filter(s => this.stat(s.id) === 2).length, all: L.length }; },
+  /* หัวข้อจำเป็นที่ควรเขียนต่อ: ยังว่าง → เขียนค้าง (เนื้อหาบท 1–5 ก่อนส่วนนำ) */
+  nextSec() { const L = this.secs().filter(s => !s.opt), o = L.filter(s => s.ch > 0).concat(L.filter(s => !(s.ch > 0))), s = o.find(x => !this.stat(x.id)) || o.find(x => this.stat(x.id) === 1); return s ? [s.id, s.t] : null; },
+  async resume(id, at) { await this.ensure(); if (id && id !== this.cur && Store.get(id)) await this.load(id); if (at) { this.tab = 'write'; this.at = at; } else this.tab = 'start'; this.shown = null; return this.open(); },
   roadDone(k) { const P = this.P; return k.every(x => x === 'info.title' ? !!(P.info.title || '').trim() : /^lit:/.test(x) ? P.lit.length >= +x.slice(4) : this.stat(x) > 0); },
   /* ---------- นำแผนจากชื่อเรื่องไปใส่แบบฟอร์ม (เฉพาะช่องที่ยังว่าง) ---------- */
   applyPlan(only) {
@@ -19439,16 +19479,17 @@ async function squareImage(src, size, q = 0.84) {
    WhatsNew — “มีอะไรใหม่” ของเวอร์ชันนี้ แสดงครั้งเดียวหลังอัปเดต (และดูซ้ำได้ใน ตั้งค่า → เกี่ยวกับ)
    ===================================================================== */
 const WhatsNew = {
-  title: 'เร็วขึ้น เสถียรขึ้น แม่นยำขึ้น • หน้าตาใหม่ที่เรียบและคม',
+  title: 'ปากกาลบแม่นขึ้น • ศูนย์วิจัยครบตั้งแต่ชื่อเรื่องถึงส่งเล่ม',
   items: [
-    ['⚡', 'เปิดสมุดและเลื่อนหน้าไวขึ้นมาก', 'เปิดสมุดหนา ๆ เร็วขึ้น บันทึกระหว่างเขียนไม่สะดุด เลื่อนข้ามหน้าลื่น เพราะเตรียมหน้าถัดไปไว้ล่วงหน้า • เปิดแอพทิ้งไว้เฉย ๆ ไม่กินแบต'],
-    ['🛡️', 'งานไม่หาย', 'พิมพ์ข้อความค้างไว้ก็บันทึกให้อัตโนมัติ • บันทึกไม่สำเร็จจะลองใหม่เอง • พื้นที่เต็มมีคำเตือน • สลับบัญชีแล้วข้อมูลไม่ปนกัน'],
-    ['🎯', 'สรุปและจัดเอกสารตรงขึ้น', 'หัวข้อที่มีเลข (1. 2. 3.) ที่ตามด้วยรายการไม่ถูกกลืนเข้ากล่องหมายเหตุอีก • หัวข้อใน Word / Excel สีและขนาดตรงกับหน้าตัวอย่าง'],
-    ['🎨', 'หน้าตาใหม่', 'หน้าหลักเรียบขึ้น ปุ่มหลักเด่นชัด ตัวหนังสือรองอ่านง่ายขึ้น โหมดมืดไม่จ้า • มือถือและ iPad แนวตั้งเห็นชื่อสมุดเต็ม'],
-    ['📋', 'คัดลอก / วางถูกอัน', 'คัดลอกจากแอพอื่นหลังคัดลอกในสมุด จะได้ของที่คัดลอกล่าสุดเสมอ'],
-    ['↩️', 'ลบแล้วเลิกทำได้ครบ', 'ย้ายลงถังขยะหลายรายการแล้วกดเลิกทำ กลับเข้าโฟลเดอร์เดิมครบ • สมุดที่โฟลเดอร์แม่หายไปกลับมาแสดงในคลัง'],
+    ['✏️', 'ขีดฆ่าลบแม่นขึ้น', 'ต้องขีดทับลายมือถี่ ๆ จริงจึงลบ ไม่แน่ใจจะไม่ลบ • ค้างปลายปากกาจะเห็นสีแดงก่อนว่ากำลังจะลบอะไร • ลบพลาดกด “ไม่ได้ตั้งใจลบ” คืนได้ทันที • ปรับความไวหรือปิดได้ที่ปุ่ม “ท่าทาง”'],
+    ['⭕', 'วงแล้วแตะค้างเพื่อเลือก', 'วงรอบสิ่งที่ต้องการด้วยปากกา แล้วแตะค้างที่เส้นวง ไม่ต้องสลับเครื่องมือ • ยางลบเลือกลบเฉพาะไฮไลต์ได้ และสลับกลับไปปากกาเดิมให้เอง'],
+    ['🎓', 'ศูนย์วิจัย: เริ่มจากชื่อเรื่อง', 'พิมพ์ชื่อวิจัย แอพแนะนำประเภทวิจัย ตัวแปร วัตถุประสงค์ สมมติฐาน สถิติ และกลุ่มตัวอย่าง แล้ววางโครงทั้งเล่มให้ พร้อมวิธีเขียนและตัวอย่างทุกหัวข้อ'],
+    ['📑', 'แบบฟอร์มและอ้างอิงพร้อมใช้', '11 แบบฟอร์ม เช่น แบบสอบถาม IOC ใบยินยอม Gantt • อ้างอิง APA 7, Vancouver, IEEE, MLA, Chicago • ส่งออกเล่ม 5 บท โครงร่าง 3 บท หรือบทความ เป็น Word / PDF'],
+    ['📊', 'คำนวณสถิติในแอพ', 'วางข้อมูลจาก Excel แล้วได้ค่าสถิติ ตารางผล และประโยครายงาน 17 แบบ ตั้งแต่ x̄ S.D. จนถึง ANOVA และการถดถอย'],
+    ['🎯', 'สรุปและจัดเอกสารแม่นขึ้น', 'อ่านหัวข้อวิชาการ สูตร และค่าสถิติถูกต้องขึ้น • บทความวิจัยได้สรุปแยกวัตถุประสงค์ วิธีวิจัย ผล • มีรูปแบบเอกสาร “งานวิจัย” จัดหน้าแบบวิทยานิพนธ์'],
+    ['✨', 'หน้าหลักรู้ว่าควรทำอะไรต่อ', 'บอกวันสอบที่ใกล้ถึงและงานที่เหลือวันนี้ • การ์ด “ทำวิจัยต่อ” พาไปหัวข้อถัดไปทันที'],
   ],
-  prev: ['2.19–2.23 — แก้ไขแบบ Word/Excel • ส่งออก Excel • ปุ่มบันทึกเหนือตัวอย่าง', ['แก้ไขเอกสารและตารางได้ทุกส่วนในหน้าตัวอย่าง พร้อมตกแต่งกระดาษ', 'ส่งออก Excel (.xlsx) และจัดให้พอดี 1 หน้า', 'แถบบันทึก & ส่งออกอยู่เหนือตัวอย่าง กดครั้งเดียว', 'ปุ่ม “เปิดตำแหน่งไฟล์” ดูไฟล์ที่บันทึกล่าสุด']],
+  prev: ['2.24 — เร็วขึ้น เสถียรขึ้น หน้าตาใหม่ที่เรียบและคม', ['เปิดสมุด บันทึก และเลื่อนหน้าไวขึ้นมาก เปิดทิ้งไว้ไม่กินแบต', 'พิมพ์ค้างไว้ก็บันทึก บันทึกพลาดลองใหม่เอง สลับบัญชีข้อมูลไม่ปนกัน', 'หัวข้อใน Word / Excel ตรงกับหน้าตัวอย่าง', 'ลบหลายรายการแล้วเลิกทำได้ครบ']],
   mm(v) { return String(v || CONFIG.APP_VERSION).split('.').slice(0, 2).join('.'); },
   /* “ไม่ต้องแสดงจุดแจ้งของใหม่” — จำทั้งในเครื่อง และในการตั้งค่าของบัญชี (ซิงค์ไปเครื่องอื่น) */
   off() { return localStorage.getItem('lumi.updQuiet') === '1' || !!(Auth.session && IDB.db && Store.settings.updQuiet); },
