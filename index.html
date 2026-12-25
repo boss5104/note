@@ -2989,6 +2989,27 @@ html[data-dark="1"] .sx-hero-ic{background:rgba(255,255,255,.1)}
 
 @media (prefers-contrast:more){html{--line:var(--text3);--text3:var(--text2)}}
 /* @@end-precision224@@ */
+
+/* =====================================================================
+   2.25 — ท่าทางปากกา • แถบคืนค่าหลังขีดฆ่า
+   ===================================================================== */
+.er-snack{position:absolute;left:50%;bottom:calc(66px + var(--safe-b,0px));transform:translateX(-50%);z-index:42;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:14px;background:#161D2E;color:#EEF2FB;font-size:13.5px;box-shadow:0 1px 2px rgba(0,0,0,.3),0 14px 34px -10px rgba(9,14,30,.55);animation:esIn .22s cubic-bezier(.2,.9,.3,1);white-space:nowrap;touch-action:manipulation}
+.er-snack.out{opacity:0;transform:translate(-50%,6px);transition:.18s}
+.er-snack .es-ic{display:inline-flex;opacity:.75}
+.er-snack .es-b{height:34px;padding:0 13px;border-radius:10px;font-weight:650;font-size:13.5px;color:#161D2E;background:#fff}
+.er-snack .es-b:hover{background:#E6ECFA}
+.er-snack .es-x{width:32px;height:34px;display:grid;place-items:center;border-radius:10px;color:inherit;opacity:.65}.er-snack .es-x:hover{opacity:1;background:rgba(255,255,255,.1)}
+@keyframes esIn{from{opacity:0;transform:translate(-50%,10px)}}
+.gs-panel{width:min(372px,calc(100vw - 32px));padding:12px;display:flex;flex-direction:column;gap:10px}
+.gs-panel.in-set{width:auto;padding:0}
+.gs-h{font-weight:680;font-size:15px;letter-spacing:-.01em}
+.gs-row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center}
+.gs-ic{display:grid;place-items:center;width:52px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent)}.gs-ic svg{width:38px;height:27px}
+.gs-t{display:flex;flex-direction:column;gap:1px;min-width:0}.gs-t b{font-size:13.5px;font-weight:620}.gs-t span{font-size:12.5px;line-height:1.5;color:var(--text2)}
+.gs-seg{display:grid!important;grid-template-columns:.7fr 1.35fr 1fr .7fr}.gs-seg button{justify-content:center;padding:0 6px;font-size:13px}
+.gs-note{font-size:12px;line-height:1.55;color:var(--text3)}
+.gs-panel .linkbtn{align-self:flex-start;font-size:12.5px;color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.er-snack{animation:none}}
 </style>
 </head>
 <body>
@@ -5528,6 +5549,14 @@ function strokeHits(s, x, y, r) {
   if (s.fill && s.closed) { const P = []; for (let i = 0; i < n; i++) P.push([p[i * 3], p[i * 3 + 1]]); return pointInPoly(x, y, P); }
   return false;
 }
+/* ยางลบกวาดจากจุดก่อนหน้า → จุดนี้ (ลากเร็วแค่ไหนก็ไม่ข้ามเส้น) */
+function strokeSweep(s, ax, ay, bx, by, r) {
+  if (!s.bb) strokeBB(s); if (!bbHit(s.bb, Math.min(ax, bx) - r, Math.min(ay, by) - r, Math.max(ax, bx) + r, Math.max(ay, by) + r)) return false;
+  if (strokeHits(s, bx, by, r)) return true; if (ax === bx && ay === by) return false;
+  const p = s.pts, n = p.length / 3, rr = r + s.w / 2; if (distToSeg(p[0], p[1], ax, ay, bx, by) < rr) return true;
+  for (let i = 1; i < n; i++) if (distToSeg(p[i * 3], p[i * 3 + 1], ax, ay, bx, by) < rr || Scratch.segX(ax, ay, bx, by, p[i * 3 - 3], p[i * 3 - 2], p[i * 3], p[i * 3 + 1])) return true;
+  return strokeHits(s, ax, ay, r);
+}
 function pointInPoly(x, y, P) { let inside = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; } return inside; }
 function applyM(m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
 function mulM(a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; }
@@ -5610,6 +5639,146 @@ function shapeGeom(kind, x0, y0, x1, y1) {
 }
 
 /* =====================================================================
+   2.25 Scratch — ตัดสินว่าเส้นที่เพิ่งเขียนเป็น “ขีดฆ่าเพื่อลบ” หรือเป็นลายมือ/แรเงา/ขีดเน้น
+   เดิมนับแค่ “กลับทิศกี่ครั้ง” → เขียน m, w, ณ, ฌ หรือแรเงาทับของเดิมแล้วโดนลบ
+   ตอนนี้ต้องครบทุกข้อ: (1) เป็นซิกแซกถี่ ๆ หลายเที่ยวที่ทับแนวเดิม (2) ตัดผ่านหมึกเดิมจริงหลายเที่ยว (มุมตัดชัด ไม่ใช่เขียนย้ำแนวเดิม)
+   (3) หมึกเดิมส่วนใหญ่อยู่ใต้รอยขีด (4) ไม่ใช่การแรเงาในกรอบ/วงกลม หรือแรเงาซ้อนแรเงา
+   ฟังก์ชันล้วน ไม่แตะหน้าจอ — ใช้ทดสอบแยกได้
+   ===================================================================== */
+const Scratch = {
+  /* แยกเส้นเป็น “เที่ยว” ตามแกนที่แกว่งมากที่สุด */
+  passes(p, th0) {
+    const n = p.length / 3; let best = null;
+    for (let a = 0; a < 12; a++) {
+      const cs = Math.cos(a * Math.PI / 12), sn = Math.sin(a * Math.PI / 12), v = new Float64Array(n); let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i < n; i++) { const q = p[i * 3] * cs + p[i * 3 + 1] * sn; v[i] = q; if (q < lo) lo = q; if (q > hi) hi = q; }
+      const ext = hi - lo, th = Math.max(th0, ext * 0.28); if (ext < th0 * 2) continue;
+      const cut = [0]; let dir = 0, e = 0, mn = 0, mx = 0;
+      for (let i = 1; i < n; i++) {
+        if (!dir) { if (v[i] > v[mx]) mx = i; if (v[i] < v[mn]) mn = i; if (v[mx] - v[mn] > th) { dir = mx > mn ? 1 : -1; const s = dir > 0 ? mn : mx; if (Math.abs(v[s] - v[0]) > th * 0.6) cut.push(s); e = dir > 0 ? mx : mn; } continue; }
+        if (dir > 0 ? v[i] > v[e] : v[i] < v[e]) e = i;
+        else if (Math.abs(v[i] - v[e]) > th) { cut.push(e); dir = -dir; e = i; }
+      }
+      if (!dir) continue; cut.push(e);
+      const seg = []; for (let i = 1; i < cut.length; i++) if (cut[i] > cut[i - 1]) seg.push([cut[i - 1], cut[i]]);
+      const amps = seg.map(([i, j]) => Math.abs(v[j] - v[i])), top = amps.slice().sort((x, y) => y - x), med = top[top.length >> 1] || 0;
+      const keep = seg.filter((s, i) => amps[i] >= med * 0.5), travel = amps.reduce((x, y) => x + y, 0);
+      if (!best || travel > best.travel) best = { travel, seg: keep, v, cs, sn, amp: med };
+    }
+    return best;
+  },
+  hull(P) {
+    const a = P.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1]); if (a.length < 3) return a;
+    const cr = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]), half = L => { const o = []; for (const p of L) { while (o.length > 1 && cr(o[o.length - 2], o[o.length - 1], p) <= 0) o.pop(); o.push(p); } o.pop(); return o; };
+    return half(a).concat(half(a.reverse()));
+  },
+  area(P) { let s = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) s += P[j][0] * P[i][1] - P[i][0] * P[j][1]; return Math.abs(s) / 2; },
+  /* รูปร่างของเส้น: null = ไม่ใช่ซิกแซกแน่ ๆ */
+  shape(p, z = 1, ms = 0) {
+    const n = p.length / 3; if (n < 10) return null;
+    const px = 1 / z, b = this.passes(p, 5 * px); if (!b || b.seg.length < 4) return null;
+    const { seg, v, cs, sn } = b, P = seg.length; let len = 0, ov = 0, st = 0, amp = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < n; i++) { const x = p[i * 3], y = p[i * 3 + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (i) len += Math.hypot(x - p[i * 3 - 3], y - p[i * 3 - 2]); }
+    if (Math.max(x1 - x0, y1 - y0) < 13 * px) return null;
+    const w = i => -p[i * 3] * sn + p[i * 3 + 1] * cs; let wlo = Infinity, whi = -Infinity; for (let i = 0; i < n; i++) { const q = w(i); if (q < wlo) wlo = q; if (q > whi) whi = q; }
+    seg.forEach(([i, j], k) => {
+      let l = 0; for (let m = i + 1; m <= j; m++) l += Math.hypot(p[m * 3] - p[m * 3 - 3], p[m * 3 + 1] - p[m * 3 - 2]);
+      st += Math.hypot(p[j * 3] - p[i * 3], p[j * 3 + 1] - p[i * 3 + 1]) / (l || 1); amp += Math.abs(v[j] - v[i]);
+      if (k) { const [a, c] = seg[k - 1], lo = Math.max(Math.min(v[i], v[j]), Math.min(v[a], v[c])), hi = Math.min(Math.max(v[i], v[j]), Math.max(v[a], v[c])); ov += Math.max(0, hi - lo) / (Math.min(Math.abs(v[j] - v[i]), Math.abs(v[c] - v[a])) || 1); }
+    });
+    amp /= P; const cross = whi - wlo, gap = cross / Math.max(1, P - 1);
+    const step = Math.max(1, Math.floor(n / 160)), pts = []; for (let i = 0; i < n; i += step) pts.push([p[i * 3], p[i * 3 + 1]]); pts.push([p[n * 3 - 3], p[n * 3 - 2]]);
+    const hull = this.hull(pts);
+    return { P, seg, amp, cross, gap, ratio: gap / (amp || 1), overlap: ov / Math.max(1, P - 1), straight: st / P, len, speed: ms > 0 ? len * z / ms : 0, bb: [x0, y0, x1, y1], hull, area: this.area(hull), pts, z };
+  },
+  /* ระดับความเข้มงวด — bias: ผู้ใช้เคยกด “ไม่ได้ตั้งใจลบ” กี่ครั้ง (ยิ่งมากยิ่งต้องชัดเจน) */
+  level(mode, bias = 0) {
+    const b = Math.min(3, Math.max(0, bias));
+    if (mode === 'sensitive') return { P: 4 + b, overlap: .5, straight: .6, ratio: .85, crossP: 2, crossR: .4, cov: .5, slow: 0 };
+    if (mode === 'hold') return { P: 4, overlap: .5, straight: .6, ratio: .9, crossP: 2, crossR: .34, cov: .5, slow: 0, held: true };
+    return { P: 5 + (b >= 2 ? 1 : 0), overlap: .6, straight: .68, ratio: .72 - b * .04, crossP: 3, crossR: .5 + b * .04, cov: .6 + b * .03, slow: .22 };
+  },
+  isZig(G, K) { return !!G && G.P >= K.P && G.overlap >= K.overlap && G.straight >= K.straight && G.ratio <= K.ratio && !(K.slow && G.speed && G.speed < K.slow && G.P < 8); },
+  segX(ax, ay, bx, by, cx, cy, dx, dy) {
+    const r1 = bx - ax, r2 = by - ay, s1 = dx - cx, s2 = dy - cy, d = r1 * s2 - r2 * s1; if (!d) return 0;
+    const t = ((cx - ax) * s2 - (cy - ay) * s1) / d, u = ((cx - ax) * r2 - (cy - ay) * r1) / d; if (t < 0 || t > 1 || u < 0 || u > 1) return 0;
+    return Math.abs(d) / (Math.hypot(r1, r2) * Math.hypot(s1, s2));                                    // sin ของมุมตัด
+  },
+  /* เส้น q ถูกรอยขีด (G จากจุด p) ทับอย่างไร: สัดส่วนที่ถูกทับ + เที่ยวที่ตัดผ่านจริง */
+  hit(q, p, G) {
+    const px = 1 / G.z, Q = q.pts, m = Q.length / 3, D = Math.max(4.5 * px, Math.min(G.gap * .7, G.amp * .4)) + q.w / 2, hb = G.bb;
+    let tot = 0, inn = 0; const near = (x, y) => { for (let i = 1; i < G.pts.length; i++) if (distToSeg(x, y, G.pts[i - 1][0], G.pts[i - 1][1], G.pts[i][0], G.pts[i][1]) <= D) return true; return false; };
+    const st = Math.max(1, Math.floor(m / 28)), S = []; for (let i = 0; i < m; i += st) S.push([Q[i * 3], Q[i * 3 + 1]]); if (m > 1) S.push([Q[m * 3 - 3], Q[m * 3 - 2]]);
+    for (let i = 0; i < Math.max(1, S.length - 1); i++) {                                               // ถ่วงด้วยความยาวจริง ไม่ใช่จำนวนจุด
+      const a = S[i], c = S[i + 1] || a, l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1e-3, k = Math.min(40, Math.max(1, Math.ceil(l / (6 * px))));
+      for (let j = 0; j < k; j++) { const t = (j + .5) / k, x = a[0] + (c[0] - a[0]) * t, y = a[1] + (c[1] - a[1]) * t; tot += l / k; if (x >= hb[0] && x <= hb[2] && y >= hb[1] && y <= hb[3] && pointInPoly(x, y, G.hull) && near(x, y)) inn += l / k; }
+    }
+    const over = new Set(), touch = new Set(), r = q.w / 2 + 1.5 * px, tiny = m === 1 || Math.hypot(q.bb[2] - q.bb[0], q.bb[3] - q.bb[1]) - q.w * 3.2 - 4 < 7 * px;
+    G.seg.forEach(([i0, i1], k) => {
+      for (let i = i0 + 1; i <= i1; i++) {
+        const ax = p[i * 3 - 3], ay = p[i * 3 - 2], bx = p[i * 3], by = p[i * 3 + 1];
+        if (Math.max(ax, bx) < q.bb[0] || Math.min(ax, bx) > q.bb[2] || Math.max(ay, by) < q.bb[1] || Math.min(ay, by) > q.bb[3]) continue;
+        if (tiny) { if (distToSeg(Q[0], Q[1], ax, ay, bx, by) <= r + 2 * px) { over.add(k); touch.add(k); return; } continue; }
+        for (let j = 1; j < m; j++) { const s = this.segX(ax, ay, bx, by, Q[j * 3 - 3], Q[j * 3 - 2], Q[j * 3], Q[j * 3 + 1]); if (s) { touch.add(k); if (s >= .42) { over.add(k); return; } } }
+      }
+    });
+    return { cov: inn / (tot || 1), over, touch, tiny };
+  },
+  /* รอยขีดอยู่ “ข้างใน” รูปปิด (ฝนคำตอบ / แรเงาในกรอบ) */
+  encloses(q, G) {
+    const Q = q.pts, m = Q.length / 3; if (m < 4) return false; const d = Math.hypot(Q[0] - Q[m * 3 - 3], Q[1] - Q[m * 3 - 2]), dg = Math.hypot(q.bb[2] - q.bb[0], q.bb[3] - q.bb[1]); if (!q.closed && d > dg * .3) return false;
+    const st = Math.max(1, Math.floor(m / 60)), P = []; for (let i = 0; i < m; i += st) P.push([Q[i * 3], Q[i * 3 + 1]]);
+    const A = this.area(P); if (A < G.area * .55) return false;
+    let inn = 0; for (const [x, y] of G.pts) if (pointInPoly(x, y, P)) inn++; return inn / G.pts.length >= .62;
+  },
+  flat(q) { const Q = q.pts, m = Q.length / 3, d = Math.hypot(Q[m * 3 - 3] - Q[0], Q[m * 3 - 2] - Q[1]); let l = 0; for (let i = 1; i < m; i++) l += Math.hypot(Q[i * 3] - Q[i * 3 - 3], Q[i * 3 + 1] - Q[i * 3 - 2]); return d / (l || 1) > .93; },
+  /* เขียนย้ำแนวเดิม (ทำตัวให้หนา/แก้ลายมือ): รอยใหม่เดินขนานชิดหมึกเดิมเกือบตลอด ในทุกทิศทาง */
+  traced(p, qs, G) {
+    const px = 1 / G.z, n = p.length / 3, st = Math.max(1, Math.floor(n / 90)); let near = 0, tot = 0;
+    for (let i = st; i < n; i += st) {
+      const x = p[i * 3], y = p[i * 3 + 1], dx = x - p[(i - st) * 3], dy = y - p[(i - st) * 3 + 1], l = Math.hypot(dx, dy); if (!l) continue; tot += l; let ok = false;
+      for (const q of qs) {
+        const Q = q.pts, m = Q.length / 3, R = Math.min(5.5 * px, G.amp * .16) + q.w / 2; if (!bbHit(q.bb, x - R, y - R, x + R, y + R)) continue;
+        for (let j = 1; j < m && !ok; j++) { const ax = Q[j * 3 - 3], ay = Q[j * 3 - 2], ex = Q[j * 3] - ax, ey = Q[j * 3 + 1] - ay, k = Math.hypot(ex, ey); if (k && distToSeg(x, y, ax, ay, ax + ex, ay + ey) <= R && Math.abs(dx * ex + dy * ey) / (l * k) > .8) ok = true; }
+        if (ok) break;
+      }
+      if (ok) near += l;
+    }
+    return near / (tot || 1);
+  },
+  /* → { kill:[เส้น], objs:[วัตถุ] } หรือ null = เป็นลายมือ ไม่ใช่การลบ */
+  decide(s, strokes, objs, o = {}) {
+    const z = o.z || 1, K = this.level(o.held ? 'hold' : o.mode, o.bias), G = this.shape(s.pts, z, o.ms); if (!this.isZig(G, K)) return null;
+    const p = s.pts, pad = 2 / z, bb = [G.bb[0] - pad, G.bb[1] - pad, G.bb[2] + pad, G.bb[3] + pad], cand = [], over = new Set(), touch = new Set();
+    for (const q of strokes) {
+      if (!q.bb) strokeBB(q); if (!bbHit(q.bb, ...bb)) continue;
+      const H = this.hit(q, p, G); if (H.cov < K.cov) continue;
+      if (this.encloses(q, G)) continue;
+      if (!K.held && o.mode !== 'sensitive' && !H.tiny) { const g = q.pts.length > 30 ? this.shape(q.pts, z) : null; if (g && g.P >= 6 && g.ratio < .3 && G.area < g.area * 1.5) continue; }   // แรเงาซ้อนแรเงา
+      cand.push([q, H]);
+    }
+    /* ถ้ามีหมึกปากกาอยู่ใต้รอยขีด ลบเฉพาะหมึก เก็บแถบไฮไลต์ไว้ */
+    const ink = cand.some(([q]) => q.t !== 'hl'), C = cand.filter(([q]) => !ink || q.t !== 'hl');
+    C.forEach(([, H]) => { H.over.forEach(k => over.add(k)); H.touch.forEach(k => touch.add(k)); });
+    const need = Math.max(K.crossP, Math.ceil(G.P * (G.P >= 8 ? K.crossR * .68 : K.crossR)));   // ขีดหลายเที่ยวข้ามช่องว่างระหว่างตัวอักษรได้
+    /* ขีดขนานกับเส้นเดิม (ลบเส้นขีดยาว ๆ) ต้องกินพื้นที่กว้างจริง — ไม่ใช่ขีดย้ำเส้นใต้ให้หนา */
+    const wide = G.P >= (K.held ? 4 : 6) && G.ratio <= .4 && G.cross >= Math.max(11 / z, G.amp * .1), par = wide && C.length > 0 && C.every(([q, H]) => H.cov >= .85 && (H.touch.size >= need || this.flat(q)));
+    let kill = C.length && (over.size >= need || par) ? C.map(c => c[0]) : [];
+    if (kill.length && !par) {
+      const len = q => { const Q = q.pts; let l = 0; for (let i = 3; i < Q.length; i += 3) l += Math.hypot(Q[i] - Q[i - 3], Q[i + 1] - Q[i - 2]); return l; };
+      const t = this.traced(p, kill, G), r = G.len / (kill.reduce((a, q) => a + len(q), 0) || 1); if (r < 1.5 && (t > .8 || t > .66 && G.P <= 6)) kill = [];
+    }
+    /* ข้อความพิมพ์/สติกเกอร์: ไม่มีเส้นให้ตัด จึงต้องเป็นรอยขีดทึบชัดเจนจริง ๆ • ไม่ลบโน้ตแปะ (คนมักเขียนทับ) */
+    const solid = K.held || o.mode === 'sensitive' ? G.P >= 5 : G.P >= 7 && G.ratio <= .3;
+    const ko = solid ? (objs || []).filter(ob => {
+      if (ob.lock || ob.note || !['text', 'sticker'].includes(ob.type)) return false; const oh = ob.h || 30;
+      const ix = Math.max(0, Math.min(ob.x + ob.w, G.bb[2]) - Math.max(ob.x, G.bb[0])), iy = Math.max(0, Math.min(ob.y + oh, G.bb[3]) - Math.max(ob.y, G.bb[1])); return ix * iy >= ob.w * oh * .6;
+    }) : [];
+    return kill.length || ko.length ? { kill, objs: ko, G } : null;
+  }
+};
+
+/* =====================================================================
    EDITOR — notebook pages + infinite whiteboard
    Layers: bgC (paper) → #world (images/text/stickers DOM) → inkC (strokes) → liveC (active stroke) → #worldTop (rulers) → #ui
    ===================================================================== */
@@ -5686,6 +5855,7 @@ const Editor = {
     let T = null; try { T = JSON.parse(localStorage.getItem('lumi.tools') || 'null'); } catch (e) {}
     this.T = Object.assign({ pen: { type: 'ballpoint', c: '#1f2a44', w: 2.2 }, pencil: { c: '#3d3d3d', w: 2.2 }, hl: { c: '#ffe66d', w: 18, straight: true }, eraser: { mode: 'stroke', w: 22 }, shape: { k: 'rect', c: '#3b6fd8', w: 2.5, fill: false, dash: false }, text: { font: 'IBM Plex Sans Thai', size: 18, c: '#1f2a44' }, note: { c: '#fff3a6', sz: 'm', font: 'Itim', tilt: true }, tape: { c: '#a5d8ff' }, laser: { c: '#ff3b3b' }, select: { m: 'rect' }, lasso: { m: 'free' } }, T || {});
     this.penSeen = localStorage.getItem('lumi.penSeen') === '1';
+    if (this.T.eraser.mode === 'hl') Object.assign(this.T.eraser, { mode: 'stroke', hlOnly: true });
     const st = this.stage;
     st.addEventListener('pointerdown', e => this.pDown(e));
     st.addEventListener('pointermove', e => this.pMove(e), { passive: false });
@@ -5775,7 +5945,7 @@ const Editor = {
     }
   },
   async close(silent) {
-    this.finishText(); this.clearSel(); Pages.hide();
+    this.finishText(); this.clearSel(); Pages.hide(); this.dropSnack();
     this.stopFlip();
     if (this.doc) { LS.set('lumi.pos.' + this.doc.id, Object.assign({}, this.view, this.spreads ? { sp: this.bookSp } : {})); Rulers.persist(); await this.save(); Tabs.keep(this); }
     Rulers.reset(); this.ui.classList.remove('r-dim');
@@ -5981,7 +6151,7 @@ const Editor = {
     if (op.props) { const p = this.data.pages.find(x => x.id === op.pid); if (p) Object.assign(p, op[st]); this.relayout(); }
     (op.ch || []).forEach(c => { const L = this.Lof(c.pid); if (!L) return; L.p.strokes = c[st].s; if (L.p.objs !== c[st].o) { L.p.objs = c[st].o; this.syncObjs(L); } });
   },
-  doUndo() { this.finishText(); const op = this.undo.pop(); if (!op) return; this.clearSel(); this.applyOp(op, 'b'); this.redo.push(op); this.updUndo(); this.markDirty(); this.render(); Pages.refresh(); },
+  doUndo() { this.finishText(); const op = this.undo.pop(); if (!op) return; if (this._snack && this._snack._op === op) this.dropSnack(true); if (op.scr && now() - op.scr < 9000) { op.scr = 0; this.scratchLearn(.34); } this.clearSel(); this.applyOp(op, 'b'); this.redo.push(op); this.updUndo(); this.markDirty(); this.render(); Pages.refresh(); },
   doRedo() { this.finishText(); const op = this.redo.pop(); if (!op) return; this.clearSel(); this.applyOp(op, 'a'); this.undo.push(op); this.updUndo(); this.markDirty(); this.render(); Pages.refresh(); },
   updUndo() { $('#edUndo').disabled = !this.undo.length; $('#edRedo').disabled = !this.redo.length; },
   relayout() { this.layout(); this.buildObjs(); this.clampView(); this.applyView(); this.render(); },
@@ -5989,7 +6159,7 @@ const Editor = {
   fingerDraws() { const f = Store.settings.fingerDraw; return f === 'on' || (f === 'auto' && !this.penSeen); },
   pDown(e) {
     if (!this.data) return;
-    if (e.target.closest('.selbar, .textbar, .ruler-tools, .pop')) return;
+    if (e.target.closest('.selbar, .textbar, .ruler-tools, .pop, .er-snack')) return;
     const type = e.pointerType, [x, y] = this.pt(e);
     if (this.editing && e.target.closest('.editing')) return;
     if (type === 'pen' && !this.penSeen) { this.penSeen = true; localStorage.setItem('lumi.penSeen', '1'); if (Store.settings.fingerDraw === 'auto') toast('ตรวจพบ Apple Pencil ✏️ — นิ้วจะใช้เลื่อน/ซูม (วางมือบนจอได้)'); }
@@ -6034,7 +6204,7 @@ const Editor = {
     if (this.act) { this.act.id = e.pointerId; this.act.t0 = now(); this.act.pen = type === 'pen'; try { this.stage.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); }
   },
   pMove(e) {
-    const p = this.ptrs.get(e.pointerId);
+    const p = this.ptrs.get(e.pointerId); if (p && p.type === 'pen') this.lastPen = now();
     if (!p) { if (this.tool === 'eraser' && e.pointerType !== 'touch' && !this.act) this.eraserCursor(...this.pt(e)); return; }
     [p.x, p.y] = this.pt(e);
     if (p.type === 'touch' && !this.touchEv) this.tapMove(e.pointerId, p.x, p.y);
@@ -6043,7 +6213,7 @@ const Editor = {
     if (this.act && this.act.id === e.pointerId && this.act.move) { e.preventDefault(); if (p.type === 'touch' && this._gs && this._gs.moved && !this.pinch) return; this.act.move(e, p.x, p.y); }
   },
   pUp(e, cancel) {
-    const p = this.ptrs.get(e.pointerId); this.ptrs.delete(e.pointerId);
+    const p = this.ptrs.get(e.pointerId); this.ptrs.delete(e.pointerId); if (p && p.type === 'pen') this.lastPen = now();
     if (e.pointerType === 'touch' && !this.touchEv) this.tapUp(e.pointerId, cancel);
     if (this.pinch && p && p.type === 'touch' && this.pinch.src === 'touch') return;
     if (this.pinch && p && p.type === 'touch') { const left = [...this.ptrs.values()].filter(q => q.type === 'touch').length; if (left < 2) this.endPinch(); return; }
@@ -6055,7 +6225,7 @@ const Editor = {
     const t = now(); let g = this.tapG;
     if (!g || !g.live.size) g = this.tapG = { t0: t, live: new Set(), start: new Map(), n: 0, bad: false, u0: this.undo.length, r0: this.redo.slice() };
     if (t - g.t0 > 260) g.bad = true;                                     // นิ้วถัดไปมาช้าเกิน = ไม่ใช่การแตะ
-    if (this.lastPen && t - this.lastPen < 700) g.bad = true;             // เพิ่งเขียนด้วยปากกา — กันฝ่ามือ
+    if (this.act && this.act.pen || this.lastPen && t - this.lastPen < 1200) g.bad = true;             // เพิ่งเขียนด้วยปากกา — กันฝ่ามือ
     g.live.add(id); g.start.set(id, [x, y]); g.n = Math.max(g.n, g.live.size);
   },
   tapMove(id, x, y) {
@@ -6064,7 +6234,7 @@ const Editor = {
   },
   tapUp(id, cancel) {
     const g = this.tapG; if (!g || !g.live.has(id)) return;
-    g.live.delete(id); if (cancel) g.bad = true; if (g.live.size) return;
+    g.live.delete(id); if (cancel || this.lastPen && this.lastPen >= g.t0) g.bad = true; if (g.live.size) return;       // ฝ่ามือแตะระหว่างเขียน ≠ เคาะเพื่อเลิกทำ
     this.tapG = null;
     if (g.n === 1) return this.oneTap(g, id);
     this.lastTap = null;
@@ -6224,7 +6394,8 @@ const Editor = {
     if (tool === 'pen') s.pen = T.type; if (tool === 'hl') s.a = 0.38;
     const snap = Rulers.pick(wx, wy), sm = clamp(Store.settings.smoothing ?? .55, 0, .9), k = 1 - sm * 0.72;
     const incremental = (tool === 'pen' || tool === 'pencil') && isVarW(s);
-    let lx = null, ly = null, lp = 0.5, drawnTo = 0, holdT = null, recog = null, raf = 0, liveP = null;
+    let lx = null, ly = null, lp = 0.5, drawnTo = 0, holdT = null, recog = null, raf = 0, liveP = null, tail = null, scrT = null, scr = null, scrAt = null, dead = false, lastEv = null;
+    const born = e.timeStamp || performance.now(), gest = (tool === 'pen' || tool === 'pencil') && !Rulers.pick(wx, wy), ring = gest ? this.loopAt(L, wx - L.x, wy - L.y) : null;
     const self = this, minD = 0.45 / this.view.z;
     const push = (ev, final) => {
       const [sx, sy] = this.pt(ev); let [ax, ay] = this.toWorld(sx, sy); ax -= L.x; ay -= L.y;
@@ -6237,11 +6408,11 @@ const Editor = {
       s.pts.push(nx, ny, lp); lx = nx; ly = ny;
     };
     const drawLive = () => {
-      raf = 0; if (recog) return;
+      raf = 0; if (recog || scr || dead) return;
       const c = this.liveX; this.liveTransform(L);
       if (!this.isWB) { c.save(); c.beginPath(); c.rect(0, 0, L.p.w, L.p.h); c.clip(); }
       /* 2.10 — คมที่สุดตอนเขียน: ต่อเส้นลงใน Path2D เดียวแล้วเติมสีทั้งเส้นใหม่ทุกเฟรม (เดิมเติมทีละท่อน ขอบซ้อนกันจนแตก/หนา) */
-      if (incremental) { const n = s.pts.length / 3; if (n > drawnTo) { liveP = capsulePath(s, Math.max(0, drawnTo - 1), liveP || new Path2D()); drawnTo = n; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.liveC.width, this.liveC.height); c.restore(); c.fillStyle = tool === 'pencil' ? pencilPattern(c, s.c) : s.pen === 'glitter' ? glitterPattern(c, s.c) : s.c; if (tool === 'pencil') c.globalAlpha = 0.92; c.fill(liveP); c.globalAlpha = 1; } }
+      if (incremental) { const n = s.pts.length / 3; if (n > drawnTo) { liveP = capsulePath(s, Math.max(0, drawnTo - 1), liveP || new Path2D()); drawnTo = n; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.liveC.width, this.liveC.height); c.restore(); c.fillStyle = tool === 'pencil' ? pencilPattern(c, s.c) : s.pen === 'glitter' ? glitterPattern(c, s.c) : s.c; if (tool === 'pencil') c.globalAlpha = 0.92; c.fill(liveP); if (tail && tail.length > 2) { const w = strokeWidthFn(s)(n - 1); c.strokeStyle = c.fillStyle; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(tail[0], tail[1]); for (let i = 2; i < tail.length; i += 2) c.lineTo(tail[i], tail[i + 1]); c.stroke(); } c.globalAlpha = 1; } }
       else { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.liveC.width, this.liveC.height); this.liveTransform(L); if (!this.isWB) { c.beginPath(); c.rect(0, 0, L.p.w, L.p.h); c.clip(); } const t = Object.assign({}, s, { _p: null }); if (tool === 'hl' && T.straight && s.pts.length > 6 && this.isStraightish(s.pts)) t.pts = this.straighten(s.pts); drawStroke(c, buildStroke(t)); }
       if (!this.isWB) c.restore();
     };
@@ -6249,127 +6420,145 @@ const Editor = {
     const armHold = () => {
       clearTimeout(holdT); if (!Store.settings.shapeSnap || snap) return;
       holdT = setTimeout(() => {
-        if (s.pts.length < 18) return;
+        if (s.pts.length < 18 || scr || dead) return;
         const sh = recognizeShape(s.pts); if (!sh) return;
         recog = sh; s.pts = shapeToPts(sh); if (sh.kind !== 'line') s.closed = false;
         this.clearLive(); this.liveTransform(L); drawStroke(this.liveX, buildStroke(Object.assign({}, s, { _p: null })));
         if (navigator.vibrate) navigator.vibrate(10);
       }, 520);
     };
+    /* ขีดฆ่าแล้วค้างปลายปากกา → แสดงให้เห็นก่อนว่าจะลบอะไร (สีแดงจาง) ยกปากกา = ลบ • ลากต่อ = ยกเลิก */
+    const armScratch = () => {
+      clearTimeout(scrT); if (!gest || s.pts.length < 30 || this.scratchMode() === 'off') return;
+      scrT = setTimeout(() => {
+        if (recog || dead) return; const d = this.scratchFind(L, s, 0, true); if (!d) return; scr = d; clearTimeout(holdT); scrAt = lastEv && [lastEv.clientX, lastEv.clientY];
+        this.clearLive(); this.liveTransform(L); const c = this.liveX; d.kill.forEach(q => drawStroke(c, buildStroke(Object.assign({}, q, { c: '#ff4d4f', w: q.w + 1.4 / this.view.z, _p: null, t: 'pen', pen: 'ballpoint', fill: null })), .62)); drawStroke(c, buildStroke(Object.assign({}, s, { _p: null })), .22);
+        d.objs.forEach(o => { c.fillStyle = 'rgba(255,77,79,.22)'; c.fillRect(o.x, o.y, o.w, o.h || 30); }); if (navigator.vibrate) navigator.vibrate(8);
+      }, 360);
+    };
+    if (ring) scrT = setTimeout(() => { if (s.pts.length > 9) return; dead = true; cancelAnimationFrame(raf); clearTimeout(holdT); this.clearLive(); Rulers.dim(false); if (!this.circleSelect(L, ring)) dead = false; }, 430);
     push(e); sched(); armHold(); if (Rulers.active) Rulers.dim(true);
     return {
-      cancel: () => { clearTimeout(holdT); cancelAnimationFrame(raf); this.clearLive(); Rulers.dim(false); Rulers.measureEnd(); },
+      cancel: () => { clearTimeout(holdT); clearTimeout(scrT); cancelAnimationFrame(raf); this.clearLive(); Rulers.dim(false); Rulers.measureEnd(); },
       move(ev) {
-        if (recog) return;
+        lastEv = ev; if (recog || dead) return;
+        if (scr) { if (scrAt && Math.hypot(ev.clientX - scrAt[0], ev.clientY - scrAt[1]) < 16) return; scr = null; drawnTo = 0; liveP = null; }
         const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : null; const list = evs && evs.length ? evs : [ev];
         const before = s.pts.length; for (const c of list) push(c);
-        if (s.pts.length > before) { sched(); const n = s.pts.length; if (n >= 6 && Math.hypot(s.pts[n - 3] - s.pts[n - 6], s.pts[n - 2] - s.pts[n - 5]) * self.view.z > 1.2) armHold(); }
+        /* ปลายเส้นตามปากกาทัน: ต่อช่วงสั้น ๆ จากตำแหน่งที่เบราว์เซอร์คาดไว้ (วาดบนชั้นชั่วคราวเท่านั้น ไม่บันทึก) */
+        if (incremental && !snap && s.pts.length > 6) { const f = (ev.getPredictedEvents ? ev.getPredictedEvents() : []).slice(0, 2), n = s.pts.length; tail = [s.pts[n - 3], s.pts[n - 2]]; [ev, ...f].forEach(q => { const [sx, sy] = self.pt(q), [ax, ay] = self.toWorld(sx, sy); tail.push(ax - L.x, ay - L.y); }); }
+        if (s.pts.length > before) { sched(); const n = s.pts.length; if (n >= 6 && Math.hypot(s.pts[n - 3] - s.pts[n - 6], s.pts[n - 2] - s.pts[n - 5]) * self.view.z > 1.2) { armHold(); if (!ring || n > 30) armScratch(); } }
       },
       end(ev) {
-        clearTimeout(holdT); cancelAnimationFrame(raf); Rulers.dim(false);
-        if (!recog && ev && ev.clientX != null && ev.type !== 'pointercancel') push(ev, true);
+        clearTimeout(holdT); clearTimeout(scrT); cancelAnimationFrame(raf); Rulers.dim(false); if (dead) { Rulers.measureEnd(); return; }
+        if (!recog && !scr && ev && ev.clientX != null && ev.type !== 'pointercancel') push(ev, true);
         Rulers.measureEnd();
         if (tool === 'hl' && T.straight && !recog && s.pts.length > 6 && self.isStraightish(s.pts)) s.pts = self.straighten(s.pts);
         if (s.pts.length === 3) s.pts.push(s.pts[0] + 0.3, s.pts[1] + 0.3, s.pts[2]);
         s.pts = s.pts.map(v => Math.round(v * 100) / 100);
-        if ((tool === 'pen' || tool === 'pencil') && !recog && !snap && Store.settings.scratchErase !== false && self.scratchOut(L, s)) { self.clearLive(); return; }
-        buildStroke(s); self.commit(L, { s: L.p.strokes.concat([s]) });
+        if (gest && !recog && !snap && ev && ev.type !== 'pointercancel') { const d = scr || self.scratchFind(L, s, (ev.timeStamp || performance.now()) - born, false); if (d) { self.clearLive(); return self.scratchOut(L, s, d); } }
+        buildStroke(s); if (tool === 'pen' && Store.settings.circleLasso !== false && self.inLoop(L, s)) s._loopT = now();
+        self.commit(L, { s: L.p.strokes.concat([s]) });
         self.clearLive();
         if (self.gesture && self.slow) self.render(); else { self.drawPageInk(self.inkX, L, [s]); }
         Recent.add(s.c);
       }
     };
   },
-  /* 2.10 — ขีดฆ่า = ลบ: เขียนเส้นซิกแซกกลับไปกลับมาทับตัวหนังสือ → ลบลายมือ/ข้อความที่ถูกขีดทับ */
-  isScribble(p) {
-    const n = p.length / 3; if (n < 10) return null;
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, len = 0;
-    for (let i = 0; i < n; i++) { const x = p[i * 3], y = p[i * 3 + 1]; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); if (i) len += Math.hypot(x - p[i * 3 - 3], y - p[i * 3 - 2]); }
-    const w = x1 - x0, hh = y1 - y0, big = Math.max(w, hh); if (big < 14) return null;
-    /* นับจำนวนครั้งที่กลับทิศ (มีระยะหน่วง กันสั่นมือ) ตามแกนนอนและแกนตั้ง */
-    const rev = (ax, ext) => {
-      const th = Math.max(4, ext * 0.3); let dir = 0, hi = p[ax], lo = p[ax], e = 0, cnt = 0;
-      for (let i = 1; i < n; i++) {
-        const v = p[i * 3 + ax];
-        if (!dir) { hi = Math.max(hi, v); lo = Math.min(lo, v); if (hi - lo > th) { dir = v === hi ? 1 : -1; e = v; } continue; }
-        if (dir > 0) { if (v > e) e = v; else if (e - v > th) { cnt++; dir = -1; e = v; } }
-        else { if (v < e) e = v; else if (v - e > th) { cnt++; dir = 1; e = v; } }
-      }
-      return cnt;
-    };
-    const rx = rev(0, w), ry = rev(1, hh);
-    if (!(rx >= 3 || ry >= 4) || len < big * 2.6) return null;
-    return [x0, y0, x1, y1];
+  /* 2.25 — ท่าทางปากกา: โหมดขีดฆ่าเพื่อลบ (precise = ชัดเจนเท่านั้น • hold = ขีดแล้วค้างปลาย • sensitive = ไว • off) */
+  scratchMode() { const st = Store.settings; return st.scratchMode || (st.scratchErase === false ? 'off' : 'precise'); },
+  setScratchMode(m) { Store.saveSettings({ scratchMode: m, scratchErase: m !== 'off' }); },
+  /* เรียนรู้จากผู้ใช้: กด “ไม่ได้ตั้งใจลบ” → เข้มงวดขึ้น • ลบแล้วไม่ย้อนกลับ → ค่อย ๆ กลับสู่ปกติ */
+  scratchLearn(d) { const b = clamp((Store.settings.scratchBias || 0) + d, 0, 3), r = Math.round(b * 100) / 100; if (r !== (Store.settings.scratchBias || 0)) Store.saveSettings({ scratchBias: r }); },
+  scratchFind(L, s, ms, held) {
+    const m = this.scratchMode(); if (m === 'off' || (!held && (m === 'hold' || s.t === 'pencil'))) return null;    // ดินสอมักใช้แรเงา → ต้องค้างปลายเท่านั้น
+    return Scratch.decide(s, L.p.strokes, L.p.objs, { z: this.view.z, ms, mode: m, held, bias: Store.settings.scratchBias || 0 });
   },
-  scratchOut(L, s) {
-    const box = this.isScribble(s.pts); if (!box) return false;
-    const n = s.pts.length / 3, pad = Math.max(3, s.w), step = Math.max(1, Math.floor(n / 80)), samp = [];
-    for (let i = 0; i < n; i += step) samp.push([s.pts[i * 3], s.pts[i * 3 + 1]]);
-    const inBox = (x, y) => x >= box[0] - pad && x <= box[2] + pad && y >= box[1] - pad && y <= box[3] + pad;
-    const kill = L.p.strokes.filter(q => {
-      if (!q.bb) strokeBB(q); if (!bbHit(q.bb, box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad)) return false;
-      const m = q.pts.length / 3, st = Math.max(1, Math.floor(m / 30)); let inn = 0, tot = 0;
-      for (let i = 0; i < m; i += st) { tot++; if (inBox(q.pts[i * 3], q.pts[i * 3 + 1])) inn++; }
-      if (inn / tot < 0.5) return false;
-      const r = s.w / 2 + q.w / 2 + 3; return samp.some(([x, y]) => strokeHits(q, x, y, r));
-    });
-    const killO = L.p.objs.filter(o => {
-      if (o.lock || !['text', 'sticker'].includes(o.type)) return false; const oh = o.h || 30;
-      const ix = Math.max(0, Math.min(o.x + o.w, box[2]) - Math.max(o.x, box[0])), iy = Math.max(0, Math.min(o.y + oh, box[3]) - Math.max(o.y, box[1]));
-      return ix * iy >= o.w * oh * 0.5;
-    });
-    if (!kill.length && !killO.length) return false;
-    const ks = new Set(kill.map(q => q.id)), ko = new Set(killO.map(o => o.id));
+  scratchOut(L, s, d) {
+    const { kill, objs } = d, box = d.G.bb, before = L.p.strokes, beforeO = L.p.objs, ks = new Set(kill.map(q => q.id)), ko = new Set(objs.map(o => o.id));
     /* จางหายนุ่ม ๆ ก่อนลบจริง */
-    const ghost = kill.slice(), t0 = performance.now(), fade = tt => {
-      const k = Math.min(1, (tt - t0) / 260); this.clearLive(); if (k >= 1) return; this.liveTransform(L); ghost.forEach(q => drawStroke(this.liveX, q, 1 - k)); requestAnimationFrame(fade);
+    const ghost = kill.concat([buildStroke(Object.assign({}, s, { _p: null }))]), t0 = performance.now(), fade = tt => {
+      if (this.act || !this.data) return; const k = Math.min(1, Math.max(0, tt - t0) / 240); this.clearLive(); if (k >= 1) return; this.liveTransform(L); ghost.forEach(q => drawStroke(this.liveX, q, (1 - k) * (q.id === s.id ? .5 : 1))); requestAnimationFrame(fade);
     };
-    this.commit(L, { s: L.p.strokes.filter(q => !ks.has(q.id)), o: killO.length ? L.p.objs.filter(o => !ko.has(o.id)) : undefined });
+    this.commit(L, { s: before.filter(q => !ks.has(q.id)), o: objs.length ? beforeO.filter(o => !ko.has(o.id)) : undefined });
+    const op = this.undo[this.undo.length - 1]; op.scr = now();
     this.render(); requestAnimationFrame(fade);
-    const [cx, cy] = this.toScreen(L.x + (box[0] + box[2]) / 2, L.y + (box[1] + box[3]) / 2), cnt = kill.length + killO.length;
-    this.gestureChip(cx, cy, 'eraser', 'ขีดฆ่า = ลบ' + (cnt > 1 ? ' (' + cnt + ')' : ''));
     if (navigator.vibrate) navigator.vibrate(12);
-    return true;
+    this.eraseSnack(L.p.id, { s: buildStroke(s), before, beforeO, ks, ko, op, n: kill.length + objs.length });
+  },
+  /* แถบเล็กด้านล่าง: ลบผิด? แตะครั้งเดียว ได้ทั้งของเดิมและเส้นที่เพิ่งเขียนกลับมา (เขียนต่อไปแล้วก็ยังกดได้) */
+  eraseSnack(pid, X) {
+    this.dropSnack();
+    const el = this._snack = h('div', { class: 'er-snack', role: 'status' }, h('span', { class: 'es-ic', html: icon('eraser', 'sm') }), h('span', { class: 'es-t' }, 'ขีดฆ่าลบ ' + X.n + ' รายการ'),
+      h('button', { type: 'button', class: 'es-b', onclick: () => {
+        const L = this.Lof(pid); this.dropSnack(true); if (!L) return;
+        const cur = L.p.strokes, inB = new Set(X.before.map(q => q.id)), have = new Set(cur.map(q => q.id));
+        const st = X.before.filter(q => X.ks.has(q.id) || have.has(q.id)).concat([X.s], cur.filter(q => !inB.has(q.id)));
+        const oh = new Set(L.p.objs.map(o => o.id)), ob = X.ko.size ? L.p.objs.concat(X.beforeO.filter(o => X.ko.has(o.id) && !oh.has(o.id))) : undefined;
+        this.commit(L, { s: st, o: ob }); this.render(); this.scratchLearn(1); toast('คืนให้แล้ว — ครั้งต่อไปจะลบเมื่อขีดฆ่าชัดเจนกว่านี้');
+      } }, 'ไม่ได้ตั้งใจลบ'), h('button', { type: 'button', class: 'es-x', title: 'ปิด', 'aria-label': 'ปิด', html: icon('x', 'sm'), onclick: () => this.dropSnack() }));
+    el._op = X.op; this.stage.append(el); this._snackT = setTimeout(() => this.dropSnack(), 6500);
+  },
+  dropSnack(restored) { const el = this._snack; if (!el) return; clearTimeout(this._snackT); this._snack = null; el.classList.add('out'); setTimeout(() => el.remove(), 200); if (!restored && Store.settings.scratchBias) this.scratchLearn(-.1); },
+  /* วงแล้วแตะค้างที่เส้นวง = เลือกของในวง (Circle to Lasso) */
+  isLoop(p) {
+    const n = p.length / 3; if (n < 12) return null; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const P = [];
+    for (let i = 0; i < n; i++) { const x = p[i * 3], y = p[i * 3 + 1]; P.push([x, y]); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const dg = Math.hypot(x1 - x0, y1 - y0); if (dg * this.view.z < 34 || Math.hypot(P[0][0] - P[n - 1][0], P[0][1] - P[n - 1][1]) > dg * .25 || Scratch.area(P) < (x1 - x0) * (y1 - y0) * .42) return null;
+    return P;
+  },
+  inLoop(L, q) { const P = this.isLoop(q.pts); if (!P) return null; const S = L.p.strokes.filter(x => x.id !== q.id && (x.bb || strokeBB(x), bbHit(x.bb, ...q.bb)) && Sel.strokeInPoly(x, P)), O = L.p.objs.filter(o => !o.lock && pointInPoly(o.x + o.w / 2, o.y + (o.h || 30) / 2, P)); return S.length || O.length ? { S, O } : null; },
+  loopAt(L, x, y) { if (Store.settings.circleLasso === false) return null; const t = now(), r = 9 / this.view.z; for (let i = L.p.strokes.length - 1, k = 0; i >= 0 && k < 4; i--, k++) { const q = L.p.strokes[i]; if (q._loopT && t - q._loopT < 12000 && strokeHits(q, x, y, r)) return q; } return null; },
+  circleSelect(L, q) {
+    const hit = this.inLoop(L, q); if (!hit) return false; const back = this.tool;
+    this.commit(L, { s: L.p.strokes.filter(x => x.id !== q.id) }); this.setTool('lasso', true); this.autoBack = back; this.render();
+    this.select(L, hit.S.map(x => x.id), hit.O.map(o => o.id)); if (navigator.vibrate) navigator.vibrate(12);
+    this.gestureChip(...this.toScreen(L.x + (q.bb[0] + q.bb[2]) / 2, L.y + q.bb[1]), 'lasso', 'เลือกสิ่งที่วงแล้ว'); return true;
   },
   isStraightish(p) { const n = p.length / 3, dx = p[(n - 1) * 3] - p[0], dy = p[(n - 1) * 3 + 1] - p[1], d = Math.hypot(dx, dy); if (d < 30) return false; let mx = 0; for (let i = 0; i < n; i++) mx = Math.max(mx, distToSeg(p[i * 3], p[i * 3 + 1], p[0], p[1], p[(n - 1) * 3], p[(n - 1) * 3 + 1])); return mx < Math.max(7, d * 0.06); },
   straighten(p) { const n = p.length / 3; let ex = p[(n - 1) * 3], ey = p[(n - 1) * 3 + 1]; if (Math.abs(ey - p[1]) < Math.abs(ex - p[0]) * 0.12) ey = p[1]; return [p[0], p[1], .5, ex, ey, .5]; },
   /* ---------------- eraser ---------------- */
   eraserCursor(x, y) { const c = this.liveX, d = this.dpr, r = this.T.eraser.w / 2; this.clearLive(); c.setTransform(d, 0, 0, d, 0, 0); c.strokeStyle = 'rgba(80,100,140,.8)'; c.lineWidth = 1.2; c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); c.stroke(); },
   startErase(e, x, y) {
-    const mode = this.T.eraser.mode, touched = new Map();
+    const T = this.T.eraser, pixel = T.mode === 'pixel', hlOnly = !!T.hlOnly, touched = new Map(); let px = x, py = y;
     const at = (sx, sy) => {
-      const [wx, wy] = this.toWorld(sx, sy), r = this.T.eraser.w / 2 / this.view.z;
+      const [wx, wy] = this.toWorld(sx, sy), [qx, qy] = this.toWorld(px, py), r = T.w / 2 / this.view.z; px = sx; py = sy;
       for (const L of this.visibleL()) {
-        const lx = wx - L.x, ly = wy - L.y; if (!this.isWB && (lx < -r || ly < -r || lx > L.p.w + r || ly > L.p.h + r)) continue;
-        let changed = false, out = [];
-        for (const s of L.p.strokes) {
-          if ((mode === 'hl' && s.t !== 'hl') || !strokeHits(s, lx, ly, r)) { out.push(s); continue; }
-          changed = true; if (!touched.has(L)) touched.set(L, L.p.strokes);
-          if (mode === 'pixel') out.push(...this.splitStroke(s, lx, ly, r));
+        const ax = qx - L.x, ay = qy - L.y, bx = wx - L.x, by = wy - L.y; if (!this.isWB && !bbHit([0, 0, L.p.w, L.p.h], Math.min(ax, bx) - r, Math.min(ay, by) - r, Math.max(ax, bx) + r, Math.max(ay, by) + r)) continue;
+        const S = L.p.strokes; let out = null;
+        for (let i = 0; i < S.length; i++) {
+          const s = S[i]; if ((hlOnly && s.t !== 'hl') || !strokeSweep(s, ax, ay, bx, by, r)) { if (out) out.push(s); continue; }
+          if (!out) out = S.slice(0, i); if (pixel) out.push(...this.splitStroke(s, ax, ay, bx, by, r));
         }
-        if (changed) { L.p.strokes = out; this.requestRender(); }
+        if (out) { if (!touched.has(L)) touched.set(L, S); L.p.strokes = out; this.requestRender(); }
       }
     };
     at(x, y); this.eraserCursor(x, y);
     return {
       move: (ev, nx, ny) => { const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev]; for (const c of (evs.length ? evs : [ev])) at(...this.pt(c)); this.eraserCursor(nx, ny); },
       cancel: () => { touched.forEach((before, L) => { L.p.strokes = before; }); this.clearLive(); this.render(); },
-      end: () => { if (touched.size) this.pushOp({ ch: [...touched].map(([L, before]) => ({ pid: L.p.id, b: { s: before, o: L.p.objs }, a: { s: L.p.strokes, o: L.p.objs } })) }); this.clearLive(); this.render(); }
+      end: () => {
+        if (touched.size) this.pushOp({ ch: [...touched].map(([L, before]) => ({ pid: L.p.id, b: { s: before, o: L.p.objs }, a: { s: L.p.strokes, o: L.p.objs } })) }); this.clearLive(); this.render();
+        if (T.back && touched.size && this.tool === 'eraser') this.setTool(this.penTool || 'pen');                 // ลบเสร็จ กลับไปปากกาเดิมเอง
+      }
     };
   },
-  splitStroke(s, cx, cy, r) {
+  splitStroke(s, ax, ay, bx, by, r) {
     const p = s.pts, n = p.length / 3, dense = [];
     for (let i = 0; i < n; i++) {
-      if (i) { const ax = p[i * 3 - 3], ay = p[i * 3 - 2], bx = p[i * 3], by = p[i * 3 + 1], d = Math.hypot(bx - ax, by - ay), steps = Math.floor(d / Math.max(1, r / 3)); for (let k = 1; k < steps; k++) { const t = k / steps; dense.push(ax + (bx - ax) * t, ay + (by - ay) * t, p[i * 3 + 2]); } }
+      if (i) { const x0 = p[i * 3 - 3], y0 = p[i * 3 - 2], x1 = p[i * 3], y1 = p[i * 3 + 1], d = Math.hypot(x1 - x0, y1 - y0), steps = Math.floor(d / Math.max(.6, r / 5)); for (let k = 1; k < steps; k++) { const t = k / steps; dense.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, p[i * 3 - 1] + (p[i * 3 + 2] - p[i * 3 - 1]) * t); } }
       dense.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
     }
     const out = []; let cur = []; const rr = r + s.w * 0.3;
     for (let i = 0; i < dense.length; i += 3) {
-      if (Math.hypot(dense[i] - cx, dense[i + 1] - cy) < rr) { if (cur.length >= 6) out.push(cur); cur = []; }
+      if (distToSeg(dense[i], dense[i + 1], ax, ay, bx, by) < rr) { if (cur.length >= 6) out.push(cur); cur = []; }
       else cur.push(dense[i], dense[i + 1], dense[i + 2]);
     }
     if (cur.length >= 6) out.push(cur);
-    return out.map(pts => buildStroke(Object.assign({}, s, { id: uid('s'), pts, closed: false, fill: null, _p: null, bb: null })));
+    if (out.length === 1 && out[0].length === dense.length) return [s];                                              // แตะขอบนิดเดียว ไม่มีจุดไหนโดนลบ
+    /* จุดที่แทรกไว้ตอนตัด เอาออกเมื่ออยู่ในแนวเดิม — ลบหลายครั้งแล้วไฟล์ไม่บวม */
+    const slim = a => { const o = [a[0], a[1], a[2]]; for (let i = 3; i < a.length - 3; i += 3) { const k = o.length; if (Math.hypot(a[i] - o[k - 3], a[i + 1] - o[k - 2]) >= 1.6 || distToSeg(a[i], a[i + 1], o[k - 3], o[k - 2], a[i + 3], a[i + 4]) > .12) o.push(a[i], a[i + 1], a[i + 2]); } o.push(a[a.length - 3], a[a.length - 2], a[a.length - 1]); return o; };
+    return out.map(pts => buildStroke(Object.assign({}, s, { id: uid('s'), pts: slim(pts), closed: false, fill: null, _p: null, _e: null, bb: null })));
   },
   /* ---------------- shapes ---------------- */
   startShape(e, x, y) {
@@ -6878,7 +7067,7 @@ const Sel = {
       cancel: () => { cancelAnimationFrame(raf); Editor.clearLive(); },
       end: () => {
         cancelAnimationFrame(raf); Editor.clearLive();
-        if (pts.length < 4 || pts.every(p => Math.hypot(p[0] - x, p[1] - y) < 6)) { if (this.tapPick(x, y)) return; Editor.clearSel(); return; }
+        if (pts.length < 4 || pts.every(p => Math.hypot(p[0] - x, p[1] - y) < 6)) { if (this.tapPick(x, y)) return; Editor.clearSel(); if (Editor.autoBack) Editor.setTool(Editor.autoBack); return; }
         const W = pts.map(([a, b]) => Editor.toWorld(a, b)), cx = W.reduce((s, p) => s + p[0], 0) / W.length, cy = W.reduce((s, p) => s + p[1], 0) / W.length;
         const L = Editor.LAt(cx, cy, 300) || Editor.curL(); if (!L) return;
         const poly = W.map(([a, b]) => [a - L.x, b - L.y]);
@@ -7384,6 +7573,7 @@ Object.assign(Editor, {
   setTool(t, keepAuto) {
     if (t !== 'text') this.finishText();
     if (DRAW_TOOLS.has(t) && t !== 'lasso') this.clearSel();
+    if (['pen', 'pencil', 'hl'].includes(t)) this.penTool = t;
     this.tool = t; if (!keepAuto) this.autoBack = null;
     this.setObjMode(); this.paintTools(); this.renderSubbar(); this.clearLive();
     this.applyCursor();
@@ -7418,10 +7608,11 @@ Object.assign(Editor, {
       const r = h('input', { type: 'range', min, max, step, value: T.w, style: { width: '84px' }, title: 'ปรับขนาดละเอียด' }); r.oninput = () => { T.w = +r.value; this.saveTools(); $$('.size-dot', sb).forEach(x => x.classList.remove('on')); }; sb.append(r);
     };
     switch (t) {
-      case 'pen': PEN_TYPES.forEach(([id, n]) => sb.append(h('button', { class: 'pen-type' + (T.type === id ? ' on' : ''), onclick: () => { T.type = id; this.saveTools(); this.renderSubbar(); } }, n))); sep(); colors(st.penColors, 'penColors'); sep(); sizes(SIZES.pen, 0.5, 14, 0.1); break;
-      case 'pencil': colors(st.pencilColors || ['#3d3d3d', '#6b4f3a', '#1f2a44', '#c0392b', '#2e7d32', '#1565c0', '#8e44ad', '#7f8c8d'], 'pencilColors'); sep(); sizes(SIZES.pencil, 0.5, 10, 0.1); hint('เอียงดินสอเพื่อแรเงา'); break;
+      case 'pen': PEN_TYPES.forEach(([id, n]) => sb.append(h('button', { class: 'pen-type' + (T.type === id ? ' on' : ''), onclick: () => { T.type = id; this.saveTools(); this.renderSubbar(); } }, n))); sep(); colors(st.penColors, 'penColors'); sep(); sizes(SIZES.pen, 0.5, 14, 0.1); sep(); sb.append(this.gestureBtn()); break;
+      case 'pencil': colors(st.pencilColors || ['#3d3d3d', '#6b4f3a', '#1f2a44', '#c0392b', '#2e7d32', '#1565c0', '#8e44ad', '#7f8c8d'], 'pencilColors'); sep(); sizes(SIZES.pencil, 0.5, 10, 0.1); hint('เอียงดินสอเพื่อแรเงา'); sep(); sb.append(this.gestureBtn()); break;
       case 'hl': colors(st.hlColors, 'hlColors'); sep(); sizes(SIZES.hl, 4, 44, 1); sep(); sb.append(h('button', { class: 'pen-type' + (T.straight ? ' on' : ''), onclick: () => { T.straight = !T.straight; this.saveTools(); this.renderSubbar(); } }, '➖ เส้นตรงอัตโนมัติ')); break;
-      case 'eraser': { const seg = h('div', { class: 'seg' }); [['stroke', 'ลบทั้งเส้น'], ['pixel', 'ลบบางส่วน'], ['hl', 'ลบเฉพาะไฮไลท์']].forEach(([m, n]) => seg.append(h('button', { class: T.mode === m ? 'on' : '', onclick: () => { T.mode = m; this.saveTools(); this.renderSubbar(); } }, n))); sb.append(seg); sep(); sizes(SIZES.eraser, 4, 120, 1); sep(); sb.append(h('button', { class: 'btn sm danger', onclick: () => this.clearPage() }, 'ล้างหน้านี้')); break; }
+      case 'eraser': { const seg = h('div', { class: 'seg' }); [['stroke', 'ลบทั้งเส้น'], ['pixel', 'ลบเฉพาะที่ลาก']].forEach(([m, n]) => seg.append(h('button', { class: T.mode === m ? 'on' : '', onclick: () => { T.mode = m; this.saveTools(); this.renderSubbar(); } }, n))); sb.append(seg); sep(); sizes(SIZES.eraser, 4, 120, 1); sep();
+        [['hlOnly', 'เฉพาะไฮไลต์', 'ลบเฉพาะปากกาไฮไลต์ ลายมือไม่หาย'], ['back', 'ลบเสร็จกลับไปปากกา', 'ยกยางลบแล้วสลับกลับไปปากกาเดิมให้เอง']].forEach(([k, n, tt]) => sb.append(h('button', { class: 'pen-type' + (T[k] ? ' on' : ''), title: tt, 'aria-pressed': String(!!T[k]), onclick: () => { T[k] = !T[k]; this.saveTools(); this.renderSubbar(); } }, n))); sep(); sb.append(h('button', { class: 'btn sm danger', onclick: () => this.clearPage() }, 'ล้างหน้านี้')); break; }
       case 'shape': {
         const cur = SHAPES.find(s => s[0] === T.k) || SHAPES[3];
         const pick = h('button', { class: 'pen-type on', html: `<svg class="i sm" viewBox="0 0 24 24">${cur[2]}</svg>${cur[1]} ▾` });
@@ -7463,6 +7654,23 @@ Object.assign(Editor, {
     if (t === 'eraser') sb.querySelectorAll('.size-dot i').forEach(i => { i.style.background = 'transparent'; i.style.border = '1.5px solid var(--text)'; });
     this.positionSubbar();
   },
+  /* ท่าทางปากกา (วาดค้าง • ขีดฆ่า • วงเลือก) — รวมไว้ที่เดียวข้างปากกา */
+  gestureBtn() { const b = h('button', { class: 'pen-type gs-btn', type: 'button', title: 'ท่าทางปากกา: วาดค้าง • ขีดฆ่าเพื่อลบ • วงเพื่อเลือก', html: icon('hand', 'sm') + '<span>ท่าทาง</span>' }); b.onclick = () => popover(b, this.gesturePanel()); return b; },
+  gesturePanel(inSettings) {
+    const box = h('div', { class: 'gs-panel' + (inSettings ? ' in-set' : '') }), draw = () => {
+      box.innerHTML = ''; const st = Store.settings, m = this.scratchMode();
+      const sw = (on, fn) => h('button', { class: 'switch' + (on ? ' on' : ''), type: 'button', role: 'switch', 'aria-checked': String(!!on), onclick: () => { fn(!on); draw(); } });
+      const row = (svg, t, d, ctl) => h('div', { class: 'gs-row' }, h('span', { class: 'gs-ic', html: `<svg viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>` }), h('div', { class: 'gs-t' }, h('b', {}, t), h('span', {}, d)), ctl || '');
+      if (!inSettings) box.append(h('div', { class: 'gs-h' }, 'ท่าทางปากกา'));
+      box.append(row('<path d="M8 21c-3-9 6-16 14-14s11 12 3 15-15 0-15-4" stroke-dasharray="2.4 3.4"/><circle cx="20" cy="14" r="8.5"/>', 'วาดค้าง = รูปทรง', 'วาดแล้วค้างปลายปากกาครู่หนึ่ง เส้นจะกลายเป็นรูปทรงสวย', sw(st.shapeSnap, v => Store.saveSettings({ shapeSnap: v }))));
+      box.append(row('<path d="M6 9l8 12 3-15 6 15 4-15 6 13"/>', 'ขีดฆ่า = ลบ', { off: 'ปิดอยู่ — ขีดทับอย่างไรก็ไม่ลบ', precise: 'ขีดซิกแซกทับลายมือถี่ ๆ อย่างน้อย 5 เที่ยว • ไม่แน่ใจจะไม่ลบ', hold: 'ขีดทับแล้วค้างปลายปากกาจนเห็นสีแดง จึงลบ', sensitive: 'ขีดทับ 4 เที่ยวก็ลบ — ไวขึ้น แต่พลาดง่ายกว่า' }[m]));
+      const seg = h('div', { class: 'seg gs-seg', role: 'radiogroup', 'aria-label': 'ขีดฆ่าเพื่อลบ' }); [['off', 'ปิด'], ['hold', 'ต้องค้างปลาย'], ['precise', 'แม่นยำ'], ['sensitive', 'ไว']].forEach(([v, l]) => seg.append(h('button', { type: 'button', role: 'radio', 'aria-checked': String(m === v), class: m === v ? 'on' : '', onclick: () => { this.setScratchMode(v); draw(); } }, l))); box.append(seg);
+      if (m !== 'off') box.append(h('div', { class: 'gs-note' }, 'ค้างปลายปากกาหลังขีด จะเห็นสีแดงว่ากำลังจะลบอะไร ลากต่อเพื่อยกเลิก • ดินสอใช้แรเงา จึงลบเมื่อค้างปลายเท่านั้น' + ((st.scratchBias || 0) >= .5 ? ' • ปรับให้เข้มงวดขึ้นตามที่คุณกดคืน' : '')));
+      if ((st.scratchBias || 0) >= .5) box.append(h('button', { class: 'linkbtn', type: 'button', onclick: () => { Store.saveSettings({ scratchBias: 0 }); draw(); } }, 'คืนค่าความไวเริ่มต้น'));
+      box.append(row('<path d="M29 9C24 3 11 4 9 12s6 13 15 11 10-9 6-13"/><circle cx="29.5" cy="9.5" r="2.6" fill="currentColor"/>', 'วงแล้วแตะค้าง = เลือก', 'วงรอบสิ่งที่ต้องการ แล้วแตะค้างที่เส้นวง จะเลือกทุกอย่างในวง', sw(st.circleLasso !== false, v => Store.saveSettings({ circleLasso: v }))));
+    };
+    draw(); return box;
+  },
   clearPage() {
     const L = this.curL(); if (!L) return;
     confirmBox('ล้างหน้านี้', 'ลบลายมือและวัตถุทั้งหมดในหน้านี้? (เลิกทำได้)', 'ล้างหน้า', true).then(ok => { if (ok) { this.commit(L, { s: [], o: [] }); this.render(); } });
@@ -7496,7 +7704,7 @@ Object.assign(Editor, {
       { icon: 'cursor', label: 'สีเคอร์เซอร์เมาส์', desc: 'หาเมาส์บนหน้ากระดาษไม่เจอ? เปลี่ยนสี/ขนาดได้', run: () => CursorPrefs.dialog() },
       { icon: 'maximize', label: 'โหมดโฟกัสเต็มจอ', hint: 'F', run: () => this.setFocus(true) },
       { icon: 'hand', label: 'ใช้นิ้ววาด', desc: { auto: 'อัตโนมัติ (ปิดเมื่อใช้ Apple Pencil)', on: 'เปิด', off: 'ปิด — นิ้วใช้เลื่อน/ซูม' }[fd], run: () => { const n = { auto: 'on', on: 'off', off: 'auto' }[fd]; Store.saveSettings({ fingerDraw: n }); toast('ใช้นิ้ววาด: ' + { auto: 'อัตโนมัติ (ปิดเมื่อใช้ Apple Pencil)', on: 'เปิด', off: 'ปิด — นิ้วใช้เลื่อน/ซูมเท่านั้น' }[n]); } },
-      { icon: 'eraser', label: 'ขีดฆ่าเพื่อลบ', desc: 'ขีดซิกแซกทับคำ = ลบ', on: Store.settings.scratchErase !== false, run: () => { const v = Store.settings.scratchErase === false; Store.saveSettings({ scratchErase: v }); toast('ขีดฆ่าเพื่อลบ: ' + (v ? 'เปิด' : 'ปิด')); } },
+      { icon: 'eraser', label: 'ท่าทางปากกา', desc: 'ขีดฆ่าเพื่อลบ: ' + { off: 'ปิด', hold: 'ต้องค้างปลาย', precise: 'แม่นยำ', sensitive: 'ไว' }[this.scratchMode()] + ' • วาดค้าง • วงเลือก', run: () => modal({ title: 'ท่าทางปากกา', icon: 'edit', body: this.gesturePanel(true), cls: 'mid' }) },
       { icon: 'timer', label: 'จับเวลาอ่านหนังสือ', desc: 'Pomodoro', run: () => Pomo.toggleFloat() },
       { icon: 'sun', label: 'ธีม / สีหลัก', run: () => ThemePicker.open(anchor) },
       '-',
@@ -16912,10 +17120,10 @@ const SettingsDialog = {
           row('แตะหนึ่งนิ้วสองครั้ง = เลิกทำ', 'ใช้ได้เมื่อนิ้วใช้เลื่อนหน้า (เช่น เขียนด้วย Apple Pencil หรือเลือกเครื่องมือเลื่อน) — ไม่ชนกับการจุดด้วยนิ้ว', sw(st.tap1Undo !== false, v => Store.saveSettings({ tap1Undo: v }))),
           row('น้ำหนักตามแรงกด', 'เส้นหนาบางตามแรงกดปากกา', sw(st.pressure, v => Store.saveSettings({ pressure: v ? 1 : 0 }))),
           row('ความนุ่มนวลของเส้น', 'มาก = เส้นเรียบ, น้อย = ตอบสนองไว', sm)),
+          sec('ท่าทางปากกา', Editor.gesturePanel(true)),
           sec('ผู้ช่วยวาด',
-            row('จดจำรูปทรง', 'วาดค้างไว้ครู่หนึ่ง จะเปลี่ยนเป็นรูปทรงสวย ๆ อัตโนมัติ', sw(st.shapeSnap, v => Store.saveSettings({ shapeSnap: v }))),
-            row('ขีดฆ่าเพื่อลบ', 'ขีดเส้นซิกแซกกลับไปกลับมาทับตัวหนังสือด้วยปากกา/ดินสอ = ลบคำนั้น (เลิกทำได้)', sw(st.scratchErase !== false, v => Store.saveSettings({ scratchErase: v }))),
-            row('ไฮไลต์เส้นตรง', 'ปากกาไฮไลต์จะจัดให้ตรงอัตโนมัติ', sw(st.lineSnap, v => Store.saveSettings({ lineSnap: v })))));
+            row('ไฮไลต์เส้นตรง', 'ปากกาไฮไลต์จะจัดให้ตรงอัตโนมัติ', sw(Editor.T.hl.straight, v => { Editor.T.hl.straight = v; Editor.saveTools(); })),
+            row('พิมพ์ตรงเส้นบรรทัด', 'จัดกล่องข้อความให้ตัวอักษรนั่งบนเส้นบรรทัดของกระดาษ', sw(st.lineSnap, v => Store.saveSettings({ lineSnap: v })))));
         pane.append(sec('เคอร์เซอร์เมาส์บนหน้ากระดาษ', row('สีและขนาดเคอร์เซอร์', 'สำหรับคอมพิวเตอร์ — เลือกสีที่เห็นชัดบนกระดาษ • “ตามสีปากกา” = เปลี่ยนตามสีที่เลือก', CursorPrefs.control(draw))));
         const rp = Rulers.prefs, ru = h('div', { class: 'seg' }); [['cm', 'ซม.'], ['in', 'นิ้ว'], ['both', 'ซม. + นิ้ว']].forEach(([v, l]) => ru.append(h('button', { class: rp.unit === v ? 'on' : '', onclick: () => { Rulers.setPrefs({ unit: v }); draw(); } }, l)));
         pane.append(sec('ไม้บรรทัด (ตั้งค่าเฉพาะเครื่องนี้)',
