@@ -1829,6 +1829,14 @@ mark.sx-u-y{background:#fff0a6}mark.sx-u-g{background:#c8f1d3}mark.sx-u-p{backgr
 .sx-tbl{margin:10px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
 .sx-tbl-h{padding:9px 14px;font-weight:600;font-size:14px;background:var(--surface3)}
 .sx-tbl-w{overflow-x:auto}
+.sx-brief{margin:8px 0 12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.sx-brief table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+.sx-brief th{width:148px;text-align:left;vertical-align:top;padding:9px 14px;font-weight:600;color:color-mix(in srgb,var(--accent) 78%,var(--text));background:color-mix(in srgb,var(--accent) 7%,var(--surface));border-top:1px solid var(--line)}
+.sx-brief td{padding:9px 14px;vertical-align:top;border-top:1px solid var(--line)}.sx-brief tr:first-child th,.sx-brief tr:first-child td{border-top:0}
+.sx-brief ul{margin:0;padding-left:18px}.sx-brief .sx-b-find td{background:color-mix(in srgb,#19a974 7%,var(--surface))}
+.sx-paper .sx-brief-h .sx-hint{display:none}
+.sx-b-miss{padding:8px 14px;font-size:12.5px;color:var(--text3);border-top:1px dashed var(--line)}
+@media(max-width:560px){.sx-brief th{width:96px;padding:8px 10px;font-size:13px}.sx-brief td{padding:8px 10px}}
 .sx-tbl table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.6}
 .sx-tbl th{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--text);text-align:left;padding:8px 12px;font-weight:700;border-bottom:1px solid var(--line)}
 .sx-tbl td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:top}
@@ -8538,30 +8546,37 @@ function StudyEngine() {
   const IS_TH = /[ก-๛]/, TH_END = /[ก-๛]$/, TH_START = /^[ก-๛]/, LAT = /[a-z0-9]/i;
 
   /* ---------- คำที่ไม่ใช่คำสำคัญ (stopwords) ---------- */
-  const STOP = new Set(('และ หรือ แต่ ที่ ซึ่ง อัน ของ ใน บน กับ จาก ให้ ได้ ไป มา เป็น คือ ว่า จะ ก็ ไม่ มี การ ความ นี้ นั้น โดย เพื่อ แล้ว ยัง อยู่ ทำ ถึง ต้อง ด้วย เมื่อ ถ้า หาก จึง จน ตาม อาจ ควร เคย กัน ทั้ง ทุก แต่ละ บาง หลาย ต่อ ระหว่าง เช่น เป็นต้น ได้แก่ เพราะ เนื่องจาก ดังนั้น อย่างไร อะไร ใคร ไหน เท่านั้น เท่า นั่น นี่ โน้น พวก เขา เรา ท่าน คุณ ฉัน ผม มัน เธอ ตน ครั้ง ส่วน แบบ อย่าง ลง ขึ้น ออก เข้า ไว้ อีก ก่อน หลัง ภายใน ใด ๆ ฯลฯ นะ ครับ ค่ะ คะ จ้ะ หนึ่ง สอง สาม สี่ ห้า สามารถ หมายถึง หมายความว่า ประกอบด้วย กล่าวคือ ทั้งนี้ อย่างไรก็ตาม นอกจากนี้ โดยเฉพาะ รวมถึง รวมทั้ง เกี่ยวกับ สำหรับ ดังกล่าว ต่าง ๆ ต่างๆ เอง แห่ง แก่ แด่ ยิ่ง มาก น้อย กว่า ที่สุด เท่ากับ เพียง แค่ เกิน ถูก โดยที่ อีกทั้ง ตลอด ช่วง ขณะ ขณะที่ ณ เลย สิ่ง เรื่อง ข้อ ประการ กรณี ผู้ นั้นๆ คนละ ใหม่ เดิม กำลัง ก็ได้ ได้ว่า เช่นเดียวกัน ดัง นี้ๆ ไหม หรือไม่ ทั้งหมด บ้าง กล่าว ซึ่งได้ ตลอดจน อีกด้วย ประมาณ จำนวน หาก ต่อไป ดังนี้ ดังต่อไปนี้ เหล่านี้ เหล่านั้น อื่น อื่นๆ คล้าย ใช้ ทำให้ เกิด เรียก เรียกว่า ย่อม มัก ค่อนข้าง จริง ๆ จริงๆ ' +
+  const STOP = new Set(('และ หรือ แต่ ที่ ซึ่ง อัน ของ ใน บน กับ จาก ให้ ได้ ไป มา เป็น คือ ว่า จะ ก็ ไม่ มี การ ความ นี้ นั้น โดย เพื่อ แล้ว ยัง อยู่ ทำ ถึง ต้อง ด้วย เมื่อ ถ้า หาก จึง จน ตาม อาจ ควร เคย กัน ทั้ง ทุก แต่ละ บาง หลาย ต่อ ระหว่าง เช่น เป็นต้น ได้แก่ เพราะ เนื่องจาก ดังนั้น อย่างไร อะไร ใคร ไหน เท่านั้น เท่า นั่น นี่ โน้น พวก เขา เรา ท่าน คุณ ฉัน ผม มัน เธอ ตน ครั้ง ส่วน แบบ อย่าง ลง ขึ้น ออก เข้า ไว้ อีก ก่อน หลัง ภายใน ใด ๆ ฯลฯ นะ ครับ ค่ะ คะ จ้ะ หนึ่ง สอง สาม สี่ ห้า สามารถ หมายถึง หมายความว่า ประกอบด้วย กล่าวคือ ทั้งนี้ อย่างไรก็ตาม นอกจากนี้ โดยเฉพาะ รวมถึง รวมทั้ง เกี่ยวกับ สำหรับ ดังกล่าว ต่าง ๆ ต่างๆ เอง แห่ง แก่ แด่ ยิ่ง มาก น้อย กว่า ที่สุด เท่ากับ เพียง แค่ เกิน ถูก โดยที่ อีกทั้ง ตลอด ช่วง ขณะ ขณะที่ ณ เลย สิ่ง เรื่อง ข้อ ประการ กรณี ผู้ นั้นๆ คนละ ใหม่ เดิม กำลัง ก็ได้ ได้ว่า เช่นเดียวกัน ดัง นี้ๆ ไหม หรือไม่ ทั้งหมด บ้าง กล่าว ซึ่งได้ ตลอดจน อีกด้วย ประมาณ จำนวน หาก ต่อไป ดังนี้ ดังต่อไปนี้ เหล่านี้ เหล่านั้น อื่น อื่นๆ คล้าย ใช้ ทำให้ เกิด เรียก เรียกว่า นับ พบ พบว่า สูงกว่า ต่ำกว่า ย่อม มัก ค่อนข้าง จริง ๆ จริงๆ ' +
     'a an the of to in on at for from by with and or but is are was were be been being this that these those it its as into than then there their they them he she his her we our you your i not no yes can could would should will shall may might must do does did has have had which who whom whose what when where why how all any each both few more most other some such only own same so too very just also if else about above after again against below between during before through under until up down out over off once here because while e g eg etc ie vs via per').split(/\s+/));
   const PREFIX = new Set('การ ความ ผู้ นัก ข้อ หลัก ค่า อัตรา ภาวะ สภาพ ระบบ วิธี วิธีการ ทฤษฎี กฎ หน่วย สิทธิ หน้าที่ นิติ'.split(' '));
   const CONT_START = /^(?:และ|หรือ|แต่|ซึ่ง|ที่|โดย|เพื่อ|เช่น|ได้แก่|คือ|หมายถึง|จึง|จะ|ก็|ให้|กับ|ของ|ใน|ตาม|ต่อ|เพราะ|เนื่องจาก|ทั้ง|รวมถึง|รวมทั้ง|อีกทั้ง|ตลอดจน|หาก|ถ้า|เมื่อ|จน|แม้|ไม่ว่า|เว้นแต่|ยกเว้น|นอกจาก|อัน|อย่าง|ด้วย|ไว้|แล้ว|นั้น|นี้|เป็น|มี|ได้|ไม่|ๆ|ฯ|เป็นต้น|ดังนี้|ดังกล่าว|กล่าวคือ|หรือไม่|ก็ตาม|เท่านั้น|ด้วยกัน|[\d๐-๙(\["'“‘])/;
   const HEAD_END = /(?:และ|หรือ|แต่|ซึ่ง|ที่|โดย|เพื่อ|เช่น|ได้แก่|คือ|หมายถึง|ของ|ใน|กับ|ว่า|จาก|ตาม|ต่อ|แก่|ให้|เป็น|มี|[:,(\-–—])$/;
-  const CONT_END = /(?:และ|หรือ|แต่|ซึ่ง|ที่|โดย|เพื่อ|เช่น|ได้แก่|คือ|หมายถึง|ของ|ใน|กับ|ว่า|จาก|ตาม|ต่อ|แก่|แห่ง|ให้|เป็น|มี|ต้อง|ห้าม|การ|ความ|ได้|จะ|ไม่|เมื่อ|หาก|ถ้า|ทั้ง|ระหว่าง|มาตรา|ข้อ|ฉบับ|พ\.ศ\.|ค\.ศ\.|[:,(\-–—])$/;
+  const CONT_END_RE = /(?:และ|หรือ|แต่|ซึ่ง|ที่|โดย|เพื่อ|เช่น|ได้แก่|คือ|หมายถึง|ของ|ใน|กับ|ว่า|จาก|ตาม|ต่อ|แก่|แห่ง|ให้|เป็น|มี|ต้อง|ห้าม|การ|ความ|ได้|จะ|ไม่|เมื่อ|หาก|ถ้า|ทั้ง|ระหว่าง|มาตรา|ข้อ|ฉบับ|พ\.ศ\.|ค\.ศ\.|[:,(\-–—])$/,
+    SOLID_END = /(?:คงที่|พื้นที่|หน้าที่|เต็มที่|สถานที่|เจ้าหน้าที่|ทันที|ต้องการ|บริการ|โครงการ|กระบวนการ|วิชาการ|จัดการ|อาการ|หลักการ|ราชการ|รายการ|ประการ|วิธีการ|มาตรการ|สวัสดิการ|กรรมการ|พัฒนาการ|บทความ|ข้อความ|ใจความ|รายได้|เงินได้|ตัวแปรตาม|ติดตาม|ปฏิบัติตาม|จำเป็น|น่าจะเป็น|ความเป็นไปได้)$/,
+    CONT_END = { test: x => CONT_END_RE.test(x) && !SOLID_END.test(x) };
 
   /* ---------- รูปแบบประโยคสำคัญที่มักออกสอบ ---------- */
   const MONTHS = 'มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม|ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.|ธ\\.ค\\.|January|February|March|April|May|June|July|August|September|October|November|December';
-  const UNIT = '(?:%|เปอร์เซ็นต์|ร้อยละ|ปี|เดือน|สัปดาห์|วัน|ชั่วโมง|ชม\\.|นาที|วินาที|ล้านบาท|บาท|ล้าน|พันล้าน|แสน|หมื่น|พัน|กิโลกรัม|กิโลเมตร|กิโล|กรัม|ตัน|เมตร|เซนติเมตร|มิลลิเมตร|ลิตร|มิลลิลิตร|องศา(?:เซลเซียส|ฟาเรนไฮต์)?|°[CFK]?|โมล|โวลต์|แอมแปร์|วัตต์|จูล|นิวตัน|ปาสคาล|กิโลแคลอรี|แคลอรี|เฮิรตซ์|ล้านปี|พันปี|ศตวรรษ|ทศวรรษ|โมเลกุล|อะตอม|คน|ครั้ง|เท่า|ประการ|ชนิด|ประเภท|ระดับ|ขั้นตอน|ส่วน|(?:kg|km|cm|mm|ml|mg|mol|Hz|kHz|kW|kJ|kPa|mmHg|atm|kcal|mg\\/dL|m|g|s|h|V|W|J|N|Pa|K|min|hrs?|years?|months?|days?|times|percent)(?![a-zA-Z]))';
-  const NUM_SRC = `(?:คำพิพากษา)?(?:ศาล)?ฎีกา(?:ที่)?\\s*[\\d๐-๙]+\\/[\\d๐-๙]{2,4}|(?:มาตรา|ม\\.|section|article|§)\\s*[\\d๐-๙]+(?:\\/[\\d๐-๙]+)?(?:\\s*(?:วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า|\\s*[\\d๐-๙]+)|\\([\\d๐-๙]+\\)|อนุมาตรา\\s*[\\d๐-๙]+))*|(?:ปี\\s*)?(?:พ\\.ศ\\.|ค\\.ศ\\.)\\s*[\\d๐-๙]{4}|ปี\\s*[\\d๐-๙]{4}|(?:ร้อยละ|เปอร์เซ็นต์|อัตรา)\\s*[\\d๐-๙][\\d๐-๙,.]*(?:\\s*ต่อ(?:ปี|เดือน|วัน))?|[\\d๐-๙]{1,2}\\s*(?:${MONTHS})\\s*(?:[\\d๐-๙]{4})?|(?:(?:อายุความ|ภายใน|ไม่เกิน|ไม่น้อยกว่า|อย่างน้อย|อย่างมาก|ตั้งแต่|เกินกว่า|นับแต่)\\s*)?(?<![A-Za-z0-9])[\\d๐-๙][\\d๐-๙,.]*(?:\\s*(?:-|–|ถึง)\\s*[\\d๐-๙][\\d๐-๙,.]*)?\\s*${UNIT}(?![A-Za-z0-9])`;
+  const UNIT = '(?:%|เปอร์เซ็นต์|ร้อยละ|ปี(?!การศึกษา|งบประมาณ|ที่|พ)|เดือน|สัปดาห์|วัน|ชั่วโมง|ชม\\.|นาที|วินาที|ล้านบาท|บาท|ล้าน|พันล้าน|แสน|หมื่น|พัน|กิโลกรัม|กิโลเมตร|กิโล|กรัม|ตัน|เมตร|เซนติเมตร|มิลลิเมตร|ลิตร|มิลลิลิตร|องศา(?:เซลเซียส|ฟาเรนไฮต์)?|°[CFK]?|โมล|โวลต์|แอมแปร์|วัตต์|จูล|นิวตัน|ปาสคาล|กิโลแคลอรี|แคลอรี|เฮิรตซ์|ล้านปี|พันปี|ศตวรรษ|ทศวรรษ|โมเลกุล|อะตอม|คน|ครั้ง|เท่า|ประการ|ชนิด|ประเภท|ระดับ|ขั้นตอน|ส่วน|(?:kg|km|cm|mm|ml|mg|mol|Hz|kHz|kW|kJ|kPa|mmHg|atm|kcal|mg\\/dL|m|g|s|h|V|W|J|N|Pa|K|min|hrs?|years?|months?|days?|times|percent|points?|studies|participants|students|patients|respondents|items|people|chunks|standard deviations)(?![a-zA-Z]))';
+  const NV = '[\\d๐-๙]+(?:[,.][\\d๐-๙]+)*';
+  const STAT = '(?<![A-Za-zก-๛])(?:p|r|t|F|z|M|SD|S\\.D\\.|x̄|X̄|n|N|d|β|R²|R2|α|χ²|η²|IOC|Mdn|df)(?:\\s*\\([\\d., ]+\\))?\\s*[=<>≤≥]\\s*[-–]?(?:\\d+(?:[,.]\\d+)*|\\.\\d+)';
+  const NUM_SRC = `(?:คำพิพากษา)?(?:ศาล)?ฎีกา(?:ที่)?\\s*[\\d๐-๙]+\\/[\\d๐-๙]{2,4}|(?:มาตรา|ม\\.|section|article|§)\\s*[\\d๐-๙]+(?:\\/[\\d๐-๙]+)?(?:\\s*(?:วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า|\\s*[\\d๐-๙]+)|\\([\\d๐-๙]+\\)|อนุมาตรา\\s*[\\d๐-๙]+))*|(?:ปี\\s*)?(?:พ\\.ศ\\.|ค\\.ศ\\.)\\s*[\\d๐-๙]{4}|ปี\\s*[\\d๐-๙]{4}|(?:ร้อยละ|เปอร์เซ็นต์|อัตรา)\\s*${NV}(?:\\s*ต่อ(?:ปี|เดือน|วัน))?|${STAT}|\\bO\\([^)\\s]{1,12}\\)|(?:ระดับ|ที่)\\s*(?:นัยสำคัญ\\s*)?0?\\.0\\d+|[\\d๐-๙]{1,2}\\s*(?:${MONTHS})\\s*(?:[\\d๐-๙]{4})?|(?:(?:อายุความ|ภายใน|ไม่เกิน|ไม่น้อยกว่า|อย่างน้อย|อย่างมาก|ตั้งแต่|เกินกว่า|นับแต่)\\s*)?(?<![A-Za-z0-9.])${NV}(?:\\s*(?:-|–|ถึง)\\s*${NV})?\\s*${UNIT}(?![A-Za-z0-9])`;
   const NUM_RE = new RegExp(NUM_SRC, 'gi');
-  const FORMULA = /[=≈≠≤≥±×÷√∑∫∆∂π]|[A-Za-z]\s*=\s*|\^\s*[\d(]|[\d)]\s*[+\-*/×÷]\s*[\d(]/;
+  const FORMULA = /[=≈≠≤≥±×÷√∑∫∆∂π→⇌]|[A-Za-z]\s*=\s*|\^\s*[\d(]|[\d)]\s*[+\-*/×÷]\s*[\d(]/;
   const RX = {
     def: /หมายถึง|หมายความว่า|(?:^|[\sก-๛])คือ|ได้แก่|แบ่งออกเป็น|แบ่งเป็น|จำแนกเป็น|ประกอบด้วย|ประกอบไปด้วย|นิยาม|คำจำกัดความ|เรียกว่า|\b(?:refers? to|is defined as|means|definition|consists? of|is called|known as)\b/i,
     rule: /(?<!ถูก)ต้อง|ห้าม|มิได้|หลักเกณฑ์|เงื่อนไข|องค์ประกอบ|มาตรา|พ\.ร\.บ\.|พระราชบัญญัติ|ประมวลกฎหมาย|รัฐธรรมนูญ|กฎกระทรวง|ระเบียบ|คำพิพากษา|พิพากษา|ฎีกา|บัญญัติ|มีสิทธิ|มีหน้าที่|ย่อม|ให้ถือว่า|ภายใต้บังคับ|โมฆะ|โมฆียะ|หลักการ|\b(?:shall|must|required|rule|principle|conditions?|law)\b/i,
-    exc: /เว้นแต่|ยกเว้น|ข้อยกเว้น|อย่างไรก็ตาม|อย่างไรก็ดี|แต่ทั้งนี้|นอกจาก|ไม่รวมถึง|ไม่ใช้บังคับ|มิให้ใช้บังคับ|\b(?:unless|except|exception|however)\b/i,
+    exc: /เว้นแต่|ยกเว้น|ข้อยกเว้น|แต่ทั้งนี้|นอกจาก(?!นี้|นั้น|จะ)|ไม่รวมถึง|ไม่ใช้บังคับ|มิให้ใช้บังคับ|\b(?:unless|except|exception)\b/i,
     step: /^(?:\(?[\d๐-๙]{1,2}[.)]|[ก-ฮ][.)]|\([ก-ฮ]\))\s|ประการแรก|ประการที่|ขั้นตอนที่|ขั้นที่|ลำดับที่|ขั้นแรก|ขั้นต่อไป|ขั้นสุดท้าย|ประการสุดท้าย|ต่อมา|ท้ายที่สุด|\b(?:first(?:ly)?|second(?:ly)?|third(?:ly)?|finally|step \d)\b/i,
-    key: /สรุปได้ว่า|สรุปว่า|โดยสรุป|ข้อสังเกต|ข้อควรระวัง|ควรระวัง|ระวัง|สำคัญ|ออกสอบ|ข้อสอบ|จำไว้|ต้องจำ|หัวใจ|จุดเน้น|มักสับสน|สับสนกับ|มักเข้าใจผิด|เข้าใจผิด|ผิดบ่อย|พลาดบ่อย|\b(?:key point|important|note that|remember|caution|warning)\b/i,
+    key: /สรุปได้ว่า|สรุปว่า|โดยสรุป|ข้อสังเกต|ข้อควรระวัง|ควรระวัง|ระวัง|(?<!นัย|คำ|ความ|บุคคล)สำคัญ(?!ทางสถิติ)|ออกสอบ|ข้อสอบ|จำไว้|ต้องจำ|หัวใจ|จุดเน้น|มักสับสน|สับสนกับ|มักเข้าใจผิด|เข้าใจผิด|ผิดบ่อย|พลาดบ่อย|\b(?:key point|important(?:ly)?|note that|remember that|caution|warning)\b|^remember\b/i,
+    find: /(?:ผล|ข้อค้นพบ)(?:การ)?(?:วิจัย|ศึกษา|ทดลอง|วิเคราะห์|ทดสอบ|สำรวจ|ประเมิน)?[^ ]{0,24}\s*พบว่า|พบว่า|ชี้ให้เห็นว่า|แสดงให้เห็นว่า|อย่างมีนัยสำคัญ|\b(?:found that|show(?:s|ed) that|suggests? that|indicat(?:es?|ed) that|demonstrat(?:es?|ed)|concluded? that|results? (?:show|reveal|indicate)|proposed that|argued that)\b/i,
     ex: /^(?:ตัวอย่าง|ยกตัวอย่าง|เช่น(?=\s)|กรณีศึกษา|สมมติ|โจทย์|for example|e\.g\.|example)|ฎีกา(?:ที่)?\s*[\d๐-๙]+\/|คำพิพากษาศาลฎีกา|\b(?:case study)\b/i,
     cause: /ทำให้|ส่งผลให้|ส่งผลต่อ|เป็นผลให้|มีผลให้|ก่อให้เกิด|นำไปสู่|เป็นสาเหตุ|สาเหตุ(?:ของ|เกิดจาก|มาจาก)|เกิดจาก|เพราะ|เนื่องจาก|จึง(?=[ก-๛])|\b(?:causes?|leads? to|results? in|because|therefore|due to)\b/i,
-    cmp: /แตกต่างจาก|ต่างจาก|ต่างกับ|แตกต่างกัน|เปรียบเทียบ|เทียบกับ|ในขณะที่|ขณะที่|ตรงกันข้าม|ข้อดี|ข้อเสีย|จุดแข็ง|จุดอ่อน|\bvs\.?|\bversus\b|\bcompared (?:to|with)\b|\bwhereas\b|\bunlike\b|\badvantages?\b|\bdisadvantages?\b|\bpros\b|\bcons\b/i
+    cmp: /อย่างไรก็ตาม|อย่างไรก็ดี|แตกต่างจาก|ต่างจาก|ต่างกับ|แตกต่างกัน|เปรียบเทียบ|เทียบกับ|ในขณะที่|ขณะที่|ตรงกันข้าม|ข้อดี|ข้อเสีย|จุดแข็ง|จุดอ่อน|\bvs\.?|\bversus\b|\bcompared (?:to|with)\b|\bwhereas\b|\bunlike\b|\badvantages?\b|\bdisadvantages?\b|\bpros\b|\bcons\b|\bhowever\b|\bin contrast\b/i
   };
   const TAG_ORDER = ['def', 'exc', 'ex', 'rule', 'step', 'num', 'detail'];
+
+  const DEP_RE = /^(?:it|its|they|their|this|these|those|he|she|his|her|such|both|therefore|thus|hence|consequently|however|moreover|furthermore|in addition|in contrast|for example|for instance|as a result|instead|also|then|so|but|and)\b|^(?:สิ่งนี้|สิ่งเหล่านี้|เรื่องนี้|กรณีนี้|กระบวนการนี้|วิธีนี้|ดังกล่าว|ด้วยเหตุนี้|ดังนั้น|จึง|เช่นเดียวกัน|เขา|พวกเขา|อย่างไรก็ตาม|อย่างไรก็ดี|ตัวอย่างเช่น|หลังจากนั้น|นอกจากนี้|ในทางตรงกันข้าม|ในทางกลับกัน)/i;
 
   /* ---------- ทำความสะอาดข้อความ ---------- */
   const PUA = { 0xF700: 0x0E10, 0xF701: 0x0E34, 0xF702: 0x0E35, 0xF703: 0x0E36, 0xF704: 0x0E37, 0xF705: 0x0E48, 0xF706: 0x0E49, 0xF707: 0x0E4A, 0xF708: 0x0E4B, 0xF709: 0x0E4C, 0xF70A: 0x0E48, 0xF70B: 0x0E49, 0xF70C: 0x0E4A, 0xF70D: 0x0E4B, 0xF70E: 0x0E4C, 0xF70F: 0x0E0D, 0xF710: 0x0E31, 0xF711: 0x0E4D, 0xF712: 0x0E47, 0xF713: 0x0E48, 0xF714: 0x0E49, 0xF715: 0x0E4A, 0xF716: 0x0E4B, 0xF717: 0x0E4C, 0xF718: 0x0E38, 0xF719: 0x0E39, 0xF71A: 0x0E3A };
@@ -8574,7 +8589,8 @@ function StudyEngine() {
   }
   const MARK_RE = /^\[(หน้า|สไลด์ที่|สไลด์|ภาพที่|ภาพ|ไฟล์|สมุด|ชีต|ส่วนที่)\s*:?\s*([^\]]*?)\]$/;
   const BULLET_RE = /^([-–•●○◦▪▫■□◆◇►▶➤➢✓✔☐☑*+]|\(?[\d๐-๙]{1,3}[.)]|[\d๐-๙]{1,3}\.[\d๐-๙]{1,2}[.)]?|\([ก-ฮa-z]\)|[ก-ฮ][.)]|[a-z][.)])\s+(.+)$/i;
-  const CHAP_RE = /^(?:บทที่|บท|ส่วนที่|หมวดที่|หมวด|ภาคที่|ภาค|ตอนที่|หัวข้อที่|หัวข้อ|เรื่องที่|หน่วยที่|หน่วยการเรียนรู้ที่|บทเรียนที่|Chapter|Unit|Lesson|Part|Section|Topic|Module)\s*[\d๐-๙IVXivx]+\b|^(?:บทนำ|บทสรุป|สรุป|Introduction|Summary|Conclusion)$/;
+  const CHAP_RE = /^(?:บทที่|บท|ส่วนที่|หมวดที่|หมวด|ภาคที่|ภาค|ตอนที่|หัวข้อที่|หัวข้อ|เรื่องที่|หน่วยที่|หน่วยการเรียนรู้ที่|บทเรียนที่|Chapter|Unit|Lesson|Part|Section|Topic|Module)\s*[\d๐-๙IVXivx]+\b|^(?:บทนำ|บทสรุป|สรุป|Introduction|Summary|Conclusions?)$/;
+  const ACAD_RE = /^(?:บทคัดย่อ(?:ภาษา(?:ไทย|อังกฤษ))?|กิตติกรรมประกาศ|ความเป็นมา(?:และความสำคัญ)?(?:ของปัญหา)?(?:การวิจัย)?|ความสำคัญของปัญหา|คำถาม(?:ของ)?(?:การ)?วิจัย|วัตถุประสงค์(?:ของ)?(?:การ)?(?:วิจัย|ศึกษา)?|สมมติฐาน(?:ของ)?(?:การ)?(?:วิจัย|ศึกษา)?|ขอบเขต(?:ของ)?(?:การ)?(?:วิจัย|ศึกษา)?|นิยามศัพท์(?:เฉพาะ|ปฏิบัติการ)?|ประโยชน์ที่(?:คาดว่าจะ)?(?:ได้รับ|ได้)|กรอบแนวคิด(?:ใน|ของ)?(?:การ)?(?:วิจัย)?|(?:การ)?ทบทวนวรรณกรรม|(?:เอกสารและ)?งานวิจัยที่เกี่ยวข้อง|วิธี(?:ดำเนิน)?(?:การ)?วิจัย|ระเบียบวิธีวิจัย|ประชากรและกลุ่มตัวอย่าง|เครื่องมือที่ใช้(?:ใน)?(?:การ)?(?:วิจัย|เก็บ\S+)?|การเก็บ(?:รวบรวม)?ข้อมูล|การวิเคราะห์ข้อมูล|สถิติที่ใช้(?:ใน)?(?:การ)?(?:วิจัย|วิเคราะห์\S*)?|ผลการ(?:วิจัย|ศึกษา|วิเคราะห์ข้อมูล|ทดลอง)|สรุปผล(?:การวิจัย|การศึกษา)?|อภิปรายผล(?:การวิจัย)?|ข้อจำกัด(?:ของการวิจัย)?|ข้อเสนอแนะ(?:\S{0,40})?|บรรณานุกรม|เอกสารอ้างอิง|ภาคผนวก|Abstract|Background|Literature Review|Method(?:s|ology)?|Materials and Methods|Participants|Procedures?|Data Analysis|Results?(?: and Discussion)?|Findings|Discussion|Limitations?|Implications|Recommendations?|References|Bibliography|Appendix)$/i;
 
   function normalize(raw) {
     let t = fixThai(String(raw || '').replace(/\r\n?/g, '\n').replace(/[​-‍﻿­]/g, '').replace(/[  -  　]/g, ' '));
@@ -8632,7 +8648,7 @@ function StudyEngine() {
   }
   function runs(s) {                                            // คืนกลุ่มคำที่ติดกัน (ไม่มีวรรค/เครื่องหมายคั่น) สำหรับสร้างวลี n-gram
     const out = []; let cur = [], space = false;
-    const push = () => { if (cur.length) out.push(mergeFrags(cur)); cur = []; };
+    const push = () => { if (cur.length) out.push(mergeFrags(mergeLex(cur))); cur = []; };
     if (SEG_W) {
       for (const seg of SEG_W.segment(s)) {
         const w = seg.segment;
@@ -8648,6 +8664,14 @@ function StudyEngine() {
     }
     push(); return out;
   }
+  /* คำประสม/ศัพท์วิชาการที่ตัวตัดคำมักหั่น → รวมเป็นคำเดียว */
+  const LEX = new Set('ความน่าจะเป็น นัยสำคัญ นัยสำคัญทางสถิติ ค่าเฉลี่ย ส่วนเบี่ยงเบนมาตรฐาน กลุ่มตัวอย่าง สมมติฐานว่าง สมมติฐานทางเลือก ตัวแปรต้น ตัวแปรตาม ตัวแปรอิสระ ตัวแปรควบคุม ระดับนัยสำคัญ คลอโรฟิลล์ คลอโรพลาสต์ การสังเคราะห์ด้วยแสง การสังเคราะห์แสง คาร์บอนไดออกไซด์ ปฏิกิริยาที่ใช้แสง การหายใจระดับเซลล์ อัตราแลกเปลี่ยน อัตราดอกเบี้ย เงินเฟ้อ เงินฝืด อุปสงค์ อุปทาน ความยืดหยุ่น ผลสัมฤทธิ์ทางการเรียน ห้องเรียนกลับด้าน ความพึงพอใจ แบบสอบถาม แบบทดสอบ ผู้มีส่วนได้เสีย โมฆะกรรม โมฆียะกรรม นิติกรรม นิติสัมพันธ์ เบี้ยปรับ ความรับผิด ปัญญาประดิษฐ์ การเรียนรู้ของเครื่อง ฐานข้อมูล ระบบประสาท ระบบภูมิคุ้มกัน ความดันโลหิต เบาหวาน ความดันโลหิตสูง หลอดเลือด การมีส่วนร่วม แรงจูงใจ ภาวะผู้นำ การทบทวนวรรณกรรม กรอบแนวคิด ความเชื่อมั่น ความเที่ยงตรง ความเที่ยง ความตรง'.split(' '));
+  const LEXMAX = 28;
+  function mergeLex(a) {
+    if (a.length < 2) return a; const out = [];
+    for (let i = 0; i < a.length;) { let j = i, w = '', hit = 0; for (; j < a.length && j < i + 9; j++) { w += a[j]; if (w.length > LEXMAX) break; if (j > i && LEX.has(w)) hit = j; } if (hit) { out.push(a.slice(i, hit + 1).join('')); i = hit + 1; } else out.push(a[i++]); }
+    return out;
+  }
   const words = s => runs(s).flat();
   const joinTok = arr => arr.reduce((a, w) => a + (a && !(TH_END.test(a) && TH_START.test(w)) ? ' ' : '') + w, '');
   const isContent = w => w.length > 1 && !STOP.has(w) && !/^[\d๐-๙.,]+$/.test(w) && /[a-zก-ฮ]/i.test(w);
@@ -8656,16 +8680,30 @@ function StudyEngine() {
      ภาษาไทยใช้ "ช่องว่าง" คั่นประโยค/อนุประโยค → แยกที่ช่องว่างแล้วรวมกลับเป็น "หนึ่งความคิดที่สมบูรณ์"
      • ไม่ตัดหน้า/หลังคำเชื่อม (และ หรือ ซึ่ง โดย ตาม มาตรา …) → ไม่มีประโยคขาดกลางความ
      • ตัดเมื่อจบด้วยคำลงท้ายภาษาพูด (ครับ/ค่ะ) หรือเริ่มประโยคใหม่ชัดเจน (ทีนี้ ส่วน อย่างไรก็ตาม ถ้า …) */
-  const ABBR = /(?:[ก-ฮ]{1,2}\.){1,4}(?=\s*[\d๐-๙ก-๛(])|\b(?:e\.g|i\.e|etc|vs|Mr|Mrs|Ms|Dr|Prof|No|Fig|cf|al|approx|Inc|Ltd|Co|St|Jr|Sr)\.|\d\.\d/g;
+  const ABBR = /(?:[ก-ฮ]{1,2}\.){1,4}(?=\s*[\d๐-๙ก-๛(])|\b(?:S\.D|S\.E|d\.f|Ph\.D|U\.S|U\.K|pp|vol|e\.g|i\.e|etc|vs|Mr|Mrs|Ms|Dr|Prof|No|Fig|cf|al|approx|Inc|Ltd|Co|St|Jr|Sr)\.|\d\.\d/g;
   const SAY_END = /(?:ครับ|ครับผม|ค่ะ|คะ|นะคะ|จ้ะ|จ้า|นะฮะ)$/;
-  const NEW_SENT = /^(?:ทีนี้|ต่อมา|ต่อไป(?!นี้)|ถัดมา|ส่วน(?!ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม)|อย่างไรก็ตาม|อย่างไรก็ดี|ดังนั้น|นอกจากนี้|ทั้งนี้|ตัวอย่างเช่น|ยกตัวอย่าง|สรุป(?:ก็)?(?:คือ|ว่า|ได้ว่า)|โดยสรุป|ถ้า|หาก|ในกรณีที่|กรณีที่|อันนี้|ข้อนี้|เรื่องนี้|จุดนี้|ตรงนี้|ตัวนี้|โอเค|เอาล่ะ|เอาละ|จำไว้|ข้อสังเกต|ข้อควรระวัง|หมายเหตุ|ฎีกาที่|คำพิพากษา|สวัสดี|วันนี้|สัปดาห์หน้า|ครั้งหน้า|คาบหน้า|มีใคร|ขอบคุณ|เดี๋ยว|คราวนี้)/;
+  const NEW_SENT = /^(?:ทีนี้|ต่อมา|ต่อไป(?!นี้)|ถัดมา|ส่วน(?!เบี่ยง|เกี่ยว|ย่อย|งาน|สำคัญ|ราชการ|ท้อง|บริหาร|เสริม|หัว|ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม)|อย่างไรก็ตาม|อย่างไรก็ดี|ดังนั้น|นอกจากนี้|ทั้งนี้(?!เนื่อง|เพราะ|เพื่อ)|ตัวอย่างเช่น|ยกตัวอย่าง|สรุป(?:ก็)?(?:คือ|ว่า|ได้ว่า)|โดยสรุป|ถ้า|หาก|ในกรณีที่|กรณีที่|อันนี้|ข้อนี้|เรื่องนี้|จุดนี้|ตรงนี้|ตัวนี้|โอเค|เอาล่ะ|เอาละ|จำไว้|ข้อสังเกต|ข้อควรระวัง|หมายเหตุ|ฎีกาที่|คำพิพากษา|สวัสดี|วันนี้|สัปดาห์หน้า|ครั้งหน้า|คาบหน้า|มีใคร|ขอบคุณ|เดี๋ยว|คราวนี้)/;
   const SENT_DONE = /(?:ได้|แล้ว|ไม่ได้|ก็ได้|เสียก็ได้|เป็นโมฆะ|เป็นโมฆียะ|สมบูรณ์|ทันที|ด้วย|เท่านั้น|เป็นต้น|ตามลำดับ|[\d๐-๙]+(?:\s*\S{1,10})?|[.!?)”"’])$/;
   const SENT_STRONG = /(?:ก็ได้|ไม่ได้|เสียก็ได้|ได้แล้ว|เป็นโมฆะ|เป็นโมฆียะ|ทันที|เท่านั้น|เป็นต้น|ตามลำดับ|(?:มาตรา|ม\.)\s*[\d๐-๙]+(?:\/[\d๐-๙]+)?|[.!?)”"’])$/;
+  /* รายการที่ปิดท้ายแล้ว (“ได้แก่ ก ข และค”) → คำถัดไปคือประโยคใหม่ • รายการที่ยังไม่ปิด → ห้ามตัด */
+  const LISTV = /(?:ได้แก่|ประกอบด้วย|แบ่ง(?:ออก)?เป็น|จำแนกเป็น|เช่น|อาทิ|คือ)(?:\s|$)/, LAST_ITEM = /\s(?:และ|หรือ|รวมถึง|รวมทั้ง)\S{2,}(?:\s*\([^)]*\))?$/, OWN_VERB = /(?:เป็น(?!ต้น)|มี|คือ|อยู่|ทำให้|เกิด|ต้อง|สามารถ|จะ|พบ|ช่วย|ได้รับ|ใช้|หมายถึง|ได้แก่|ควร|ลด|เพิ่ม|สูง|ต่ำ)/, STICKY = /^(?:และ|หรือ|แต่|ซึ่ง|ที่|โดย|เพื่อ|กับ|ของ|ใน|ตาม|เป็นต้น|ตามลำดับ|อย่าง|ด้วย|ต่อ|เพราะ|เนื่องจาก|จาก|ทั้ง|รวม|จึง|ก็|ๆ|ฯ|เช่น|คือ|ได้แก่|หมายถึง|ดังนี้|ดังกล่าว|นั้น|นี้|เป็น|มี|ได้|ไม่|จะ|จน|ว่า|ให้|[\d๐-๙(\["'“‘=+×÷→<>≤≥≈-])/;
+  const RSCUE = /^(?:เครื่องมือที่ใช้|สถิติที่ใช้|กลุ่มตัวอย่าง(?:ที่ใช้)?(?:คือ|ได้แก่|เป็น)?$|ประชากร(?:ที่ใช้)?(?:คือ|ได้แก่|เป็น)?$|ผลการ(?:วิจัย|ศึกษา|ทดลอง|วิเคราะห์ข้อมูล)|วิเคราะห์ข้อมูล(?:โดย|ด้วย)|เก็บ(?:รวบรวม)?ข้อมูล(?:โดย|ด้วย)|ข้อเสนอแนะ|การวิจัย(?:ครั้ง)?นี้|งานวิจัยนี้|ผู้วิจัย)/;
   function splitThai(p) {
-    const parts = p.split(/ +/).filter(Boolean), out = []; let cur = '';
-    for (const c of parts) {
+    const parts = p.split(/ +/).filter(Boolean), out = []; let cur = '', open = 0;
+    for (let i = 0; i < parts.length; i++) {
+      const c = parts[i];
       if (!cur) { cur = c; continue; }
-      let brk;
+      let brk; open = (cur.match(/[([]/g) || []).length - (cur.match(/[)\]]/g) || []).length;
+      const listAt = cur.search(LISTV), openList = listAt >= 0 && !LAST_ITEM.test(cur), nx = parts[i + 1] || '';
+      if (/(?:^|\s)\(?[\d๐-๙]{1,2}[.)]$/.test(cur) || (/^\(?[\d๐-๙]{1,2}[.)]$/.test(c) && cur.length < 420)) { cur += ' ' + c; continue; }   // “… 2) | ศึกษา…” เลขข้ออยู่กับเนื้อหาของข้อเสมอ
+      if (/(?:ดู|เรียน|พูดถึง|เข้าสู่|ต่อไป|ต่อด้วย)\S{0,12}(?:เรื่อง|หัวข้อ|ประเด็น)\S{2,48}(?:กัน|ต่อ|บ้าง|ก่อน)$/.test(cur) || (NEW_SENT.test(c) && cur.length < 60 && /(?:ออกสอบ|ข้อสอบ|จำให้|จำไว้|ย้ำ|สำคัญมาก)\S{0,18}$/.test(cur))) { out.push(cur); cur = c; continue; }   // คำบอกหัวข้อ/คำย้ำของผู้สอน = จบประโยค
+      if (/[=→⇌]/.test(cur.slice(-60)) && /[A-Za-z\d)²³]$/.test(cur) && /^[ก-๛]/.test(c) && !STICKY.test(c) && c.length >= 8) { out.push(cur); cur = c; continue; }   // จบสมการแล้วขึ้นประโยคไทย
+      if (cur.length >= 30 && open <= 0 && !CONT_END.test(cur) && !STICKY.test(c) && (RSCUE.test(c) || (/^.{4,44}(?:คือ|ได้แก่|หมายถึง|ประกอบด้วย|พบว่า)$/.test(c) && nx))) { out.push(cur); cur = c; continue; }
+      if (open > 0 && cur.length < 400) { cur += ' ' + c; continue; }                              // อยู่ในวงเล็บ ไม่ใช่จุดจบประโยค
+      if (listAt >= 0 && LAST_ITEM.test(cur) && cur.length >= 30 && !STICKY.test(c) && (c + nx).length >= 12) { out.push(cur); cur = c; continue; }
+      /* “… | กลุ่มตัวอย่าง คือ …” = เริ่มประโยคนิยาม/รายการใหม่ */
+      if (cur.length >= 36 && !openList && !CONT_END.test(cur) && !STICKY.test(c) && c.length <= 44 && /^(?:คือ|ได้แก่|หมายถึง|ประกอบด้วย|หมายความว่า)/.test(nx)) { out.push(cur); cur = c; continue; }
+      if (cur.length >= 95 && !openList && !CONT_END.test(cur) && !CONT_START.test(c) && c.length >= 22 && OWN_VERB.test(c)) { out.push(cur); cur = c; continue; }
       if (SAY_END.test(cur)) brk = !CONT_START.test(c) || NEW_SENT.test(c);                 // ภาษาพูด: “…ครับ” = จบประโยค
       else if (NEW_SENT.test(c) && SENT_STRONG.test(cur) && cur.length >= 18) brk = true;      // “…ก็ได้ | ถ้า…” = ประโยคใหม่
       else if (CONT_END.test(cur)) brk = false;                                                  // ท้ายเป็นคำเชื่อม → ยังไม่จบ
@@ -8696,7 +8734,7 @@ function StudyEngine() {
      • “วันนี้เราจะเรียนเรื่อง X” → ชื่อเรื่อง • “ทีนี้มาดูเรื่อง X” → หัวข้อใหม่ */
   const PARTS = new Set(['ครับ', 'ค่ะ', 'คะ', 'ครับผม', 'จ้ะ', 'จ้า', 'ฮะ', 'เนอะ', 'เนาะ', 'นะครับ', 'นะคะ', 'นะจ๊ะ', 'นะจ้ะ', 'นะฮะ', 'เนี่ย', 'เนี้ย', 'อ่ะ', 'เอ่อ', 'อืม', 'เออ', 'อ่า']);
   const HEDGE_RE = /(?:^|\s)(?:แบบว่า|คือแบบ|อะไร(?:ประมาณ|แบบ|อย่าง)(?:นี้|เนี้ย|งี้)|อย่างเงี้ย|อย่างงี้|ไรงี้|โอเค(?:นะ)?|ok(?:ay)?)(?=\s|$)/gi;
-  const LEAD_TALK = /^(?:(?:โอเค|เอาล่ะ|เอาละ|ทีนี้|คราวนี้|แล้วก็|และก็|คือว่า|ก็คือว่า|ก็คือ|ซึ่งก็คือ|ต่อไป(?:นะ)?|นักศึกษา(?:ทุกคน)?|ทุกคน|น้อง\s?ๆ|พวกเรา(?:ทุกคน)?|ทั้งนี้|นอกจากนี้|อีกทั้ง|และ|ซึ่ง)(?:\s+|(?=[ก-ฮเ-ไ]))?)+/;
+  const LEAD_TALK = /^(?:(?:โอเค|เอาล่ะ|เอาละ|ทีนี้|คราวนี้|แล้วก็|และก็|คือว่า|ก็คือว่า|ก็คือ|ซึ่งก็คือ|ต่อไป(?:นะ)?|นักศึกษา(?:ทุกคน)?|ทุกคน|น้อง\s?ๆ|พวกเรา(?:ทุกคน)?|ทั้งนี้(?!เนื่อง|เพราะ|เพื่อ)|นอกจากนี้|อีกทั้ง|และ|ซึ่ง)(?:\s+|(?=[ก-ฮเ-ไ]))?)+/;
   const META_TOK = new Set(('อันนี้ อัน นี้ ข้อนี้ ข้อ ตรงนี้ ตรง จุดนี้ จุด เรื่องนี้ เรื่อง ตัวนี้ ตัว มาตรานี้ ซึ่ง และ นักศึกษา ทุกคน ทุก คน พวกเรา เรา ต้อง ควร ไว้ นะ ครับ ค่ะ คะ น้อง ให้ ได้ ดี แม่น มาก บ่อย เลย ด้วย ทั้ง ประการ ออก สอบ ข้อสอบ ชอบ ถาม จำ ท่อง สำคัญ เน้น ย้ำ ระวัง จด อยาก ขอ ผม ครู อาจารย์ เป็น ที่ จริง ๆ จริงๆ มัก แน่นอน แน่ๆ เด็ดขาด กัน อีก ที ครั้ง ไหม มั้ย ก็ นั้น ทุกปี ปี มี โอกาส สูง').split(' '));
   const EMPH_TOK = /^(?:สอบ|ข้อสอบ|จำ|ท่อง|สำคัญ|เน้น|ระวัง)$/;
   const CHAT = /^(?:สวัสดี|ขอบคุณ|ขอบใจ|ยินดีต้อนรับ|อรุณสวัสดิ์)|เช็[คก]ชื่อ|(?:ได้ยิน|เห็น)(?:ชัด)?(?:กัน)?(?:ไหม|มั้ย|ทุกคน)|(?:เข้าใจ|โอเค|ตาม(?:ทัน)?|ทัน)(?:กัน)?(?:นะ)?(?:ไหม|มั้ย|หรือเปล่า|รึเปล่า|ใช่ไหม)|(?:มี)?ใคร(?:มี)?(?:คำถาม|สงสัย)|(?:มี)?(?:คำถาม|ข้อสงสัย)(?:อะไร)?(?:ไหม|มั้ย)|^(?:เริ่ม|พัก|เลิก|จบ)(?:กัน)?(?:เลย|ก่อน|เบรก|เบรค|คลาส|เรียน|แค่นี้|ตรงนี้|ได้)|(?:วันนี้|คาบนี้)?(?:พอ|จบ)(?:แค่|เพียง)?(?:นี้|เท่านี้)(?:ก่อน)?|(?:สัปดาห์|อาทิตย์|คาบ|ครั้ง|คราว)(?:หน้า|ต่อไป)(?:เรา|จะ)|การบ้าน|ส่งงาน|ส่งรายงาน|(?:เปิด|พลิก|ไปที่|ดู)(?:ไป)?(?:ที่)?(?:สไลด์|หน้า|ชีท|หนังสือ)(?:ถัดไป|ต่อไป|ที่\s*[\d๐-๙]+)|ไมค์|เสียง(?:ดัง|ชัด|เบา)|ฝากไว้(?:ด้วย)?(?:นะ)?$|^(?:ไม่มี|มี|ได้|โอเค|ครับ|ค่ะ|งั้น|เอ้า)(?:นะ|เนอะ|ใช่ไหม|แล้ว)?$|^งั้น(?:เรา)?(?:ไป|มา|ต่อ|จบ|พอ|เลิก)/;
@@ -8723,7 +8761,7 @@ function StudyEngine() {
     let s = dropParticles(String(t || '')).replace(HEDGE_RE, ' ').replace(/\s+/g, ' ').trim();
     s = s.replace(/ซึ่งก็คือ|ก็คือว่า|นั่นก็คือ|ก็คือ/g, 'คือ').replace(/ได้มีการ/g, 'ได้').replace(/เป็นอย่างมาก/g, 'มาก').replace(/ในปัจจุบันนี้/g, 'ในปัจจุบัน');
     s = s.replace(LEAD_TALK, '').replace(/^(?:ดังนั้น|ฉะนั้น)\s*(?=ดังนั้น)/, '').replace(/\s+/g, ' ').trim();
-    s = s.replace(/^ส่วน(?!ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม|เกิน|ขาด|ลด|เพิ่ม|ร่วม|โค้ง|ประสม|หน้า|หลัง)(?=[^\s]{2,30}\s*(?:หมายถึง|หมายความว่า|คือ|เป็น|มี|จะ|ต้อง|เกิด|ใช้))/, '');   // “ส่วนอุปทาน หมายถึง” → “อุปทาน หมายถึง”
+    s = s.replace(/^ส่วน(?!เบี่ยง|เกี่ยว|ย่อย|งาน|สำคัญ|ราชการ|ท้อง|บริหาร|เสริม|หัว|ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม|เกิน|ขาด|ลด|เพิ่ม|ร่วม|โค้ง|ประสม|หน้า|หลัง)(?=[^\s]{2,30}\s*(?:หมายถึง|หมายความว่า|คือ|เป็น|มี|จะ|ต้อง|เกิด|ใช้|ประกอบ|ได้แก่|แบ่ง|ทำ))/, '');   // “ส่วนอุปทาน หมายถึง” → “อุปทาน หมายถึง”
     return s.replace(/^[,;:\s]+|[,;:\s]+$/g, '');
   }
   const ANAPH = /^(?:อันนี้|ข้อนี้|ตรงนี้|จุดนี้|ตัวนี้|มาตรานี้|ซึ่งอันนี้)\s*/;
@@ -8755,12 +8793,13 @@ function StudyEngine() {
       /* “แต่มีข้อยกเว้น(นะ)” / “ข้อยกเว้นคือ” → ไม่ใช่เนื้อหาในตัวเอง แต่บอกว่าประโยคถัดไปคือข้อยกเว้น */
       if (last && last.excNext) { delete last.excNext; if (!/^(?:เว้นแต่|ยกเว้น|ข้อยกเว้น)/.test(text)) text = 'ข้อยกเว้น: ' + text; }
       if (/^(?:แต่|อย่างไรก็ตาม)?\s*(?:ว่า)?\s*(?:ก็)?(?:จะ)?มี(?:ข้อ)?(?:ยกเว้น|ข้อยกเว้น)(?:อยู่)?(?:\s*(?:บ้าง|ด้วย|นะ|เหมือนกัน|อยู่บ้าง|ดังนี้|คือ))?[:：]?$/.test(text)) { (last || (out.push({ text: '', key: false, ghost: true }), out[out.length - 1])).excNext = true; continue; }
-      out.push({ text, key });
+      out.push({ text, key, pair: /^(?:ส่วน(?!เบี่ยง|เกี่ยว|ย่อย|งาน|สำคัญ|ราชการ|ท้อง|บริหาร|เสริม|หัว|ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม)|ในขณะที่|ขณะที่|in contrast|whereas|on the other hand)/i.test(raw.trim()) });
     }
     return out.filter(u => !u.ghost);
   }
 
   /* ---------- อ่านโครงสร้าง: หัวข้อ / รายการ / ตาราง / ตัวบอกหน้า ---------- */
+  const ABS_LABEL = /(?:^|\s)(Background|Introduction|Objectives?|Aims?|Purpose|Methods?|Methodology|Results?|Findings|Discussion|Conclusions?|Implications|ความเป็นมา|วัตถุประสงค์|วิธีการ(?:วิจัย|ศึกษา)?|วิธีดำเนินการวิจัย|ผลการ(?:วิจัย|ศึกษา)|สรุปผล|สรุป|ข้อเสนอแนะ)\s*[:：]\s+/;
   function parse(text) {
     const lines = text.split('\n'), blocks = [];
     let ref = '', src = '', srcN = 0;
@@ -8775,6 +8814,7 @@ function StudyEngine() {
         continue;
       }
       if ((m = l.match(/^(#{1,6})\s+(.+)$/))) { blocks.push({ t: 'h', lv: m[1].length, text: clean(m[2]), ref, src, md: true }); continue; }
+      if (/^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?$/.test(l)) continue;                      // เส้นคั่นหัวตาราง Markdown (|---|---|)
       if (/ \| /.test(l) && l.split(' | ').length >= 2 && l.length < 600) {
         const cells = l.replace(/^\|\s*|\s*\|$/g, '').split(/\s+\|\s+/).map(c => c.replace(/\s*<br\s*\/?>\s*/gi, ' ').trim());
         if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;                         // เส้นคั่นตาราง markdown
@@ -8783,6 +8823,8 @@ function StudyEngine() {
         continue;
       }
       if ((m = l.match(BULLET_RE)) && m[2].length > 1) { blocks.push({ t: 'li', text: clean(m[2]), mark: m[1], num: /[\d๐-๙ก-ฮa-z]/i.test(m[1]), ref, src }); continue; }
+      /* บทคัดย่อแบบมีป้าย “Background: … Methods: … Results: …” → แยกเป็นหัวข้อย่อยจริง */
+      const lab = clean(l).split(ABS_LABEL); if (lab.length >= 5) { if (lab[0].trim()) blocks.push({ t: 'p', text: lab[0].trim(), ref, src }); for (let k = 1; k < lab.length; k += 2) { blocks.push({ t: 'h', lv: 4, text: lab[k], ref, src, md: true, label: true }); if (lab[k + 1] && lab[k + 1].trim()) blocks.push({ t: 'p', text: lab[k + 1].trim(), ref, src }); } continue; }
       blocks.push({ t: 'p', text: clean(l), ref, src });
     }
     /* เดาหัวข้อจากรูปแบบบรรทัด (เอกสารที่ไม่มี # กำกับ เช่น PDF/OCR/ข้อความที่วาง) */
@@ -8795,8 +8837,10 @@ function StudyEngine() {
       if (b.t !== 'p' && b.t !== 'li') return;
       const t = b.text, nx = nextContent(i), pv = prevBlock(i);
       const titleish = t.length <= 60 && !/[.!?。,;]$/.test(t) && !/หมายถึง|หมายความว่า|(?:^|\s)คือ\s|ได้แก่/.test(t) && /[A-Za-zก-ฮ]/.test(t);
-      if (CHAP_RE.test(t) && t.length <= 90 && b.t === 'li' && numOf(b.mark)) { hn = numOf(b.mark); liN = 0; Object.assign(b, { t: 'h', lv: 2, text: hn + '. ' + t }); return; }   // “1. บทนำ” = หัวข้อที่ 1
-      if (CHAP_RE.test(t) && t.length <= 90) { Object.assign(b, { t: 'h', lv: /^(?:บทที่|บท|ภาค|Chapter|Part|หน่วย|Unit|Module)/i.test(t) ? 1 : 2 }); hn = 0; return; }
+      const inList = b.t === 'li' && pv && pv.t === 'li' && !(hn && numOf(b.mark) === hn + 1 && liN !== hn);
+      if (!inList && CHAP_RE.test(t) && t.length <= 90 && b.t === 'li' && numOf(b.mark)) { hn = numOf(b.mark); liN = 0; Object.assign(b, { t: 'h', lv: 2, text: hn + '. ' + t }); return; }   // “1. บทนำ” = หัวข้อที่ 1
+      if (!inList && ACAD_RE.test(t.replace(/[:：]$/, ''))) { const n = b.t === 'li' && b.mark ? b.mark.replace(/[.)]$/, '') + '. ' : ''; Object.assign(b, { t: 'h', lv: /^(?:บทคัดย่อ|Abstract|บรรณานุกรม|เอกสารอ้างอิง|References|Bibliography|ภาคผนวก|Appendix)/i.test(t) ? 1 : 2, text: n + t.replace(/[:：]$/, '') }); if (numOf(b.mark)) { hn = numOf(b.mark); liN = 0; } return; }
+      if (!inList && CHAP_RE.test(t) && t.length <= 90) { Object.assign(b, { t: 'h', lv: /^(?:บทที่|บท|ภาค|Chapter|Part|หน่วย|Unit|Module)/i.test(t) ? 1 : 2 }); hn = 0; return; }
       if (b.t === 'li' && !(pv && pv.t === 'li') && /^[\d๐-๙]{1,2}(?:\.[\d๐-๙]{1,2})*[.)]?$/.test(b.mark) && titleish && t.length <= 50 && nx && nx.t === 'p' && nx.text.length > t.length * 1.6) {
         if (numOf(b.mark)) { hn = numOf(b.mark); liN = 0; }
         Object.assign(b, { t: 'h', lv: b.mark.split('.').filter(Boolean).length >= 2 ? 3 : 2, text: b.mark.replace(/[.)]$/, '') + '. ' + t }); return;
@@ -8808,17 +8852,19 @@ function StudyEngine() {
         liN = n;
       }
       const fresh = !pv || /^(gap|h|src|mark)$/.test(pv.t) || (t.length <= 32 && (t.match(/ /g) || []).length <= 3 && nx && typeof nx.text === 'string' && nx.text.length >= t.length * 2);
-      if (b.t === 'p' && titleish && t.length >= 3 && t.length <= 45 && fresh && nx && (nx.t === 'p' || nx.t === 'li') && nx.text.length > t.length * 1.3 && !HEAD_END.test(t) && !/:$/.test(t) && !CONT_START.test(t)) {
+      if (b.t === 'p' && titleish && t.length >= 3 && t.length <= 45 && fresh && nx && (nx.t === 'p' || nx.t === 'li') && nx.text.length > t.length * 1.3 && !(nx.t === 'li' && /^ขั้นตอน/.test(t)) && !HEAD_END.test(t) && !/:$/.test(t) && !CONT_START.test(t)) {
         Object.assign(b, { t: 'h', lv: 3, soft: true });
       }
-      if (b.t === 'p' && /[:：]$/.test(t) && t.length <= 90 && nx && nx.t === 'li') b.intro = true;
+      if (b.t === 'p' && t.length <= 90 && nx && nx.t === 'li' && (/[:：]$/.test(t) || /(?:ขั้นตอน|ลำดับ|องค์ประกอบ|ประเภท|ปัจจัย|สาเหตุ|ประโยชน์|ข้อดี|ข้อเสีย|หลักการ|คุณสมบัติ|ลักษณะ|ดังนี้|ต่อไปนี้|steps?|types?|factors?)/i.test(t) && !/[.!?]$/.test(t) && (n2 => n2 && n2.t === 'li')(nextContent(blocks.indexOf(nx))))) b.intro = true;
     });
     return blocks;
   }
+  const numOf0 = x => /^[\d๐-๙]{1,2}[.)]?$/.test(x || '');
   function clean(s) { return s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/\s+/g, ' ').trim(); }
 
   /* ---------- คำสำคัญ (TF-IDF + วลี + คำนิยาม) ---------- */
-  function keywords(sents, sections, headTxt, defTerms) {
+  const LINK = new Set(['ด้วย', 'ของ', 'ใน', 'ต่อ', 'แห่ง']), UNITW = /^(?:ปี|วัน|เดือน|บาท|คน|ครั้ง|ชั่วโมง|นาที|องศา|องศาเซลเซียส|เซลเซียส|เปอร์เซ็นต์|กรัม|เมตร|ลิตร|สัปดาห์|ร้อยละ)$/;
+  function keywords(sents, sections, headTxt, defTerms, given) {
     const unitOf = sections.length >= 3 ? s => s.sec : s => Math.floor(s.i / 6);
     const units = new Set(sents.map(unitOf)).size || 1;
     const T = new Map();
@@ -8831,7 +8877,8 @@ function StudyEngine() {
             if (n === 1) { if (!isContent(first)) continue; }
             else {
               if ((STOP.has(first) && !PREFIX.has(first)) || STOP.has(last) || PREFIX.has(last) || g.some(w => /^[\d๐-๙.,]+$/.test(w))) continue;
-              if (g.some((w, j) => j > 0 && j < n - 1 && STOP.has(w) && !PREFIX.has(w))) continue;
+              if (g.some((w, j) => j > 0 && j < n - 1 && STOP.has(w) && !PREFIX.has(w) && !LINK.has(w))) continue;
+              if (UNITW.test(first) || UNITW.test(last)) continue;
               if (!g.some(isContent) && !PREFIX.has(first)) continue;
             }
             const term = joinTok(g); if (term.length < 2 || term.length > 34 || (term.length < 3 && /[\u0E00-\u0E7F]/.test(term))) continue;
@@ -8847,8 +8894,10 @@ function StudyEngine() {
     const list = [];
     for (const e of T.values()) {
       if (e.n > 1 && e.tf < 2) continue;
-      if (/^(?:เป็น|ได้|มี|ให้|ทำ|โดย|จะ|ต้อง)(?:การ|ความ)?$|^การใด|\s?ๆ$|^(?:ชอบ|บอก|เส้น|ซื้อ|กำหนด|เปลี่ยน|รวม|หมาย|ขั้น|ตอน|สร้าง|แบ่ง|ชนิด|ประเภท|ลักษณะ|วิธี|ผล|เหตุ|ค่า|หลัก|ได้รับ|นำ|ตัว|แทน|สูง|ต่ำ|มี|เพิ่ม|ลด)$/.test(e.term)) continue;     // คำกริยา/คำเชื่อมทั่วไป ไม่ใช่คำสำคัญที่ต้องจำ
+      if (/^(?:เป็น|ได้|มี|ให้|ทำ|โดย|จะ|ต้อง)(?:การ|ความ)?$|^การใด|\s?ๆ$|^(?:ชอบ|บอก|เส้น|ซื้อ|กำหนด|เปลี่ยน|รวม|หมาย|ขั้น|ตอน|สร้าง|แบ่ง|ชนิด|ประเภท|ลักษณะ|วิธี|ผล|เหตุ|ค่า|หลัก|ได้รับ|นำ|ตัว|แทน|สูง|ต่ำ|มี|เพิ่ม|ลด|เสีย|สภาพ|เลือก|คำนวณ|สำคัญ|ศึกษา|เรียน|พัฒนา|จัด|เปรียบเทียบ|พบ|สู่|ร่วม|ประกอบ|สาเหตุ|ฝ่าย|ค\.ศ\.?|พ\.ศ\.?|จุด|มาตรา|การวิจัย|งานวิจัย|ผู้วิจัย|การศึกษา|two|three|four|five|holds?|limited|used?|using|new|one|many|much|make|made)$/.test(e.term) || UNITW.test(e.term)) continue;     // คำกริยา/คำเชื่อมทั่วไป ไม่ใช่คำสำคัญที่ต้องจำ
 
+      if (e.n > 1 && /(?:^| )[a-z](?: |$)|^(?:takes?|gets?|holds?|allows?|shows?) /.test(e.term)) continue;
+      if (e.n > 1 && /(?:สูง|ต่ำ|มาก|น้อย|ขึ้น|ลง)$/.test(e.term) && !/^ความ/.test(e.term)) continue;
       if (e.n === 1 && e.tf < 2 && !defs.has(e.term) && !head.includes(e.term)) continue;
       const idf = Math.log((units + 1) / (e.df + 0.5)) + 1;
       let sc = Math.log(1 + e.tf) * 1.6 * idf * (1 + 0.28 * (e.n - 1)) * Math.min(1.5, 0.55 + e.term.replace(/\s/g, '').length / 9);
@@ -8859,9 +8908,12 @@ function StudyEngine() {
     }
     for (const d of defs) if (!T.has(d) && d.length >= 2 && d.length <= 34) list.push({ term: d, tf: 1, n: 1, score: 2.2 });
     list.sort((a, b) => b.score - a.score);
+    /* คำสำคัญที่ผู้เขียนระบุเอง (คำสำคัญ: … / Keywords: …) มาก่อนเสมอ */
+    if (given && given.length) { const top = list.length ? list[0].score : 1, low = new Set(given.map(x => x.toLowerCase())); for (let i = list.length - 1; i >= 0; i--) if (low.has(list[i].term)) list.splice(i, 1); given.slice(0, 8).reverse().forEach((g, i) => list.unshift({ term: g.toLowerCase(), tf: Math.max(3, (T.get(g.toLowerCase()) || {}).tf || 0), n: 2, score: top * (1 + i * .01) })); }
     const keep = [];
     for (const c of list) {
       if (keep.length >= 45) break;
+      if (/[a-z]$/.test(c.term) && keep.some(k => k.term === c.term + 's' || k.term + 's' === c.term)) continue;      // array / arrays = คำเดียวกัน
       if (keep.some(k => (k.term.includes(c.term) && k.tf >= c.tf * 0.65) || (c.term.includes(k.term) && c.tf < k.tf * 0.4))) continue;
       keep.push(c);
     }
@@ -8872,11 +8924,17 @@ function StudyEngine() {
 
   /* ---------- นิยาม / รายการ ---------- */
   const DEF_RE = /^(.{2,70}?)\s*(หมายถึง|หมายความว่า|มีความหมายว่า|หมายความถึง|คือ|ได้แก่|แบ่งออกเป็น|แบ่งได้เป็น|แบ่งเป็น|จำแนกเป็น|จำแนกได้เป็น|ประกอบด้วย|ประกอบไปด้วย|มีองค์ประกอบ(?:ดังนี้)?|นิยามว่า|refers? to|is defined as|means|consists? of|is composed of|includes?)\s*[:：]?\s*(.{4,})$/i;
-  const LEAD_JUNK = /^(?:ส่วน(?=ข้อ|การ|ความ)|ดังนั้น|ซึ่ง(?=\s)|โดย(?=\s)|ทั้งนี้|นอกจากนี้|และ(?=\s)|กล่าวคือ|สรุปได้ว่า|โดยสรุป|ในส่วนของ|สำหรับ|ใน(?:ทาง)?(?:กฎหมาย|วิชา|ทางวิทยาศาสตร์|ทางเศรษฐศาสตร์)[^ ]*|คำว่า|ที่เรียกว่า|the term|in [a-z]+,?)\s*/i;
-  const BAD_TERM = /^(?:ข้อยกเว้น|ยกเว้น|เงื่อนไข|หลักเกณฑ์|ข้อจำกัด|ข้อเท็จจริง|ประเด็น|คำถาม|คำตอบ|ข้อดี|ข้อเสีย|ข้อสังเกต|ข้อควรระวัง|หมายเหตุ|ตัวอย่าง|สรุป|จุดแข็ง|จุดอ่อน|important|note|notes|advantages?|disadvantages?|examples?|summary|warning|caution|tips?|key point|remember|สิ่ง(?:ที่)?(?:สำคัญ)?|ปัญหา|นั่น|นี่|เหตุผล|ข้อสรุป|คำตอบ|ผล|สาเหตุ|เป้าหมาย|ประเด็น|หลักสำคัญ|ความจริง|ทั้งหมด|ที่|ซึ่ง|ได้|มัน|เขา|เรา|it|this|that|there|which|what|they|he|she)$/i;
-  function findDef(s) {
+  const LEAD_JUNK = /^(?:ส่วน(?=ข้อ|การ|ความ)|ดังนั้น|ซึ่ง(?=\s)|โดย(?=\s)|ทั้งนี้(?!เนื่อง|เพราะ|เพื่อ)|นอกจากนี้|และ(?=\s)|กล่าวคือ|สรุปได้ว่า|โดยสรุป|ในส่วนของ|สำหรับ|ใน(?:ทาง)?(?:กฎหมาย|วิชา|ทางวิทยาศาสตร์|ทางเศรษฐศาสตร์)[^ ]*|คำว่า|ที่เรียกว่า|the term|in [a-z]+,?)\s*/i;
+  const BAD_TERM = /^(?:คำสำคัญ|keywords?|key words|ข้อยกเว้น|ยกเว้น|เงื่อนไข|หลักเกณฑ์|ข้อจำกัด|ข้อเท็จจริง|ประเด็น|คำถาม|คำตอบ|ข้อดี|ข้อเสีย|ข้อสังเกต|ข้อควรระวัง|หมายเหตุ|ตัวอย่าง|สรุป|จุดแข็ง|จุดอ่อน|important|note|notes|advantages?|disadvantages?|examples?|summary|warning|caution|tips?|key point|remember|สิ่ง(?:ที่)?(?:สำคัญ)?|ปัญหา|นั่น|นี่|เหตุผล|ข้อสรุป|คำตอบ|ผล|สาเหตุ|เป้าหมาย|ประเด็น|หลักสำคัญ|ความจริง|ทั้งหมด|ที่|ซึ่ง|ได้|มัน|เขา|เรา|it|this|that|there|which|what|they|he|she)$/i;
+  function findDef(s, ante) {
     const txt = s.text.replace(/^[-–•●○◦▪■◆►▶✓✔*+]\s*/, '');
-    let m = txt.match(/^(.{6,}?)\s*(?:เรียกว่า|is called|is known as)\s*["“'‘]?([^"”'’,.]{2,40})["”'’]?\s*[.]?$/i);
+    const it = ante && !IS_TH.test(txt) && txt.match(/\b(?:that it|it) (?:consists? of|is composed of|includes?|comprises?)\s+(?:(?:two|three|four|five|six|\d) [\w-]+\s*[:：]\s*)?(.{8,})$/i);
+    if (it) { const items = splitItems(it[1].replace(/[.]$/, '')); if (items && items.length >= 2) return { term: ante.term, def: it[1].replace(/[.]$/, ''), kind: 'list', verb: 'ประกอบด้วย', items }; }
+    let m = txt.match(/^(?:the |an? )?([A-Za-z][\w\- ]{2,48}?) (?:is|are) ((?:an?|the|any) .{16,})$/i);
+    if (m && !BAD_TERM.test(m[1]) && !/^(?:this|that|these|those|it|there|here|he|she|they|we|one|some|more|most|another|each|both|what|which|if|when|in|on|at|for|as|by|to|from|with|because|although)\b/i.test(m[1]) && m[1].split(' ').length <= 5) return { term: m[1].trim(), def: m[2].trim().replace(/[.]$/, ''), kind: 'def', verb: 'is' };
+    m = txt.match(/^([^\s].{1,38}?)\s*เป็น((?:กระบวนการ|ระบบ|วิธีการ|วิธี|รูปแบบ|เครื่องมือ|แนวคิด|ทฤษฎี|โรค|ภาวะ|สาร|หน่วย|สิ่ง|ศาสตร์|สาขา|สถิติ|เทคนิค|กลไก|โครงสร้าง|อวัยวะ|ฮอร์โมน|เอนไซม์|ปรากฏการณ์|หลักการ|กฎ|กลยุทธ์|กิจกรรม|ข้อตกลง|สัญญา|ความสามารถ)\S{0,24}(?:ที่|ซึ่ง|ใน|ทาง|ของ|เพื่อ).{8,})$/);
+    if (m) { const term = tidyTerm(m[1]); if (term.length >= 2 && !BAD_TERM.test(term) && !vagueTerm(term) && !/(?:ไม่|จะ|อาจ|ต้อง|ว่า|ที่|ก็|ซึ่ง|และ|ถือ|กลาย)$/.test(term) && !/\s(?:จะ|ไม่|ที่|ซึ่ง|มี)/.test(term)) { const df = compress(m[2].trim(), 260); return { term, def: df, kind: 'def', verb: 'เป็น' }; } }
+    m = txt.match(/^(.{6,}?)\s*(?:เรียกว่า|is called|is known as)\s*["“'‘]?([^"”'’,.]{2,40})["”'’]?\s*[.]?$/i);
     if (m) return { term: m[2].trim(), def: m[1].trim(), kind: 'def' };
     m = txt.match(DEF_RE); if (!m) {
       m = txt.match(/^([^:：]{2,40})\s*[:：]\s*(.{8,})$/);                          // อภิธานศัพท์ "คำ: ความหมาย"
@@ -8888,12 +8946,14 @@ function StudyEngine() {
     if (!term || BAD_TERM.test(term) || term.length > 44 || vagueTerm(term)) return null;
     if (verb === 'คือ' && term.length > 30) return null;
     const def = m[3].trim().replace(/[.]$/, '');
-    return { term, def, kind: list ? 'list' : 'def', verb: m[2], items: list ? splitItems(def) : null };
+    return { term, def, kind: list ? 'list' : 'def', verb: m[2], items: list ? splitItems(def) : null, fact: FACT.test(term) };
   }
+  /* ข้อเท็จจริงเฉพาะของงานวิจัยชิ้นนั้น (ไม่ใช่นิยามศัพท์) → ตั้งคำถามคนละแบบ */
+  const FACT = /^(?:กลุ่มตัวอย่าง|ประชากร|กลุ่มเป้าหมาย|ผู้ให้ข้อมูล(?:สำคัญ|หลัก)?|ตัวแปร(?:ต้น|ตาม|อิสระ|ควบคุม|จัดกระทำ)?|เครื่องมือ\S*|สถิติที่ใช้\S*|ระยะเวลา\S*|พื้นที่\S*|ข้อจำกัด\S*|วัตถุประสงค์\S*|สมมติฐาน(?:ของ)?(?:การ)?วิจัย)$/;
   /* “ดังกล่าว”, “คดีนี้”, “กรณีข้างต้น” ฯลฯ เป็นคำอ้างถึง ไม่ใช่คำนิยามที่ต้องจำ */
   function vagueTerm(t) { const k = t.toLowerCase().replace(/\s+/g, ''); return STOP.has(k) || /^(?:ดัง|เช่น|ตาม)|(?:ดังกล่าว|ข้างต้น|ต่อไปนี้|ดังนี้|เช่นนี้|เช่นนั้น)$|^(?:\S{0,12})(?:นี้|นั้น)$/.test(k) || /^[\d๐-๙()\s.,]+$/.test(k); }
   function tidyTerm(t) {
-    t = t.replace(LEAD_JUNK, '').replace(/^ส่วน(?!ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม|เกิน|ขาด|ลด|เพิ่ม|ร่วม|โค้ง|ประสม|หน้า|หลัง)(?=[ก-๛]{3,})/, '').replace(/^["“'‘(]+|["”'’)]+$/g, '').trim();
+    t = t.replace(LEAD_JUNK, '').replace(/^ส่วน(?!เบี่ยง|เกี่ยว|ย่อย|งาน|สำคัญ|ราชการ|ท้อง|บริหาร|เสริม|หัว|ใหญ่|มาก|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ|ประกอบ|แบ่ง|ผสม|เกิน|ขาด|ลด|เพิ่ม|ร่วม|โค้ง|ประสม|หน้า|หลัง)(?=[ก-๛]{3,})/, '').replace(/^["“'‘(]+|["”'’)]+$/g, '').trim();
     if (t.length > 28 && t.includes(' ')) t = t.split(' ').filter(Boolean).pop();       // "ในทางกฎหมาย นิติกรรม" → "นิติกรรม"
     return t.replace(/[,:;]+$/, '').trim();
   }
@@ -8901,8 +8961,12 @@ function StudyEngine() {
     def = def.replace(/^(?:[\d๐-๙]+|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด)\s*(?:แบบ|ประเภท|ประการ|ชนิด|ส่วน|ขั้นตอน|ขั้น|กลุ่ม|ลักษณะ|องค์ประกอบ|ข้อ|อย่าง)\s*(?:คือ|ได้แก่|ดังนี้|ดังต่อไปนี้)?\s*[:：]?\s*/, '');
     let items = def.split(/\s*(?:\(?[\d๐-๙]{1,2}\)|[\d๐-๙]{1,2}\.(?!\d)|\([ก-ฮ]\)|[ก-ฮ]\.\s)\s*/).map(x => x.trim()).filter(x => x.length > 1);
     if (items.length < 2) items = def.split(/\s*(?:,|、|;|และ(?=\s*\S+$)|และ\s|หรือ\s)\s*/).map(x => x.trim()).filter(x => x.length > 1);
+    if (IS_TH.test(def) && !/[,;、]/.test(def) && items.length <= 3) {                             // “ความเข้มแสง ความเข้มข้น… อุณหภูมิ และปริมาณน้ำ” → 4 รายการ
+      const mm = def.replace(/\([^)]*\)/g, x => x.replace(/ /g, '\uE001')).replace(/([A-Za-z\d.]) (?=[A-Za-z\d])/g, '$1\uE001').match(/^(.+?)\s+(?:และ|หรือ|รวมถึง|รวมทั้ง)\s*(\S+)$/);
+      if (mm) { const hd = mm[1].split(/ +/).filter(Boolean); if (hd.length >= 2 && hd.length <= 10 && hd.every(x => x.length >= 2 && x.length <= 48 && !STICKY.test(x)) && mm[2].length <= 60) items = hd.concat(mm[2]).map(x => x.replace(/\uE001/g, ' ')); }
+    }
     if (items.length < 2 && IS_TH.test(def)) { const sp = def.split(/ +/).filter(x => x.length > 1); if (sp.length >= 2 && sp.length <= 8 && sp.every(x => x.length <= 30)) items = sp; }
-    items = items.map(x => x.replace(/^(?:และ|หรือ)\s*/, '').replace(/[.]$/, '').trim()).filter(x => x.length > 1 && !/^\(?[\d๐-๙ก-ฮ]{1,2}[.)]?$/.test(x));
+    items = items.map(x => x.replace(/^(?:และ|หรือ|and\s|or\s)\s*/i, '').replace(/[.]$/, '').trim()).filter(x => x.length > 1 && !/^\(?[\d๐-๙ก-ฮ]{1,2}[.)]?$/.test(x));
     return items.length >= 2 ? items.slice(0, 12) : null;
   }
 
@@ -8914,6 +8978,14 @@ function StudyEngine() {
     if (s.length > 26) { let acc = ''; for (const w of words(s)) { if ((acc + w).length > 24) break; acc += w; } s = acc || s.split(' ')[0]; }   // ตัดที่ขอบคำเท่านั้น ไม่มี “…”
     return s.replace(/(?:นั้น|นี้|ดังกล่าว)$/, '').trim();
   }
+  /* ชื่อฝั่งของคู่เทียบ: ใช้คำสำคัญที่ยาวที่สุดที่ขึ้นต้นประโยค → ไม่ตัด “ปฏิกิริยาที่ใช้แสง” เหลือ “ปฏิกิริยาที่” */
+  function sideName(t, kwW) {
+    const c = t.replace(/^(?:ส่วน|ในขณะที่|ขณะที่|แต่|whereas|while|in contrast,?|the|an?)\s*/i, '').trim(), l = c.toLowerCase(); let b = '';
+    kwW.forEach((w, k) => { if (k.length > b.length && k.length <= 40 && l.startsWith(k)) b = c.slice(0, k.length); });
+    let s = b || subj(c.replace(/^(.{3,40}?)(?:บอกว่า|กล่าวว่า|ระบุว่า|ที่ว่า).*$/, '$1')); const nx = c.slice(s.length).match(/^ ([A-Za-z]{0,6}\d*)(?= )/); if (s && IS_TH.test(s) && nx && nx[1] && s.length < 16) s += ' ' + nx[1];
+    return !IS_TH.test(s) && !b ? '' : s;
+  }
+  const sansName = (t, n) => { const u = t.replace(/^(?:the|an?)\s+/i, ''); return u.toLowerCase().startsWith(n.toLowerCase()) && u.length > n.length + 8 ? u.slice(n.length).replace(/^\s*(?:นั้น|ก็|,)?\s*/, '') : t; };
   function cellText(c, A, B) {
     c = c.replace(/^(?:ส่วน|ในขณะที่|ขณะที่|แต่|whereas|while)\s*/i, '').replace(/^(?:ข้อควรระวัง|ข้อสังเกต|หมายเหตุ|สรุป)\s*/, '').trim();
     const m = c.match(/^.{0,60}?(?:แตกต่างจาก|ต่างจาก|ต่างกับ|differs? from|unlike).{0,40}?(?:ตรงที่|เพราะ|คือ|โดย|in that|because)\s*(.{6,})$/i);
@@ -8958,7 +9030,7 @@ function StudyEngine() {
       /([A-Za-z][\w-]*(?: [A-Za-z][\w-]*){0,2})\s+(?:differs? from|is different from|unlike)\s+([A-Za-z][\w-]*(?: [A-Za-z][\w-]*){0,2})/i,
       /ความ(?:แตกต่าง|ต่าง)ระหว่าง\s*(.{2,28}?)\s*(?:กับ|และ)\s*(.{2,28}?)(?=\s|$|คือ|ได้แก่|มีดังนี้)/
     ];
-    const contrast = /^(.{10,}?)\s+(ส่วน(?!ใหญ่|มาก|ประกอบ|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ)|ในขณะที่|ขณะที่|whereas|while)\s*(.{10,})$/i;
+    const contrast = /^(.{10,}?)\s+(ส่วน(?!เบี่ยง|เกี่ยว|ย่อย|งาน|สำคัญ|ราชการ|ท้อง|บริหาร|เสริม|หัว|ใหญ่|มาก|ประกอบ|หนึ่ง|ตัว|ที่|รวม|ได้เสีย|ต่าง|บุคคล|น้อย|สูง|กลาง|ของ)|ในขณะที่|ขณะที่|whereas|while)\s*(.{10,})$/i;
     sections.forEach((sec, si) => {
       const ss = sents.filter(s => s.sec === si); let A = null, B = null, at = null;
       for (const s of ss.concat(sec.title ? [{ text: sec.title, ref: '', sec: si, head: true }] : [])) {
@@ -8987,7 +9059,14 @@ function StudyEngine() {
       }
       /* ไม่มีคู่ชัดเจน → รวบรวมประโยคเปรียบเทียบ "X … ส่วน Y …" ในหัวข้อนี้ */
       const cr = [];
-      ss.forEach(s => { const m = s.text.match(contrast); if (m && (RX.cmp.test(s.text) || m[2].startsWith('ส่วน'))) cr.push([subj(m[1]) || 'กรณีที่ 1', cellText(m[1]), subj(m[3]) || 'กรณีที่ 2', cellText(m[3]), s.ref]); });
+      for (let i = 1; i < ss.length; i++) {
+        const a = ss[i - 1], b = ss[i]; if (!b.pair || a.sec !== b.sec) continue;
+        if (a.def && b.def && a.def.kind !== 'list' && b.def.kind !== 'list') { out.push({ title: `เปรียบเทียบ ${a.def.term} กับ ${b.def.term}`, cols: ['ประเด็น', a.def.term, b.def.term], rows: [['ความหมาย', a.def.def, b.def.def]], ref: a.ref, kind: 'pair', sec: si, note: '' }); continue; }
+        const sa = a.def ? a.def.term : sideName(a.text, kwW), sb = b.def ? b.def.term : sideName(b.text, kwW);
+        if (sa && sb && sa !== sb && a.text.length + b.text.length < 560) cr.push([sa, sansName(cellText(a.text), sa), sb, sansName(cellText(b.text), sb), a.ref]);
+      }
+      ss.forEach(s => { const m = s.text.match(contrast); if (m && (RX.cmp.test(s.text) || m[2].startsWith('ส่วน'))) { const p = sideName(m[1], kwW) || 'กรณีที่ 1', q = sideName(m[3], kwW) || 'กรณีที่ 2'; cr.push([p, sansName(cellText(m[1]), p), q, sansName(cellText(m[3]), q), s.ref]); } });
+      if (cr.length === 1 && !/^กรณีที่/.test(cr[0][0]) && !/^กรณีที่/.test(cr[0][2])) { const r = cr[0]; out.push({ title: `เปรียบเทียบ ${r[0]} กับ ${r[2]}`, cols: ['ประเด็น', r[0], r[2]], rows: [['ลักษณะ', r[1], r[3]]], ref: r[4], kind: 'pair', sec: si, note: '' }); return; }
       if (cr.length) out.push({ title: 'จุดที่มักสับสน' + (sec.title ? ' — ' + sec.title : ''), cols: ['ฝั่ง/กรณี ก', 'ฝั่ง/กรณี ข'], rows: cr.slice(0, 6).map(r => [`${r[0]}: ${r[1]}`, `${r[2]}: ${r[3]}`]), ref: cr[0][4], kind: 'contrast', sec: si });
     });
     return out.slice(0, 12);
@@ -9022,6 +9101,43 @@ function StudyEngine() {
     return cuts.sort((a, b) => a - b);
   }
 
+  /* ---------- อ่านแบบนักวิจัย: วัตถุประสงค์ • กลุ่มตัวอย่าง • เครื่องมือ • สถิติ • ผล • ข้อจำกัด • ข้อเสนอแนะ ----------
+     เก็บ “ประโยคจริงในเอกสาร” ลงช่องของบทคัดย่อเชิงโครงสร้าง (ไม่แต่งเติม) — ช่องที่หาไม่พบจะบอกว่าไม่พบ */
+  const BRIEF = [
+    ['aim', 'วัตถุประสงค์', /วัตถุประสงค์|จุดมุ่งหมาย|purpose|objective|\baim/i, /มีวัตถุประสงค์|มีจุดมุ่งหมาย|วัตถุประสงค์(?:ของ|เพื่อ|คือ)|เพื่อศึกษา|\b(?:aim(?:s|ed)? (?:to|of|was)|purpose of (?:this|the)|objective(?:s)? (?:of|was|were)|(?:this|the present|current) (?:study|paper|research) (?:examine|investigate|explore|aim|test|seek)(?:s|d|ed)?)/i, 3],
+    ['hyp', 'คำถาม / สมมติฐาน', /สมมติฐาน|คำถาม(?:ของ)?(?:การ)?วิจัย|hypothes|research question/i, /สมมติฐาน(?:ของ)?(?:การ)?วิจัย|\bhypothesi[sz]ed? that|research question/i, 3],
+    ['design', 'รูปแบบการวิจัย', null, /(?:เป็น|ใช้|แบบ)(?:การ)?วิจัย(?:เชิง|กึ่ง|แบบ|ทดลอง|และพัฒนา)\S*|การวิจัย(?:เชิง(?:ปริมาณ|คุณภาพ|สำรวจ|ทดลอง|พรรณนา|ปฏิบัติการ)|กึ่งทดลอง|แบบผสมผสาน|เชิงผสานวิธี)|\b(?:randomi[sz]ed|quasi-experiment|cross-sectional|longitudinal|case study design|mixed[- ]methods?|qualitative study|meta-analysis|systematic review)/i, 2],
+    ['sample', 'ประชากร / กลุ่มตัวอย่าง', /ประชากร|กลุ่มตัวอย่าง|participants|sample/i, /(?:^|\s)(?:กลุ่มตัวอย่าง|ประชากร|กลุ่มเป้าหมาย|ผู้ให้ข้อมูล\S*|ผู้เข้าร่วม\S*)(?:ที่ใช้\S*)?\s*(?:คือ|ได้แก่|เป็น|ประกอบด้วย|จำนวน)|\b(?:participants (?:were|included|consisted)|sample (?:of|consisted|comprised|included)|(?:N|n) = \d+)/i, 3],
+    ['vars', 'ตัวแปร', null, /ตัวแปร(?:ต้น|ตาม|อิสระ|จัดกระทำ|ควบคุม|แทรกซ้อน)\S*\s*(?:คือ|ได้แก่|[:：])|\b(?:independent|dependent) variables? (?:was|were|is|are)/i, 4],
+    ['tool', 'เครื่องมือ', /เครื่องมือ|instrument|measures/i, /เครื่องมือ(?:ที่ใช้)?\S*\s*(?:คือ|ได้แก่|ประกอบด้วย|เป็น)|เก็บ(?:รวบรวม)?ข้อมูล(?:โดย|ด้วย)|\b(?:data were collected|measured (?:using|with|by)|questionnaire was|instruments? (?:was|were|included))/i, 3],
+    ['stat', 'การวิเคราะห์ / สถิติ', /การวิเคราะห์ข้อมูล|สถิติที่ใช้|data analysis/i, /สถิติที่ใช้\S*|วิเคราะห์ข้อมูล(?:โดย|ด้วย)|\b(?:data were analy[sz]ed|analy[sz]ed (?:using|with)|(?:t-test|ANOVA|regression|chi-square) (?:was|were))/i, 3],
+    ['find', 'ผลการวิจัย', /ผลการ(?:วิจัย|ศึกษา|ทดลอง|วิเคราะห์)|สรุปผล|results|findings/i, /ผลการ(?:วิจัย|ศึกษา|ทดลอง|วิเคราะห์ข้อมูล|เปรียบเทียบ|ทดสอบ)\S*\s*พบว่า|^(?:จาก)?(?:การ)?(?:วิจัย|ศึกษา)\S*พบว่า|อย่างมีนัยสำคัญ(?:ทางสถิติ)?|\b(?:results? (?:show|reveal|indicate|suggest)(?:s|ed)?|we found|findings (?:show|suggest|indicate)|significantly (?:higher|lower|better|greater|more|less|improved|reduced))/i, 5],
+    ['disc', 'อภิปรายผล', /อภิปรายผล|discussion/i, /สอดคล้องกับ(?:งานวิจัย|แนวคิด|ทฤษฎี|การศึกษา)|\bconsistent with (?:previous|prior|the findings)/i, 3],
+    ['limit', 'ข้อจำกัด', /ข้อจำกัด|limitation/i, /ข้อจำกัด(?:ของ)?(?:การ|งาน)?(?:วิจัย|ศึกษา)?\s*(?:คือ|ได้แก่|[:：])|\blimitations? (?:of|is|was|include)/i, 3],
+    ['rec', 'ข้อเสนอแนะ', /ข้อเสนอแนะ|recommend|implication|future research/i, /(?:^|\s)ควร(?:ศึกษา|มีการศึกษา|เพิ่ม|นำ)|การวิจัยครั้งต่อไป|\bfuture (?:research|studies|work) (?:should|could|may)/i, 4]
+  ];
+  function briefOf(blocks, sents, sections, given, title) {
+    const heads = blocks.filter(b => b.t === 'h').map(b => b.text.replace(/^[\d๐-๙.]+\s*/, ''));
+    const acad = heads.filter(h => ACAD_RE.test(h)).length, f = {}; let n = 0;
+    const secOf = s => (s.sub || (sections[s.sec] || {}).title || '');
+    BRIEF.forEach(([k, label, hre, cre, max]) => {
+      let a = sents.filter(s => cre.test(s.text) && !(k === 'rec' && /วัตถุประสงค์|พบว่า/.test(s.text)) && !(k === 'find' && /สมมติฐาน|hypothes/i.test(secOf(s))) && !(k === 'stat' && /พบว่า/.test(s.text)) && !(k === 'aim' && /วิธี|เครื่องมือ|กลุ่มตัวอย่าง/.test(secOf(s))));
+      const strong = a.length > 0;
+      if (hre) sents.forEach(s => { if (hre.test(secOf(s).replace(/^บทที่.*$/, '')) && !a.includes(s) && s.text.length >= 12) a.push(s); });
+      if (k === 'find') a = a.filter(s => !/ข้อจำกัด|ข้อเสนอแนะ|\blimitations?\b|future (?:research|studies|work)/i.test(s.text));
+      if (k === 'disc') a = a.filter(s => !/ข้อจำกัด|ข้อเสนอแนะ|limitation/i.test(s.text));
+      a = a.sort((x, y) => x.i - y.i).filter((s, i, r) => !r.slice(0, i).some(o => jacc(o.runs.flat(), s.runs.flat()) > .7));
+      if (k === 'find' && a.length > max) a = a.slice().sort((x, y) => y.score - x.score).slice(0, max).sort((x, y) => x.i - y.i);
+      if (!a.length) return;
+      if (strong || acad >= 2) n++;
+      f[k] = { label, items: a.slice(0, max).map(s => ({ text: s.text, ref: s.ref })) };
+    });
+    /* เป็นงานวิจัยจริงหรือไม่: ต้องมีหลายองค์ประกอบพร้อมกัน ไม่ใช่แค่คำว่า “วิจัย” ปรากฏ */
+    const core = ['aim', 'sample', 'tool', 'stat', 'find'].filter(k => f[k]).length;
+    if (!(core >= 3 && (n >= 4 || acad >= 2))) return null;
+    return { title, keywords: given.slice(0, 8), order: BRIEF.map(b => b[0]), fields: f, missing: BRIEF.filter(b => ['aim', 'sample', 'tool', 'stat', 'find', 'limit'].includes(b[0]) && !f[b[0]]).map(b => b[1]) };
+  }
+
   /* =====================================================================
      analyze — งานหนัก ทำครั้งเดียวต่อเนื้อหา
      ===================================================================== */
@@ -9054,15 +9170,26 @@ function StudyEngine() {
       });
       blocks = xb;
     }
+    /* “คำสำคัญ: ก, ข, ค” ของผู้เขียน = คำสำคัญของเรื่อง ไม่ใช่เนื้อหา */
+    let given = [];
+    blocks = blocks.filter(b => { if (b.t !== 'p' && b.t !== 'li') return true; const m = b.text.match(/^(?:คำสำคัญ|คำหลัก|key\s?words?)\s*[:：]\s*(.{2,300})$/i); if (!m) return true; m[1].split(/\s*[,;、/•]\s*|\s{2,}/).concat().forEach(x => { x = x.replace(/[.]$/, '').trim(); if (x.length >= 2 && x.length <= 40 && !given.includes(x)) given.push(x); }); return false; });
+    /* รายการบรรณานุกรม/กิตติกรรมประกาศ ไม่ใช่เนื้อหาที่ต้องสรุป */
+    { let skip = false; blocks = blocks.filter(b => { if (b.t === 'h' || b.t === 'src') skip = b.t === 'h' && /^(?:[\d๐-๙.]+\s*)?(?:บรรณานุกรม|เอกสารอ้างอิง|รายการอ้างอิง|กิตติกรรมประกาศ|references|bibliography|works cited|acknowledge?ments?)\s*$/i.test(b.text); return !skip; }); }
     /* หัวเรื่อง */
     const hs = blocks.filter(b => b.t === 'h');
     let title = '';
     const top = hs.filter(b => b.lv <= 2 && !b.soft && !b.topic);
     if (top.length && blocks.indexOf(top[0]) < 6) title = top[0].text;
     if (!title && talkTitle) title = talkTitle;
-    if (!title) { const f = blocks.find(b => b.t === 'p' || b.t === 'h'); if (f && f.text.length <= 70 && !/[.!?]$/.test(f.text) && !f.units) title = f.text; }
+    /* บรรทัดแรกที่ยืนเดี่ยว (ตามด้วยบรรทัดว่าง หัวข้อ หรือ “1. …”) = ชื่อเรื่อง แม้จะยาวแบบชื่องานวิจัย */
+    let titleB = null;
+    { const f = blocks.find(b => b.t !== 'gap' && b.t !== 'mark' && b.t !== 'src'), fi = blocks.indexOf(f), nb = blocks[fi + 1], first = hs[0] ? blocks.indexOf(hs[0]) : 1e9;
+      if (f && f.t === 'p' && fi < first && blocks.length > fi + 2 && f.text.length >= 4 && f.text.length <= 180 && !/[.!?:：]$/.test(f.text) && !/หมายถึง|หมายความว่า|(?:^|\s)คือ\s|ได้แก่|พบว่า|\b(?:is|are|was|were)\b/.test(f.text) && (!f.units || f.units.length === 1) && nb && (/^(?:gap|h|li|mark)$/.test(nb.t) || f.text.length <= 60) && (nb.t === 'h' || first <= fi + 3 || f.text.length <= 120) && !(nb.t === 'li' && !(numOf0(nb.mark)))) {
+        if (!title || (hs[0] === top[0] && /^(?:บทคัดย่อ|abstract|บทนำ|introduction|กิตติกรรม|บทที่)/i.test(title)) || fi < 2) { title = f.text; titleB = f; }
+      } }
+    if (!title) { const f = blocks.find(b => b.t === 'p' || b.t === 'h'); if (f && f.text.length <= 70 && !/[.!?]$/.test(f.text) && (!f.units || f.t === 'h')) title = f.text; }
     if (!title) title = opts.name || 'สรุปบทเรียน';
-    title = title.replace(/^#+\s*/, '').slice(0, 90);
+    title = title.replace(/^#+\s*/, '').slice(0, 180);
     /* ระดับหัวข้อที่ใช้แบ่งส่วน */
     const lvCount = {}; hs.forEach(b => { lvCount[b.lv] = (lvCount[b.lv] || 0) + 1; });
     const lvs = Object.keys(lvCount).map(Number).sort((a, b) => a - b);
@@ -9078,6 +9205,7 @@ function StudyEngine() {
     blocks.forEach((b, bi) => {
       if (b.t === 'src') { srcCount++; if (srcCount > 1) pendSrc = b.text.replace(/\.[A-Za-z0-9]{2,5}$/, ''); return; }
       if (b.t === 'gap' || b.t === 'mark') { intro = null; return; }
+      if (b === titleB) return;
       if (b.t === 'h') {
         if (b.text === title && bi < 8 && sections.length === 0 && !(peerTitle && b.lv <= secLv)) return;
         if (pendSrc && !(secLv && b.lv <= secLv)) newSec(pendSrc, b.ref, 0, b.src);
@@ -9091,7 +9219,7 @@ function StudyEngine() {
       if (b.t === 'li') liIdx++; else liIdx = 0;
       const parts = b.units ? b.units : b.t === 'li' && b.text.length < 260 ? [{ text: b.text }] : sentences(b.text).map(x => ({ text: polish(x) || x }));
       parts.forEach((u, k) => {
-        const s = { i: sents.length, text: u.text, ref: b.ref || '', src: b.src || '', sec, sub, li: b.t === 'li', mark: b.t === 'li' ? b.mark : '', liIdx: b.t === 'li' ? liIdx : 0, intro: b.t === 'li' && intro ? intro : '', lead: k === 0 && b.t === 'p', emph: !!u.key, u };
+        const s = { i: sents.length, text: u.text, ref: b.ref || '', src: b.src || '', sec, sub, li: b.t === 'li', mark: b.t === 'li' ? b.mark : '', liIdx: b.t === 'li' ? liIdx : 0, intro: b.t === 'li' && intro ? intro : '', lead: k === 0 && b.t === 'p', emph: !!u.key, pair: !!u.pair && k > 0 || !!u.pair, para: bi, u };
         sents.push(s);
       });
       if (b.intro) intro = (b.units ? b.units[b.units.length - 1].text : b.text).replace(/[:：]$/, '');
@@ -9099,8 +9227,11 @@ function StudyEngine() {
     });
     /* ไม่มีหัวข้อ → แบ่งตามความต่อเนื่องของเนื้อหา */
     let auto = false;
-    if (sections.length <= 1 && sents.length >= 14) {
-      const cuts = tile(sents.map(s => (s.runs = runs(s.text), s)));
+    const paras = []; sents.forEach((s, i) => { if (!s.li && (!i || sents[i - 1].para !== s.para)) paras.push(i); });
+    const byPara = paras.length >= 2 && paras.length <= 9 && paras[0] === 0 && !sents.some(s => s.li) && sents.length >= 7 && sents.length / paras.length >= 2 && paras.every((c, k) => (paras[k + 1] || sents.length) - c >= 2);
+    if (sections.length <= 1 && (byPara || sents.length >= 14)) {
+      sents.forEach(s => { s.runs = runs(s.text); });
+      const cuts = byPara ? paras : tile(sents);                                          // ผู้เขียนแบ่งย่อหน้าไว้ดีแล้ว → ใช้ย่อหน้าเป็นหัวข้อ
       if (cuts.length > 1) {
         auto = true; const old = sections[0] || { title: '', ref: '', subs: [] };
         sections.length = 0;
@@ -9113,7 +9244,23 @@ function StudyEngine() {
     sents.forEach(s => { const n = posIn.get(s.sec) || 0; s.pos = n; posIn.set(s.sec, n + 1); if (!s.runs) s.runs = runs(s.text); s.nTok = s.runs.reduce((a, r) => a + r.length, 0); });
     /* นิยาม */
     const defs = [];
-    sents.forEach(s => { const d = findDef(s); if (d) { d.sid = s.i; d.ref = s.ref; d.sec = s.sec; defs.push(d); s.def = d; } });
+    let ante = null, antes = [];                                                                    // คำที่เพิ่งนิยาม (ใช้แทน “It …”, “กระบวนการนี้ …” ในประโยคถัดไปของย่อหน้าเดียวกัน)
+    sents.forEach(s => {
+      antes = antes.filter(a => a.sec === s.sec && a.para === s.para && s.i - a.i <= 3); ante = antes[antes.length - 1] || null;
+      if (ante) {
+        const th = s.text.match(/^(กระบวนการ|ระบบ|วิธีการ|วิธี|แนวคิด|ทฤษฎี|รูปแบบ|เครื่องมือ|หลักการ|ปรากฏการณ์|กฎ)(?:นี้|ดังกล่าว)\s*(?=[ก-๛])/);
+        let t = null;
+        const an = th && antes.slice().reverse().find(a => a.def.startsWith(th[1]) && IS_TH.test(a.term));
+        if (an) t = an.term + s.text.slice(th[0].length);
+        else if (/^It (?=[a-z]+s |is |was |has |can |does )/.test(s.text) && !/^It (?:is|was|has been) (?:\w+ )?(?:that|to|important|necessary|possible|known|clear|likely|true)\b/.test(s.text)) t = (ante.art ? 'The ' : '') + ante.term + s.text.slice(2);
+        else if (/\bthat it (?:consists?|is|has|includes?|comprises?)\b/.test(s.text)) { s.itDef = 1; }
+        if (t) { s.text = t; s.runs = runs(t); s.nTok = s.runs.reduce((a, r) => a + r.length, 0); }
+      }
+      const d = findDef(s, ante); if (d && d.kind === 'def' && !d.fact) antes.push({ term: d.term, art: /^(?:an?|the) /i.test(s.text), def: d.def, sec: s.sec, para: s.para, i: s.i });
+      if (s.itDef && ante) { s.text = s.text.replace(/\bthat it (?=consists?|is|has|includes?|comprises?)/, 'that ' + (/^[A-Z][a-z]/.test(ante.term) ? ante.term[0].toLowerCase() + ante.term.slice(1) : ante.term) + ' '); s.runs = runs(s.text); }
+      s._d = d;
+    });
+    sents.forEach(s => { const d = s._d; delete s._d; if (d) { d.sid = s.i; d.ref = s.ref; d.sec = s.sec; defs.push(d); s.def = d; } });
     /* list ที่มีประโยคนำ "… มีดังนี้:" → การ์ดรายการ */
     const lists = [];
     let curL = null;
@@ -9123,13 +9270,14 @@ function StudyEngine() {
     });
     /* คำสำคัญ */
     const headTxt = sections.map(x => x.title + ' ' + x.subs.join(' ')).join(' ') + ' ' + title;
-    const kws = keywords(sents, sections, headTxt, defs.map(d => d.term));
+    const kws = keywords(sents, sections, headTxt, defs.map(d => d.term), given);
     const kwW = new Map(kws.map(k => [k.term, k.w]));
     /* ให้คะแนนประโยค */
     let maxBase = 0;
     sents.forEach(s => {
       const t = s.text, letters = (t.match(/[A-Za-zก-๎]/g) || []).length;
-      s.noise = t.replace(/\s/g, '').length < 8 || letters / Math.max(1, t.replace(/\s/g, '').length) < 0.5 || (s.nTok < 3 && !s.def);
+      const eq = letters >= 3 && /[=→⇌]/.test(t) && /[A-Za-z\d]\s*[=→⇌]|[=→⇌]\s*[A-Za-z\d(√]/.test(t);       // บรรทัดสูตรไม่ใช่ขยะ แม้มีสัญลักษณ์มากกว่าตัวอักษร
+      s.noise = !eq && !(s.li && s.intro && t.length >= 4) && (t.replace(/\s/g, '').length < 8 || letters / Math.max(1, t.replace(/\s/g, '').length) < 0.5 || (s.nTok < 3 && !s.def));
       const hits = (s.grams || []).map(g => kwW.get(g) || 0).filter(Boolean).sort((a, b) => b - a).slice(0, 6);
       s.kwHits = hits.length;
       s.base = hits.reduce((a, b) => a + b, 0) / (1 + Math.log2(1 + s.nTok / 14));
@@ -9150,6 +9298,9 @@ function StudyEngine() {
       if (RX.cmp.test(t)) tags.push('cmp');
       if (RX.ex.test(plain)) tags.push('ex');
       if (RX.cause.test(t)) tags.push('cause');
+      if (RX.find.test(t)) tags.push('find');
+      /* ประโยคที่ต้องอ่านประโยคก่อนหน้าจึงเข้าใจ → ไม่ควรถูกยกมาเดี่ยว ๆ */
+      s.dep = DEP_RE.test(t);
       s.tags = tags;
     });
     sents.forEach(s => {
@@ -9167,6 +9318,9 @@ function StudyEngine() {
       if (T.includes('cmp')) sc += 0.12;
       if (T.includes('ex')) sc += 0.1;
       if (T.includes('cause')) sc += 0.1;
+      if (T.includes('find')) sc += 0.24;
+      if (s.dep) sc -= 0.16;
+      if (/อภิปราย|ข้อเสนอแนะ|ข้อจำกัด|วัตถุประสงค์|สมมติฐาน|discussion|limitation|recommend|implication|objective/i.test(s.sub) && s.pos >= 0 && !s.dep) sc += 0.16;
       if (len < 22) sc *= 0.55; else if (len > 380) sc *= 0.72;
       if (s.noise) sc *= 0.15;
       s.score = +sc.toFixed(4);
@@ -9177,15 +9331,25 @@ function StudyEngine() {
       if (x.title) return;
       const ss = sents.filter(s => s.sec === k);
       const cnt = new Map(); ss.forEach(s => (s.grams || []).forEach(g => { if (kwW.has(g)) cnt.set(g, (cnt.get(g) || 0) + kwW.get(g)); }));
+      const used = new Set(sections.slice(0, k).map(o => String(o.title).toLowerCase()));
+      if (sections.length === 1 && title && title !== opts.name) { x.title = title; x.auto = true; return; }
+      const d0 = ss.slice(0, 2).map(s => s.def).find(d => d && !d.fact && d.term.length <= 60 && !used.has(d.term.toLowerCase()));
+      if (d0 && sections.length > 1) { x.title = d0.term; x.auto = true; return; }
+      const pr = ss.findIndex((s, i) => i > 0 && i <= 3 && s.pair);
+      if (sections.length > 1 && pr > 0) { const a = sideName(ss[pr - 1].text, kwW), b = sideName(ss[pr].text, kwW), t = a && b && a !== b ? `${a} และ${/^[A-Za-z]/.test(b) ? ' ' : ''}${b}` : ''; if (t && t.length <= 60 && !used.has(t.toLowerCase())) { x.title = t; x.auto = true; return; } }
+      const np = ss[0] && !IS_TH.test(ss[0].text) && ss[0].text.match(/^((?:[A-Z][\w-]*)(?: [a-z][\w-]*){1,3}?) (?:[a-z]+s|is|are|was|were|has|have|can|may|must|occurs|refers) /);
+      const d1 = np && !/^(?:The|A|An|In|On|At|For|This|That|These|Those|When|While|If|As|By|It|He|She|They|We|More|Most|Some|Many|Another|One)\b/.test(np[1]) ? np[1] : (ss.map(s => s.def).find(d => d && !d.fact && d.kind === 'def' && !IS_TH.test(d.term) && !used.has(d.term.toLowerCase())) || {}).term;
+      if (d1 && sections.length > 1 && !used.has(d1.toLowerCase())) { x.title = d1; x.auto = true; return; }
+      cnt.forEach((v, g) => { if (Array.from(used).some(u => u.split(' • ').includes(g))) cnt.delete(g); else { if (/^[a-z][a-z-]*$/.test(g)) cnt.set(g, v * .55); if (ss[0] && ss[0].text.toLowerCase().includes(g)) cnt.set(g, cnt.get(g) * 1.35); } });
       const best = Array.from(cnt.entries()).sort((a, b) => b[1] - a[1]).map(e => e[0]).filter((g, i, arr) => !arr.slice(0, i).some(o => o.includes(g) || g.includes(o))).slice(0, 2);
-      x.title = best.length ? best.join(' • ') : (sections.length > 1 ? 'ส่วนที่ ' + (k + 1) : title);
+      x.title = best.length ? best.map(b => { const m = ss.map(s => s.text).join(' '), p = m.toLowerCase().indexOf(b), o = p >= 0 ? m.substr(p, b.length) : b; return /^[a-z]/.test(o) ? o[0].toUpperCase() + o.slice(1) : o; }).join(' • ') : (sections.length > 1 ? 'ส่วนที่ ' + (k + 1) : title);
       x.auto = true;
     });
     const tbl = tables(blocks, sents, sections, kwW);
     const model = {
-      v: 1, title, auto, srcCount,
+      v: 1, title, auto, srcCount, brief: briefOf(blocks, sents, sections, given, title),
       sections: sections.map(x => ({ title: x.title, ref: x.ref, subs: x.subs.slice(0, 12), auto: !!x.auto })),
-      sents: sents.map(s => ({ i: s.i, text: s.text, ref: s.ref, src: s.src, sec: s.sec, sub: s.sub, li: s.li, mark: s.mark, intro: s.intro || '', liIdx: s.liIdx, emph: !!s.emph, inl: !!s.inl, score: s.score, cat: s.cat, tags: s.tags, noise: s.noise, pos: s.pos, toks: s.runs.flat().filter(isContent).slice(0, 40), grams: (s.grams || []).filter(g => kwW.has(g)) })),
+      sents: sents.map(s => ({ i: s.i, text: s.text, ref: s.ref, src: s.src, sec: s.sec, sub: s.sub, li: s.li, mark: s.mark, intro: s.intro || '', liIdx: s.liIdx, emph: !!s.emph, inl: !!s.inl, score: s.score, cat: s.cat, tags: s.tags, noise: s.noise, pos: s.pos, toks: s.runs.flat().filter(isContent).slice(0, 40), grams: (s.grams || []).filter(g => kwW.has(g)), dep: !!s.dep, pair: !!s.pair })),
       defs, lists: lists.filter(l => l.items.length >= 2), keywords: kws, tables: tbl,
       stats: { chars: text.length, words: sents.reduce((a, s) => a + s.nTok, 0), sents: sents.length, sections: sections.length, ms: 0 }
     };
@@ -9214,8 +9378,9 @@ function StudyEngine() {
       const left = u.slice(0, i).replace(/[,;:]+$/, '').trim(), right = u.slice(i + 1).trim();
       if (left.length > lim) break;
       if (left.length < Math.min(20, max * 0.35) || CONT_END.test(left) || NO_CUT_BEFORE.test(right)) continue;
+      if (/^[=+×÷→⇌<>≤≥≈≠±*\/^)\]-]/.test(right) || /[=+×÷→⇌<>≤≥≈≠±*\/^([-]$/.test(left) || (left.match(/[([]/g) || []).length > (left.match(/[)\]]/g) || []).length) continue;   // ห้ามตัดกลางสมการหรือกลางวงเล็บ
       if (/[\d๐-๙]$|(?:^|\s)\(?[\d๐-๙]{1,2}[.)]$/.test(left)) continue;                  // 2.17 ห้ามตัดระหว่าง “10 | ปี” หรือหลังเลขข้อ “3)”
-      if (CUT_BEFORE.test(right) || (/[,;]$/.test(u.slice(0, i)) && !IS_TH.test(right[0])) || (DONE_END.test(left) && !CONT_START.test(right))) best = i;
+      if (CUT_BEFORE.test(right) || (/[,;]$/.test(u.slice(0, i)) && !IS_TH.test(right[0])) || (IS_TH.test(left) && DONE_END.test(left) && !CONT_START.test(right) && !/^(?:พบ|เสนอ|กล่าว|ระบุ|ชี้|อธิบาย|ศึกษา|ได้|แสดง|สรุป|แบ่ง|คือ|เท่ากับ)/.test(right))) best = i;
     }
     return best > 0 ? u.slice(0, best).replace(/[\s,;:(–-]+$/, '').trim() : u;
   }
@@ -9224,13 +9389,14 @@ function StudyEngine() {
   function splitExc(t) { const m = String(t || '').match(EXC_SPLIT); if (!m || CONT_END.test(m[1].trim())) return null; return { main: m[1].trim().replace(/[,;]$/, ''), exc: m[2].trim() }; }
   /* เงื่อนไข → ผล  (ถ้า/หาก/เมื่อ/กรณีที่ X  →  Y) */
   const COND_CONT = /^(?:และ|หรือ|ของ|ใน|ที่|ซึ่ง|ตาม|โดย|ภายใน|แก่|กับ|ต่อ|จาก|เพื่อ|ไม่|มิ|ได้|แล้ว|นั้น|นี้|ด้วย|เกิน|กว่า|[\d๐-๙(])/;
+  const UNIT0 = new RegExp('^' + UNIT, 'i');
   function splitCond(t) {
     const m = String(t || '').replace(LABEL_RE, '').match(/^(ถ้า|หาก|เมื่อ|ในกรณีที่|กรณีที่|if|when)\s*(.+)$/i); if (!m) return null;
     const rest = m[2];
     for (let i = rest.indexOf(' '); i > 0; i = rest.indexOf(' ', i + 1)) {
       const a = rest.slice(0, i).trim(), b = rest.slice(i + 1).trim();
       if (a.length < 6) continue; if (a.length > 140) break;
-      if (CONT_END.test(a) || COND_CONT.test(b) || b.length < 8) continue;
+      if (CONT_END.test(a) || COND_CONT.test(b) || b.length < 8 || (/[\d๐-๙]$/.test(a) && UNIT0.test(b))) continue;
       return { if: m[1] + a, then: b };
     }
     return null;
@@ -9242,7 +9408,8 @@ function StudyEngine() {
     let m = t.match(/^(.{8,140}?)\s*(ทำให้|ส่งผลให้|เป็นผลให้|มีผลให้|ก่อให้เกิด|นำไปสู่)\s*(.{6,})$/);
     if (m && !CONT_END.test(m[1])) return { q: `${m[1].trim()} ส่งผลอย่างไร?`, a: `${m[2]}${m[3].trim()}` };
     m = t.match(/^(.{10,160}?)\s*(?:เพราะ(?:ว่า)?|เนื่องจาก)\s*(.{6,})$/);
-    if (m && !CONT_END.test(m[1]) && !/^(?:เพราะ|เนื่องจาก)/.test(t)) return { q: `เพราะเหตุใด${/^[A-Za-z]/.test(m[1]) ? ' ' : ''}${m[1].trim()}?`, a: `เพราะ${m[2].trim()}` };
+    if (m) m[1] = m[1].replace(/\s*(?:ทั้งนี้|นี้|เป็น)$/, '');
+    if (m && m[1].length >= 10 && !CONT_END.test(m[1]) && !/^(?:เพราะ|เนื่องจาก)/.test(t)) return { q: `เพราะเหตุใด${/^[A-Za-z]/.test(m[1]) ? ' ' : ''}${m[1].trim()}?`, a: `เพราะ${m[2].trim()}` };
     return null;
   }
   /* ข้อความสั้นสำหรับ Mind Map / ชีท — สั้นแต่ยังได้ใจความครบในตัว */
@@ -9288,6 +9455,8 @@ function StudyEngine() {
     /* ลำดับขั้นตอน (≤ 6 ข้อ) คือโครงสร้างหลักของเรื่อง → เก็บทุกระดับ */
     S.filter(s => s.li && s.intro && !s.noise && s.tags.includes('step') && S.filter(o => o.intro === s.intro).length <= 6).forEach(s => picked.add(s.i));
     S.filter(s => picked.has(s.i) && s.li && s.intro && (lv >= 1 || S.filter(o => o.intro === s.intro).length <= 6)).forEach(s => S.forEach(o => { if (o.li && o.intro === s.intro && o.sec === s.sec && !o.noise) picked.add(o.i); }));
+    /* คู่เทียบ “ก … ส่วน ข …” → เลือกฝั่งหนึ่งต้องได้อีกฝั่งด้วย (ระดับ 50% ขึ้นไป) */
+    if (lv >= 1) S.forEach((s, i) => { const p = S[i - 1]; if (s.pair && p && p.sec === s.sec && !s.noise && !p.noise && picked.has(s.i) !== picked.has(p.i)) { picked.add(s.i); picked.add(p.i); } });
     /* สำเนาสำหรับแสดงผล: ข้อความปรับตามระดับ (ไม่แก้ต้นฉบับ — สลับระดับได้ทันที) */
     /* 2.17 แนบนิยามของประโยค (คำ — ความหมาย) ให้มุมมองต่าง ๆ ใช้ • รายการ “ได้แก่ …” ที่แยกได้ไม่ถึง 3 ข้อมักแยกผิด (ภาษาไทยคั่นด้วยวรรค) → ใช้เป็นนิยามธรรมดา ไม่นับเป็น “n ประการ” */
     const defBy = new Map(model.defs.map(d => [d.sid, d]));
@@ -9312,8 +9481,9 @@ function StudyEngine() {
     /* ภาพรวม: ประโยคสังเคราะห์ “แผนที่บทเรียน” + ใจความหลักของแต่ละหัวข้อ */
     const overview = [];
     const named = sections.filter(x => x.title && !/^ส่วนที่ \d+$/.test(x.title));
-    if (named.length >= 2) overview.push({ i: -1, synth: true, text: `เนื้อหาแบ่งเป็น ${named.length} ประเด็นหลัก ได้แก่ ${named.map((x, n) => `(${n + 1}) ${x.title}`).join(' ')}`, tags: [], ref: '' });
-    const ov = P.filter(s => s.text.length >= 30 && s.text.length <= 300).sort((a, b) => (adj(b) + (b.pos === 0 ? 0.2 : 0) + (b.tags.includes('key') ? 0.15 : 0) + (b.def ? 0.1 : 0)) - (adj(a) + (a.pos === 0 ? 0.2 : 0) + (a.tags.includes('key') ? 0.15 : 0) + (a.def ? 0.1 : 0)));
+    if (named.length >= 2) overview.push({ i: -1, synth: true, text: `เนื้อหาแบ่งเป็น ${named.length} ประเด็นหลัก ได้แก่ ${named.map((x, n) => `(${n + 1}) ${x.title.replace(/^[\d๐-๙]{1,2}[.)]\s+/, '')}`).join(' ')}`, tags: [], ref: '' });
+    const ov = P.filter(s => s.text.length >= 30 && s.text.length <= 300 && !s.dep && !(s.def && s.def.fact)).sort((a, b) => ovW(b) - ovW(a));
+    function ovW(s) { return adj(s) + (s.pos === 0 ? 0.2 : 0) + (s.tags.includes('key') ? 0.15 : 0) + (s.tags.includes('find') ? 0.15 : 0) + (s.def ? 0.1 : 0); }
     const usedSec = new Set(), nOv = lv === 0 ? 3 : lv === 1 ? 4 : 6, ovS = [];
     for (const s of ov) { if (ovS.length >= nOv) break; if (usedSec.has(s.sec) && usedSec.size < sections.length) continue; usedSec.add(s.sec); ovS.push(s); }
     ovS.sort((a, b) => a.i - b.i).forEach(s => overview.push(Object.assign({}, s, { text: compress(s.full, lv === 2 ? 220 : 170, { ex: true }) })));
@@ -9321,7 +9491,7 @@ function StudyEngine() {
     const fW = s => adj(s) + (s.tags.includes('key') ? 0.5 : 0) + (s.emph ? 0.3 : 0) + (s.tags.includes('exc') ? 0.35 : 0) + (s.tags.includes('rule') ? 0.15 : 0) + (s.tags.includes('num') ? 0.15 : 0);
     /* 2.17 จุดเน้นแสดงแบบ “ย่อ 1 บรรทัด + หัวข้อที่มา” — ไม่คัดลอกประโยคเต็มซ้ำกับเนื้อหาด้านบน */
     const inOv = new Set(ovS.map(s => s.i));
-    const focus = P.filter(s => s.tags.includes('key') || (!inOv.has(s.i) && s.cat !== 'def' && ['exc', 'rule', 'num', 'formula'].some(t => s.tags.includes(t)))).sort((a, b) => fW(b) - fW(a)).slice(0, lv === 0 ? 5 : lv === 1 ? 8 : 12).sort((a, b) => a.i - b.i)
+    const focus = P.filter(s => !(s.dep && !s.emph && !s.tags.includes('key') && !s.tags.includes('num')) && (s.tags.includes('key') || (!inOv.has(s.i) && ((s.cat !== 'def' && ['exc', 'rule', 'num', 'formula'].some(t => s.tags.includes(t))) || s.tags.includes('find'))))).sort((a, b) => fW(b) - fW(a)).slice(0, lv === 0 ? 5 : lv === 1 ? 8 : 12).sort((a, b) => a.i - b.i)
       .map(s => Object.assign({}, s, { short: s.inl ? s.text : headline(s, (lv === 2 ? 110 : 84) + (s.tags.includes('num') ? 40 : 0)), sn: sections.findIndex(x => x.i === s.sec) + 1 }));
     /* คำสำคัญ / นิยาม */
     const keywords = model.keywords.slice(0, lv === 0 ? 12 : lv === 1 ? 18 : 28);
@@ -9355,12 +9525,14 @@ function StudyEngine() {
     return {
       title: model.title, ratio, lv, auto: model.auto, srcCount: model.srcCount,
       stats: Object.assign({}, model.stats, { picked: P.length, cand: cand.length }),
+      brief: model.brief || null,
       keywords, overview, sections, focus, defs, numbers, clozes, cards, tables: tablesOut, lists: model.lists
     };
   }
   function makeCloze(s, model, kwList, used) {
     used = used || new Map();
     const t = s.text; let ans = null, at = -1;
+    if (s.dep && !s.tags.includes('num')) return null;                                    // “For example, …” / “It …” ไม่มีบริบทพอให้เดาคำตอบ
     if (s.def || model.defs.find(d => d.sid === s.i)) {
       const d = model.defs.find(x => x.sid === s.i);
       if (d && d.term && t.includes(d.term) && d.term.length < t.length * 0.5) { ans = d.term; at = t.indexOf(d.term); }
@@ -9399,7 +9571,10 @@ function StudyEngine() {
     const add = c => { if (!c.q || !c.a) return; const k = (c.q + '|' + c.a).toLowerCase().slice(0, 160); if (seen.has(k)) return; seen.add(k); cards.push(c); };
     const secT = i => (model.sections[i] || {}).title || '';
     defs.forEach(d => {
-      if (d.kind === 'list' && d.items) add({ kind: 'list', q: `“${d.term}” ${/แบ่ง|จำแนก/.test(d.verb || '') ? 'แบ่งออกเป็นอะไรบ้าง' : /ประกอบ|องค์ประกอบ/.test(d.verb || '') ? 'ประกอบด้วยอะไรบ้าง' : 'ได้แก่อะไรบ้าง'}?`, a: d.items.map((x, i) => `${i + 1}. ${x}`).join('\n'), ref: d.ref, sec: secT(d.sec) });
+      if (/[=→⇌]/.test(d.def) && d.def.length < 120 && d.kind !== 'list') add({ kind: 'def', q: `${d.term} เขียนได้อย่างไร?`, a: d.def, ref: d.ref, sec: secT(d.sec) });
+      else if (d.kind === 'list' && d.items) add({ kind: 'list', q: `${d.fact ? d.term + (/วิจัย|ศึกษา/.test(d.term) ? ' ' : 'ของงานวิจัยนี้') : `“${d.term}” `}${/แบ่ง|จำแนก/.test(d.verb || '') ? 'แบ่งออกเป็นอะไรบ้าง' : /ประกอบ|องค์ประกอบ/.test(d.verb || '') ? 'ประกอบด้วยอะไรบ้าง' : 'ได้แก่อะไรบ้าง'}?`, a: d.items.map((x, i) => `${i + 1}. ${x}`).join('\n'), ref: d.ref, sec: secT(d.sec) });
+      else if (d.fact) add({ kind: 'def', q: `${d.term}${/วิจัย|ศึกษา/.test(d.term) ? '' : 'ของงานวิจัยนี้'}${/ได้แก่|ประกอบ/.test(d.verb || '') ? 'ได้แก่อะไรบ้าง' : 'คืออะไร'}?`, a: d.def, ref: d.ref, sec: secT(d.sec) });
+      else if (/ได้แก่|ประกอบ|แบ่ง|จำแนก/.test(d.verb || '')) add({ kind: 'def', q: `“${d.term}” ${/แบ่ง|จำแนก/.test(d.verb) ? 'แบ่งเป็นอะไรบ้าง' : /ประกอบ/.test(d.verb) ? 'ประกอบด้วยอะไรบ้าง' : 'ได้แก่อะไรบ้าง'}?`, a: d.def, ref: d.ref, sec: secT(d.sec) });
       else add({ kind: 'def', q: /^[A-Za-z]/.test(d.term) ? `What is “${d.term}”? / “${d.term}” หมายถึงอะไร?` : `“${d.term}” หมายถึงอะไร?`, a: d.def, ref: d.ref, sec: secT(d.sec) });
     });
     model.lists.forEach(l => { if (l.items.length >= 2 && l.items.length <= 12) add({ kind: 'list', q: `${l.intro.replace(/(?:มี)?ดังนี้$|ดังต่อไปนี้$/, '').trim()} — มีอะไรบ้าง?`, a: l.items.map((x, i) => `${i + 1}. ${x}`).join('\n'), ref: l.ref, sec: secT(l.sec) }); });
@@ -9425,7 +9600,7 @@ function StudyEngine() {
     out.forEach((c, i) => { c.id = 'c' + i + '_' + (c.q.length + c.a.length); });
     return out;
   }
-  return { analyze, build, gist, compress, headline, splitExc, splitCond, normalize, sentences, words, fixThai, NUM_SRC, version: 2 };
+  return { analyze, build, gist, compress, headline, splitExc, splitCond, normalize, sentences, words, fixThai, NUM_SRC, isAcad: t => ACAD_RE.test(String(t || '').replace(/[:：]$/, '').trim()), version: 3 };
 }
 
 /* =====================================================================
@@ -10818,9 +10993,18 @@ const StudyView = {
     return items.length >= 2 ? { lead: lead.trim(), items } : null;
   },
   secTitle(B, x, n) { return x.title || (B.sections.length > 1 ? 'เนื้อหาส่วนที่ ' + (n + 1) : 'เนื้อหาหลัก'); },
+  /* 2.25 เอกสารที่เป็นงานวิจัย → “บัตรงานวิจัย” จากประโยคจริงในเอกสาร: วัตถุประสงค์ • กลุ่มตัวอย่าง • เครื่องมือ • สถิติ • ผล • ข้อจำกัด */
+  briefRows(b) { return b ? b.order.filter(k => b.fields[k]).map(k => ({ k, label: b.fields[k].label, items: b.fields[k].items })) : []; },
+  briefHTML(b, hl) {
+    return `<div class="sx-brief"><table><tbody>${this.briefRows(b).map(r => `<tr class="sx-b-${r.k}"><th>${esc(r.label)}</th><td>${r.items.length > 1 ? `<ul>${r.items.map(x => `<li>${hl(x.text, { max: 1 })}${sxRef(x.ref)}</li>`).join('')}</ul>` : hl(r.items[0].text, { max: 1 }) + sxRef(r.items[0].ref)}</td></tr>`).join('')}</tbody></table>${b.missing.length ? `<div class="sx-b-miss">ไม่พบในเอกสารนี้: ${b.missing.map(esc).join(' • ')} — ควรเปิดฉบับเต็มเพื่อตรวจสอบ</div>` : ''}</div>`;
+  },
   noteAtoms(B, M, hl) {
     const A = [], add = (cls, html, glue) => A.push({ cls, html, glue: !!glue });
     add('sx-a-title', `<div class="sx-kick">สรุปบทเรียนเพื่อเตรียมสอบ • ${sxDate()}${B.ai ? ' • <span class="sx-ai-badge">✨ เรียบเรียงด้วย AI</span>' : ''}</div><h1>${esc(B.title)}</h1><div class="sx-meta">${esc(sxMeta(B))}</div>${B.keywords.length ? `<div class="sx-kws${hl.auto ? '' : ' off'}"><b>คำสำคัญ:</b> ${B.keywords.slice(0, 14).map(k => `<span>${esc(k.term)}</span>`).join('')}</div>` : ''}${hl.auto ? '<div class="sx-legend"><mark class="sx-term">คำที่ถูกนิยาม</mark><mark class="sx-kw">คำสำคัญ</mark><b class="sx-num">ตัวเลข / มาตรา / ระยะเวลา</b></div>' : ''}`);
+    if (B.brief) {
+      add('sx-a-h2 sx-brief-h', '<h2>🔬 บัตรงานวิจัย — อ่านจบใน 1 นาที</h2><div class="sx-hint">คัดจากประโยคจริงในเอกสาร ไม่แต่งเติม • <button class="sx-link" data-act="lit">เพิ่มลงตารางทบทวนวรรณกรรม</button></div>', true);
+      add('sx-a-tbl', this.briefHTML(B.brief, hl));
+    }
     const outline = B.sections.length >= 2;
     const ov = B.overview.filter(s => !(outline && s.synth));
     if (ov.length) {
@@ -10868,6 +11052,7 @@ const StudyView = {
     const el = h('article', { class: 'sx-note sx-doc' }); el.innerHTML = atoms.map(a => `<div class="sx-a ${a.cls}">${a.html}</div>`).join('');
     el.addEventListener('click', e => {
       const c = e.target.closest('.sx-cloze'); if (c) return c.classList.toggle('on');
+      if (e.target.closest('[data-act="lit"]')) return Research.addBrief(B.brief);
       if (e.target.closest('[data-act="reveal"]')) { const all = $$('.sx-cloze', el), on = all.some(x => !x.classList.contains('on')); all.forEach(x => x.classList.toggle('on', on)); }
     });
     el.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.sx-cloze'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.classList.toggle('on'); } });
@@ -11968,6 +12153,7 @@ const StudyOut = {
   mdNotes(B) {
     const L = [`# ${B.title}`, '', `> ${sxMeta(B)}`, ''];
     if (B.keywords.length) L.push('**คำสำคัญ:** ' + B.keywords.slice(0, 14).map(k => '`' + k.term + '`').join(' '), '');
+    if (B.brief) { L.push('## 🔬 บัตรงานวิจัย', '', '| หัวข้อ | สาระจากเอกสาร |', '| --- | --- |', ...StudyView.briefRows(B.brief).map(r => `| **${r.label}** | ${r.items.map(x => x.text.replace(/\|/g, '/')).join('<br>')} |`), ''); }
     if (B.overview.length) { L.push('## 🎯 ภาพรวม — แก่นของเรื่อง', ''); B.overview.forEach(s => L.push('- ' + s.text)); L.push(''); }
     const E = StudyRun.E();
     B.sections.forEach((x, n) => {
@@ -12007,6 +12193,7 @@ const StudyOut = {
   htmlNotes(B, M) {
     const hl = sxHL(B, M, StudyView.hlOpt()), o = [`<h1>${esc(B.title)}</h1>`, `<p><small>${esc(sxMeta(B))}</small></p>`];
     if (B.keywords.length) o.push(`<p><b>คำสำคัญ:</b> ${B.keywords.slice(0, 14).map(k => hl.auto ? `<mark style="background-color:#fff0a6">${esc(k.term)}</mark>` : esc(k.term)).join(' • ')}</p>`);
+    if (B.brief) o.push('<h2>🔬 บัตรงานวิจัย</h2>' + `<table border="1"><tbody>${StudyView.briefRows(B.brief).map(r => `<tr><td><b>${esc(r.label)}</b></td><td>${r.items.map(x => esc(x.text)).join('<br>')}</td></tr>`).join('')}</tbody></table>`);
     if (B.overview.length) o.push('<h2>🎯 ภาพรวม</h2><ul>' + B.overview.map(s => `<li>${hl(s.text)}</li>`).join('') + '</ul>');
     B.sections.forEach((x, n) => {
       o.push(`<h2>${n + 1}. ${esc(StudyView.secTitle(B, x, n))}${x.ref ? ` <small>(${esc(x.ref)})</small>` : ''}</h2>`);
@@ -12263,7 +12450,7 @@ const StudyAI = {
       defs: arr(p.definitions).map(d => ({ term: T(d.term), def: T(d.meaning), kind: 'def' })).filter(d => d.term && d.def),
       numbers: arr(p.numbers).map(n => ({ text: T(n.text), spans: T(n.value) ? [T(n.value)] : [] })).filter(n => n.text),
       comparisons: arr(p.comparisons).map(c => ({ a: T(c.a), b: T(c.b), text: T(c.text) })).filter(c => c.a && c.text),
-      clozes, cards, tables: [], lists: [],
+      clozes, cards, tables: [], lists: [], brief: (model && model.brief) || null,
       aiSlides: arr(p.slides).map(s => ({ title: T(s.title), lead: T(s.lead), bullets: arr(s.bullets).map(T).filter(Boolean) })).filter(s => s.title && s.bullets.length),
       aiSheet: arr(p.cheatsheet).map(b => ({ title: `${KE[b.kind] || '📌'} ${T(b.title).replace(/^[^\p{L}\p{N}]+/u, '')}`, kind: { core: 'core', def: 'def', rule: 'rule', exc: 'exc', step: 'step', num: 'num', warn: 'warn', ex: 'ex', det: 'det' }[b.kind] || 'det', items: arr(b.items).map(T).filter(Boolean) })).filter(b => b.items.length)
     };
@@ -12869,6 +13056,12 @@ const FM_DOC_CSS = `
 .t-legal .fm-h3{font-size:1.02em}
 .t-legal .fm-p{text-indent:2.5em}
 .t-legal .fm-p.cont{text-indent:0}
+.t-thesis .fm-title{text-align:center;padding-bottom:.9em}.t-thesis .fm-tt{font-size:1.35em;line-height:1.5;color:var(--fm-ink)}
+.t-thesis .fm-h1{justify-content:center;text-align:center;font-size:1.25em;line-height:1.55;color:var(--fm-ink);margin-bottom:.9em}
+.t-thesis .fm-h2{font-size:1.1em;color:var(--fm-ink)}.t-thesis .fm-h3{font-size:1em;color:var(--fm-ink);padding-left:2.5em}
+.t-thesis .fm-p{text-indent:2.5em}.t-thesis .fm-p.cont{text-indent:0}.t-thesis .fm-list{padding-left:2.5em}
+.t-thesis .fm-tbl th{background:transparent;color:var(--fm-ink)}.t-thesis .fm-tbl{border-top:1.5px solid var(--fm-ink);border-bottom:1.5px solid var(--fm-ink)}.t-thesis .fm-tbl th,.t-thesis .fm-tbl td{border-left:0;border-right:0;border-color:var(--fm-line)}.t-thesis .fm-tbl thead th{border-bottom:1px solid var(--fm-ink)}
+.fm-doc .fm-p.hang,.fm-p.hang{text-indent:-2.5em;padding-left:2.5em;overflow-wrap:anywhere}.fm-p.hang.cont{text-indent:0}
 .t-legal .fm-tbl th{background:#f2f2f2;color:#111}.t-legal .fm-tbl th,.t-legal .fm-tbl td{border-color:#8a8a8a}
 .t-legal .fm-co{border-radius:0;background:#fafafa;border:1px solid #9a9a9a}
 .t-legal.d-badge .fm-h2{background:var(--fm-soft);border:0;border-left:4px solid var(--fm-head);padding:.25em .6em}
@@ -13148,6 +13341,7 @@ const FmtAI = {
    ===================================================================== */
 const FM_OBJ = [
   ['legal', '⚖️', 'ทางการ / กฎหมาย', 'เลขหัวข้อเป็นลำดับ ย่อหน้าเยื้อง เคร่งครัด'],
+  ['research', '🎓', 'งานวิจัย / วิทยานิพนธ์', 'บทที่ขึ้นหน้าใหม่ ย่อหน้าเยื้อง บรรณานุกรมแขวน ไม่มีกล่องตกแต่ง'],
   ['report', '📊', 'รายงานธุรกิจ', 'กล่องสรุปผู้บริหาร ตารางสะอาดตา'],
   ['study', '📚', 'สรุปย่ออ่านสอบ', 'เน้นนิยาม คำสำคัญ ตัวเลขที่ต้องจำ'],
   ['article', '📰', 'บทความ / บล็อก', 'ย่อหน้านำ อ่านลื่น แบ่งช่วงชัด'],
@@ -13163,6 +13357,7 @@ const FM_STRUCT = [
 /* แกลเลอรีสไตล์: [id, ชื่อไทย, ชื่ออังกฤษ, คำอธิบาย] + ค่าเริ่มต้นของแต่ละสไตล์ */
 const FM_TPL = [
   ['legal', 'ทางการ / กฎหมาย', 'Official Legal', 'จัดย่อหน้า ระยะห่าง และลำดับชั้นหัวข้อชัดเจน'],
+  ['thesis', 'วิทยานิพนธ์ / งานวิจัย', 'Academic Thesis', 'ชื่อบทกึ่งกลาง เยื้องย่อหน้า บรรณานุกรมแขวน — ไฟล์ Word ตั้งขอบบน-ซ้าย 1.5 นิ้ว ขวา-ล่าง 1 นิ้ว'],
   ['exec', 'รายงานธุรกิจโมเดิร์น', 'Executive Clean', 'กล่องสรุปหัวข้อ ตารางสะอาดตา อ่านง่าย'],
   ['cute', 'น่ารัก / สีสันสดใส', 'Cute & Creative Aesthetic', 'แถบสีพาสเทล กล่องโค้งมน อีโมจิหน้าหัวข้อ เส้นคั่นน่ารัก'],
   ['minimal', 'มินิมอลเรียบง่าย', 'Minimalist', 'เน้นตัวอักษรชัดเจน สบายตา โล่ง'],
@@ -13170,6 +13365,7 @@ const FM_TPL = [
 ];
 const FM_TPL_DEF = {
   legal: { font: 'Sarabun', size: 16, lh: 1.75, margin: 'wide', pal: 'classic', icons: false, co: true, badge: false, num: true, toc: false, tblx: true },
+  thesis: { font: 'Sarabun', size: 16, lh: 1.65, margin: 'wide', pal: 'mono', icons: false, co: true, badge: false, num: false, toc: false, tblx: false },
   exec: { font: 'Noto Sans Thai', size: 14.5, lh: 1.7, margin: 'normal', pal: 'ocean', icons: false, co: true, badge: true, num: true, toc: false, tblx: true },
   cute: { font: 'Mali', size: 15, lh: 1.8, margin: 'normal', pal: 'pastel', icons: true, co: true, badge: true, num: false, toc: false, tblx: true },
   minimal: { font: 'IBM Plex Sans Thai', size: 15, lh: 1.85, margin: 'wide', pal: 'mono', icons: false, co: true, badge: false, num: false, toc: false, tblx: true }
@@ -13201,8 +13397,8 @@ const FM_PAL = {
   meadow: ['ท้องฟ้าพาสเทล', { a: '#9b7fe0', a2: '#c8b6f5', soft: '#efe6fc', soft2: '#fbf8ff', head: '#7556c7', hl: '#fff1a8', ink: '#3d3654', line: '#e2d8f7', mute: '#857d9c' }]
 };
 const FM_MARGIN = { narrow: 48, normal: 72, wide: 96 };
-const FM_KIND = { legal: 'เอกสารทางการ / กฎหมาย', report: 'รายงานธุรกิจ / ข้อมูลตัวเลข', study: 'เนื้อหาเรียน / ชีทสรุป', manual: 'คู่มือ / ขั้นตอนปฏิบัติงาน', article: 'บทความ / บล็อก', general: 'เอกสารทั่วไป' };
-const FM_SUGGEST = { legal: ['legal', 'legal'], report: ['report', 'exec'], study: ['study', 'cute'], manual: ['manual', 'exec'], article: ['article', 'minimal'], general: ['article', 'minimal'] };
+const FM_KIND = { research: 'งานวิจัย / วิทยานิพนธ์', legal: 'เอกสารทางการ / กฎหมาย', report: 'รายงานธุรกิจ / ข้อมูลตัวเลข', study: 'เนื้อหาเรียน / ชีทสรุป', manual: 'คู่มือ / ขั้นตอนปฏิบัติงาน', article: 'บทความ / บล็อก', general: 'เอกสารทั่วไป' };
+const FM_SUGGEST = { research: ['research', 'thesis'], legal: ['legal', 'legal'], report: ['report', 'exec'], study: ['study', 'cute'], manual: ['manual', 'exec'], article: ['article', 'minimal'], general: ['article', 'minimal'] };
 const FM_CO = {
   note: ['📝', 'หมายเหตุ', '🗒️', 'โน้ตไว้'], tip: ['💡', 'เคล็ดลับ', '🌟', 'ทริกเล็ก ๆ'], warn: ['⚠️', 'ข้อควรระวัง', '🚨', 'ระวังนะ!'],
   key: ['⭐', 'จุดสำคัญ', '💖', 'จำให้ขึ้นใจ'], def: ['📘', 'นิยาม', '🌷', 'ความหมาย'], sum: ['🎯', 'สรุป', '🎀', 'สรุปง่าย ๆ']
@@ -13245,6 +13441,7 @@ const FmtParse = {
     }).join('\n');
     try { return StudyRun.E().normalize(pre); } catch (e) { return pre; }
   },
+  acad(l) { try { return StudyRun.E().isAcad(l); } catch (e) { return false; } },
   parse(raw) {
     const L = this.clean(raw).split('\n'), B = [];
     let para = [], gap = true, co = null, hn = 0;                       // hn = เลขของหัวข้อที่มีเลขกำกับล่าสุด (1. → 2. → 3.)
@@ -13287,6 +13484,7 @@ const FmtParse = {
         if (bm) co.items.push(bm[2]); else co.text = (co.text ? co.text + ' ' : '') + l;
         continue;
       }
+      if (l.length <= 70 && this.acad(l)) { flush(); hn = 0; const top = /^(?:บทคัดย่อ|abstract|กิตติกรรม|บรรณานุกรม|เอกสารอ้างอิง|references|bibliography|ภาคผนวก|appendix)/i.test(l); push({ t: 'h', lv: top ? 1 : 2, text: l.replace(/[:：]$/, ''), acad: true }); continue; }
       if (l.length <= 90 && this.CHAP1.test(l)) { flush(); hn = 0; push({ t: 'h', lv: 1, text: l }); continue; }
       if (l.length <= 90 && this.CHAP2.test(l) && !this.END.test(l)) { flush(); hn = 0; push({ t: 'h', lv: 2, text: l }); continue; }
       if (l.length <= 40 && this.LEGAL.test(l) && !this.END.test(l)) { flush(); push({ t: 'h', lv: 3, text: l }); continue; }
@@ -13314,13 +13512,15 @@ const FmtParse = {
     const st = { h: 0, p: 0, list: 0, items: 0, table: 0, co: 0, words, chars: String(text || '').length };
     B.forEach(b => { if (b.t === 'h') st.h++; else if (b.t === 'p') st.p++; else if (b.t === 'list') { st.list++; st.items += b.items.length; } else if (b.t === 'table') st.table++; else if (b.t === 'co') st.co++; });
     const sc = {
-      legal: c(/มาตรา|พ\.ร\.บ\.|พระราชบัญญัติ|ประมวลกฎหมาย|ศาล|ฎีกา|โจทก์|จำเลย|คู่สัญญา|สัญญา|ข้อตกลง|ระเบียบ|ประกาศ|คำสั่ง|ผู้ว่าจ้าง|ผู้รับจ้าง|นิติกรรม|กฎกระทรวง|ราชกิจจา|อ้างถึง|สิ่งที่ส่งมาด้วย|ลงนาม/g) * 1.3,
+research: c(/วัตถุประสงค์(?:ของ)?(?:การ)?วิจัย|การวิจัย|งานวิจัย|ผู้วิจัย|กลุ่มตัวอย่าง|นัยสำคัญทางสถิติ|สมมติฐาน(?:ของ)?(?:การ)?วิจัย|ตัวแปร(?:ต้น|ตาม|อิสระ)|บทคัดย่อ|บรรณานุกรม|อภิปรายผล|และคณะ|et al\.|participants|p\s*[<=]\s*\.0|hypothes[ie]s/gi) * 1.1 + B.filter(b => b.acad).length * 1.5,
+      legal: c(/มาตรา|พ\.ร\.บ\.|พระราชบัญญัติ|ประมวลกฎหมาย|ศาล|ฎีกา|โจทก์|จำเลย|คู่สัญญา|(?<!สนธิ|คำมั่น)สัญญา(?!ณ)|ข้อตกลง|ระเบียบ|ประกาศ(?!สงคราม|อิสรภาพ|เอกราช|ตัว|ว่า|ผล)|คำสั่ง|ผู้ว่าจ้าง|ผู้รับจ้าง|นิติกรรม|กฎกระทรวง|ราชกิจจา|อ้างถึง|สิ่งที่ส่งมาด้วย|ลงนาม/g) * 1.3,
       report: c(/รายงาน|ยอดขาย|รายได้|กำไร|ขาดทุน|ต้นทุน|งบประมาณ|ไตรมาส|\bQ[1-4]\b|KPI|ROI|ผลการดำเนินงาน|ลูกค้า|การตลาด|การเติบโต|ร้อยละ|%|ล้านบาท|ยอด|เป้าหมาย/g) + st.table * 3,
       study: c(/บทที่|นิยาม|ความหมาย|หมายถึง|ทฤษฎี|หลักการ|ตัวอย่าง|แบบฝึก|ออกสอบ|ข้อสอบ|คำศัพท์|บทเรียน|วิชา|สูตร|ประเภทของ|องค์ประกอบ/g),
       manual: c(/ขั้นตอน|วิธีการ|วิธีใช้|คลิก|กดปุ่ม|เลือกเมนู|ตั้งค่า|ติดตั้ง|ปฏิบัติงาน|คู่มือ|ดำเนินการ|\bStep\b/gi) + B.filter(b => b.t === 'list' && b.ol).length * 2,
       article: c(/ผม|ฉัน|เรา|คุณ|เคย|รู้สึก|เรื่องราว|ประสบการณ์|บทความ|ลองดู|มาดู|กันเถอะ|นะคะ|นะครับ|ไหม/g) * 0.7 + (st.p > 6 && st.h < 3 ? 6 : 0)
     };
     const per = Math.max(1, words / 400);
+    if (B.filter(b => b.acad).length < 2 && !/การวิจัย(?:ครั้ง)?นี้|ผลการวิจัยพบว่า|this study/i.test(T)) sc.research *= 0.4;      // แค่พูดถึง “งานวิจัย” ไม่ได้แปลว่าเป็นงานวิจัย
     const best = Object.keys(sc).sort((a, b) => sc[b] - sc[a])[0], score = sc[best] / per;
     const kind = score >= 2.2 ? best : 'general';
     return { kind, label: FM_KIND[kind], conf: kind === 'general' ? 0 : Math.min(3, Math.floor(score / 3) + 1), st, scores: sc };
@@ -13333,13 +13533,38 @@ const FmtParse = {
 const FmtCore = {
   CS: /^(และ|หรือ|แต่|ซึ่ง|ที่|โดย|เพื่อ|เช่น|ได้แก่|คือ|หมายถึง|จึง|จะ|ก็|ให้|กับ|ของ|ใน|ตาม|ต่อ|เพราะ|เนื่องจาก|ทั้ง|รวม|อีกทั้ง|ตลอดจน|หาก|ถ้า|เมื่อ|แม้|เป็น|มี|ไม่|ได้|ว่า|นั้น|นี้|อย่าง|ด้วย|แล้ว|ไป|มา|อยู่|จาก|แก่|แห่ง)/,
   CE: /(และ|หรือ|แต่|ซึ่ง|ที่|โดย|เพื่อ|เช่น|ได้แก่|คือ|หมายถึง|ของ|ใน|กับ|ว่า|จาก|ตาม|ต่อ|แก่|แห่ง|ให้|เป็น|มี|ต้อง|การ|ความ|จะ|ไม่|เมื่อ|หาก|ถ้า|ทั้ง)$/,
+  /* ประโยคที่ไม่ใช่หัวข้อ แม้จะสั้น: เงื่อนไข นิยาม สูตร ผลการวิจัย */
+  NOHEAD: /^(?:ถ้า|หาก|เมื่อ|กรณี|แต่|และ|หรือ|ซึ่ง|โดย|if |when |because )|หมายถึง|หมายความว่า|(?:^|\s)คือ(?:\s|$)|ได้แก่|ประกอบด้วย|พบว่า|[=≤≥→]|จะ(?:ปฏิเสธ|เกิด|ได้|เป็น|มี|ต้อง|ทำ|ลด|เพิ่ม)|\b(?:is|are|was|were|has|have)\b/i,
+  /* บรรณานุกรม: หนึ่งรายการต่อหนึ่งย่อหน้า + เยื้องแขวน */
+  refsOf(B) {
+    let on = false; const out = [];
+    B.forEach(b => {
+      if (b.t === 'h') on = /^(?:[\d๐-๙.]+\s*)?(?:บรรณานุกรม|เอกสารอ้างอิง|รายการอ้างอิง|references?|bibliography|works cited)\s*$/i.test(this.plain(b.text).trim());
+      if (on && b.t === 'p') b.text.split('\n').map(x => x.trim()).filter(Boolean).forEach(x => out.push({ t: 'p', text: x, hang: true }));
+      else out.push(b);
+    });
+    return out;
+  },
+  /* งานวิจัย: “บทที่ 1 บทนำ” → สองบรรทัดกึ่งกลาง ขึ้นหน้าใหม่ทุกบท */
+  chapters(B) {
+    const out = [];
+    B.forEach((b, i) => {
+      if (b.t === 'h' && b.lv === 1) {
+        const m = this.plain(b.text).match(/^((?:บทที่|Chapter)\s*[\d๐-๙IVX]+)\s*[:：]?\s+(.{2,80})$/i); if (m) b.text = m[1] + '\n' + m[2];
+        if (out.length && out[out.length - 1].t !== 'pb') out.push({ t: 'pb' });
+      }
+      out.push(b);
+    });
+    return out;
+  },
   clone(o) { return JSON.parse(JSON.stringify(o)); },
   plain(s) { return String(s || '').replace(/\*\*|==/g, ''); },
   balanced(s) { return (s.split('**').length - 1) % 2 === 0 && (s.split('==').length - 1) % 2 === 0; },
   /* สร้างเอกสารที่จัดรูปแบบแล้ว */
   build(B0, o) {
     const obj = o.obj || 'article', st = new Set(o.struct || []);
-    let B = this.clone(B0).map(b => { delete b.gap; return b; });
+    let B = this.clone(B0), gapAfter0 = !!(B[1] && (B[1].gap || B[1].t === 'h'));
+    B = B.map(b => { delete b.gap; return b; });
     const srcs = B.filter(b => b.t === 'src');
     B = B.map((b, i) => b.t !== 'src' ? b : srcs.length >= 2 && b !== srcs[0] ? { t: 'hr' } : null).filter(Boolean);
     while (B.length && B[0].t === 'hr') B.shift();
@@ -13361,22 +13586,25 @@ const FmtCore = {
     if (title) { /* ได้ชื่อเรื่องจากหัวแบบฟอร์มแล้ว */ }
     else if (first && first.t === 'h' && (first.lv === 1 && h1s.length === 1 || !B.slice(1).some(b => b.t === 'h' && b.lv <= first.lv))) { title = first.text; B.shift(); }
     else if (first && first.t === 'p' && /^[^\n]{2,90}\n[^\n]{2,140}$/.test(first.text) && first.text.split('\n').every(x => !/[.,;:]$/.test(x)) && B.length > 1) { const [a, b] = first.text.split('\n'); title = a; sub = b; B.shift(); }
-    else if (first && first.t === 'p' && first.text.length <= (B[1] && B[1].t === 'table' ? 160 : 90) && !first.text.includes('\n') && !/[.,;:]$/.test(first.text)) {
+    else if (first && first.t === 'p' && first.text.includes('\n') && (x => x.length >= 4 && x.length <= 90 && !FmtParse.END.test(x) && !this.NOHEAD.test(x) && first.text.length > x.length * 2.5)(first.text.split('\n')[0].trim())) { const L = first.text.split('\n'); title = L.shift().trim(); first.text = L.join('\n').trim(); }
+    else if (first && first.t === 'p' && !this.NOHEAD.test(first.text) && first.text.length <= ((B[1] && B[1].t === 'table') || (gapAfter0 && B.length >= 3) ? 190 : 90) && !first.text.includes('\n') && !/[.,;:]$/.test(first.text)) {
       title = first.text; B.shift();
       /* 2.16 ชื่อเอกสารเหนือตาราง (สแกน) ยาวเกิน → แยกชื่อหลัก / รายละเอียด ที่ช่องว่างแรกหลังอักษรตัวที่ 12 */
-      if (title.length > 70 && !sub) { const k = title.indexOf(' ', 12); if (k > 0 && k <= 60) { sub = title.slice(k + 1).trim(); title = title.slice(0, k); } }
-      const nx = B[0]; if (!sub && nx && nx.t === 'p' && nx.text.length <= 140 && !nx.text.includes('\n') && B.length > 2) { sub = nx.text; B.shift(); }
+      if (title.length > 70 && !sub && B[0] && B[0].t === 'table') { const k = title.indexOf(' ', 12); if (k > 0 && k <= 60) { sub = title.slice(k + 1).trim(); title = title.slice(0, k); } }
+      const nx = B[0]; if (!sub && nx && nx.t === 'p' && nx.text.length <= 140 && !nx.text.includes('\n') && B.length > 2 && !this.NOHEAD.test(nx.text) && !(B[1] && /^(?:list|p)$/.test(B[1].t) && nx.text.length <= 60)) { sub = nx.text; B.shift(); }
     }
     if (!title) title = (o.name || '').replace(/\.[^.]+$/, '') || 'เอกสารของฉัน';
     title = this.plain(title);
     /* ทุกหัวข้อระดับ 1 หายไปกับชื่อเรื่อง → เลื่อนระดับขึ้น */
     if (!B.some(b => b.t === 'h' && b.lv === 1) && B.some(b => b.t === 'h' && b.lv === 3) && !B.some(b => b.t === 'h' && b.lv === 2)) B.forEach(b => { if (b.t === 'h') b.lv = 2; });
     /* 2.15 โหมด keep = คงโครงเดิมทุกอย่าง (จัดระยะ/ช่องว่างเท่านั้น) แล้วให้สไตล์ตกแต่ง • smart = จัดโครงใหม่ + การ์ดสรุป */
-    const keep = o.mode === 'keep';
+    const keep = o.mode === 'keep', acad = obj === 'research';
+    B = this.refsOf(B);
     B = keep || (st.has('keep') && !st.has('regroup')) ? this.tidy(B) : this.regroup(B);
-    B.forEach(b => this.eachText(b, t => this.emph(t, obj)));
-    if (st.has('table')) B = this.tablify(B);
-    if (st.has('callout')) B = this.calloutify(B, obj);
+    B.forEach(b => { if (!b.hang) this.eachText(b, t => this.emph(t, obj)); });
+    if (st.has('table') && !acad) B = this.tablify(B);
+    if (st.has('callout') && !acad) B = this.calloutify(B, obj);
+    if (acad) B = this.chapters(B);
     if (obj === 'manual') this.steps(B, true); else this.steps(B, false);
     if (!keep) {
       if (obj === 'article') { const p = B.find(b => b.t === 'p'); if (p && this.plain(p.text).length > 60) p.lead = true; }
@@ -13417,14 +13645,14 @@ const FmtCore = {
   regroup(B) {
     let out = [];
     B.forEach(b => {
-      if (b.t !== 'p') return out.push(b);
+      if (b.t !== 'p' || b.hang) return out.push(b);
       const lines = b.text.split('\n').map(x => x.trim()).filter(Boolean);
       if (lines.length >= 2 && lines.every(x => x.length <= 160 && /^(?:\*\*)?[^*:：\n]{1,32}(?:\*\*)?[:：]\s+\S/.test(x))) return out.push({ t: 'list', ol: false, start: 1, items: lines.map(x => ({ text: x, lv: 0 })) });
       const avg = lines.reduce((a, x) => a + x.length, 0) / Math.max(1, lines.length);
       const paras = lines.length > 1 && avg >= 45 ? lines : [lines.join('\n')];
       paras.forEach(t => {
         const en = this.enumSplit(t);
-        if (en) { if (en.intro) out.push({ t: 'p', text: en.intro }); out.push({ t: 'list', ol: true, start: 1, items: en.items.map(x => ({ text: x, lv: 0 })) }); return; }
+        if (en) { if (en.intro) out.push({ t: 'p', text: en.intro, nohead: true }); out.push({ t: 'list', ol: true, start: 1, items: en.items.map(x => ({ text: x, lv: 0 })) }); if (en.rest) this.splitLong(en.rest).forEach(x => out.push({ t: 'p', text: x })); return; }
         this.splitLong(t).forEach(x => out.push({ t: 'p', text: x }));
       });
     });
@@ -13434,9 +13662,9 @@ const FmtCore = {
       if (b.t !== 'p' || b.text.includes('\n')) return b;
       const t = b.text.trim(), nx = out[i + 1], pv = out[i - 1];
       const label = /^[^:：]{2,40}[:：]$/.test(t) && nx && (nx.t === 'list' || nx.t === 'table');
-      const short = t.length >= 3 && t.length <= 60 && !FmtParse.END.test(t) && /[ก-๛A-Za-z]{2}/.test(t) && !/^[\d๐-๙\s.,/-]+$/.test(t);
+      const short = !b.hang && !b.nohead && t.length >= 3 && t.length <= 60 && !this.NOHEAD.test(t) && !FmtParse.END.test(t) && /[ก-๛A-Za-z]{2}/.test(t) && !/^[\d๐-๙\s.,/-]+$/.test(t);
       const nextOk = nx && (nx.t === 'list' || nx.t === 'table' || (nx.t === 'p' && this.plain(nx.text).length >= Math.max(70, t.length * 1.8)));
-      const prevOk = !pv || pv.t !== 'p' || this.plain(pv.text).length > 60 || pv.text.includes('\n');
+      const prevOk = !pv || pv.t !== 'p' || this.NOHEAD.test(pv.text) || (nx && nx.t === 'list' && /ขั้นตอน|ประเภท|องค์ประกอบ|ปัจจัย|วิธี|ลำดับ|ชนิด|ข้อดี|ข้อเสีย|steps?|types?/i.test(t)) || this.plain(pv.text).length > 60 || pv.text.includes('\n');
       if (label) return { t: 'h', lv: 3, text: t.replace(/[:：]$/, '') };
       if (short && nextOk && prevOk) { const before = out.slice(0, i).some(x => x.t === 'h'), after = out.slice(i + 1).find(x => x.t === 'h'); return { t: 'h', lv: !before && after ? Math.min(2, after.lv) : hasH2 ? 3 : 2, text: t }; }
       return b;
@@ -13452,8 +13680,11 @@ const FmtCore = {
     if (run.length < 2) return null;
     const items = run.map((x, k) => t.slice(x.end, k + 1 < run.length ? run[k + 1].at : t.length).trim().replace(/[,;]\s*(และ|หรือ)?$/, '').trim());
     if (items.some(x => x.length < 2) || !items.every(x => this.balanced(x))) return null;
-    const intro = t.slice(0, run[0].at).trim();
-    return this.balanced(intro) ? { intro, items } : null;
+    const intro = t.slice(0, run[0].at).trim(); let rest = '';
+    /* ข้อสุดท้ายจบที่ประโยคของมันเอง — เนื้อหาหลังจากนั้นเป็นย่อหน้าใหม่ ไม่ใช่ส่วนหนึ่งของข้อ */
+    const tail = items[items.length - 1], mx = Math.max(...items.slice(0, -1).map(x => x.length));
+    if (tail.length > Math.max(90, mx * 1.6)) { try { const S = StudyRun.E().sentences(tail); if (S.length > 1 && S[0].length >= 8 && tail.startsWith(S[0]) && this.balanced(S[0])) { items[items.length - 1] = S[0]; rest = tail.slice(S[0].length).trim(); } } catch (e) {} }
+    return this.balanced(intro) ? { intro, items, rest } : null;
   },
   splitLong(t) {
     const out = []; let rest = t;
@@ -13478,7 +13709,8 @@ const FmtCore = {
     if (!s || s.startsWith('**')) return s;
     let m;
     if ((m = s.match(/^((?:มาตรา|ข้อ)\s*[\d๐-๙]+(?:\/[\d๐-๙]+)?(?:\s*วรรค(?:หนึ่ง|สอง|สาม|สี่|ห้า))?)(\s+)/))) s = `**${m[1]}**${m[2]}` + s.slice(m[0].length);
-    else if ((m = s.match(/^([^\s*=][^:：\n]{0,30}?)\s*(หมายถึง|หมายความว่า|หมายความถึง)\s+/)) && m[1].split(' ').length <= 4) s = `**${m[1].trim()}** ${m[2]} ` + s.slice(m[0].length);
+    else if ((m = s.match(/^([^\s*=][^:：\n]{0,30}?)(\s*)(หมายถึง|หมายความว่า|หมายความถึง)(\s*)(?=\S)/)) && m[1].split(' ').length <= 4) s = `**${m[1].trim()}**${m[2]}${m[3]}${m[4]}` + s.slice(m[0].length);
+    else if ((m = s.match(/^((?:ตัวแปร|กลุ่มตัวอย่าง|ประชากร|เครื่องมือ|สถิติ|องค์ประกอบ|ประเภท|ปัจจัย)[^\s:：\n]{0,28})\s+(ได้แก่|ประกอบด้วย)\s+/))) s = `**${m[1]}** ${m[2]} ` + s.slice(m[0].length);
     else if ((m = s.match(/^([^\s*=\d][^:：\n]{1,31}?)\s*[:：]\s+(?=\S)/)) && !/https?$/i.test(m[1]) && m[1].split(' ').length <= 5) s = `**${m[1].trim()}:** ` + s.slice(m[0].length);
     else if ((m = s.match(/^([^\s*=][^\s:：\n]{1,24}(?:\s[^\s:：\n]{1,14})?)\s+คือ\s+/)) && obj !== 'legal') s = `**${m[1]}** คือ ` + s.slice(m[0].length);
     const NUM = /(มาตรา\s*[\d๐-๙]+(?:\/[\d๐-๙]+)?|ฎีกา(?:ที่)?\s*[\d๐-๙]+\/[\d๐-๙]{2,4}|พ\.ศ\.\s*[\d๐-๙]{4}|ค\.ศ\.\s*\d{4}|[\d๐-๙][\d๐-๙,]*(?:\.[\d๐-๙]+)?\s*(?:%|เปอร์เซ็นต์|ล้านบาท|ล้าน|บาท|ไตรมาส))/g;
@@ -13512,8 +13744,9 @@ const FmtCore = {
       if (b.t !== 'p' || budget <= 0 || i - lastCo < 2 || b.lead || b.text.includes('\n')) return b;
       const t = this.plain(b.text); if (t.length > 360) return b;
       let tone = '', title = '';
-      if (/^(ข้อยกเว้น|เว้นแต่|ยกเว้น)/.test(t) || (/เว้นแต่|ข้อยกเว้น/.test(t) && obj !== 'report')) { tone = 'warn'; title = 'ข้อยกเว้น'; }
-      else if (/ห้าม|ข้อควรระวัง|ควรระวัง|คำเตือน|อันตราย|ต้องไม่|ไม่ควร|warning|caution/i.test(t)) { tone = 'warn'; title = 'ข้อควรระวัง'; }
+      if (/^(ข้อยกเว้น|เว้นแต่|ยกเว้น)/.test(t)) { tone = 'warn'; title = 'ข้อยกเว้น'; }
+      else if (/\S.{12,}(?:เว้นแต่|ข้อยกเว้น)/.test(t) && obj !== 'report') { tone = 'key'; title = 'หลักและข้อยกเว้น'; }
+      else if (t.length <= 240 && /(?:^|\s)(?:ห้าม(?!ชัดแจ้ง|ล้อ)|ข้อควรระวัง|ควรระวัง|คำเตือน|ต้องไม่|ไม่ควร)|อันตราย(?:ถึง|ต่อ|มาก)|\b(?:warning|caution)\b/i.test(t) && obj !== 'legal') { tone = 'warn'; title = 'ข้อควรระวัง'; }
       else if (/สำคัญมาก|สิ่งสำคัญ|ต้องจำ|จำไว้|ออกสอบ|หัวใจของ|ประเด็นหลัก|key point|important/i.test(t)) { tone = 'key'; title = 'จุดสำคัญ'; }
       else if (/^(สรุป|โดยสรุป|กล่าวโดยสรุป|สรุปได้ว่า|ดังนั้น|in summary|to sum up)/i.test(t)) { tone = 'sum'; title = 'สรุป'; }
       else if (/^(เคล็ดลับ|ข้อแนะนำ|คำแนะนำ|แนะนำให้|tip)/i.test(t)) { tone = 'tip'; title = 'เคล็ดลับ'; }
@@ -13635,10 +13868,11 @@ const FmtRender = {
   /* หน้าตาหัวข้อชุดเดียวสำหรับ Word / Excel — ถอดจาก CSS ของหน้าตัวอย่าง (.fm-h1–.fm-h3) ให้ไฟล์ที่ส่งออกตรงกับที่เห็น */
   headLook(b, cfg) {
     const P = this.pal(cfg), base = this.base(cfg), lv = clamp(b.lv || 1, 1, 3), bd = !!cfg.badge;
-    const o = { em: (base === 'legal' ? [1.3, 1.12, 1.02] : [1.5, 1.26, 1.08])[lv - 1], fill: null, color: base === 'minimal' ? (lv === 3 ? P.mute : P.ink) : P.head, bar: null, line: null, dot: null, center: base === 'legal' && lv === 1 };
+    const o = { em: (base === 'legal' ? [1.3, 1.12, 1.02] : base === 'thesis' ? [1.25, 1.1, 1] : [1.5, 1.26, 1.08])[lv - 1], fill: null, color: base === 'minimal' ? (lv === 3 ? P.mute : P.ink) : base === 'thesis' ? P.ink : P.head, bar: null, line: null, dot: null, center: (base === 'legal' || base === 'thesis') && lv === 1 };
     const solid = c => { o.fill = c; o.color = '#ffffff'; };
     if (FmtDeco.auto(cfg)) { if (lv === 1) solid(P.a); else if (lv === 2) o.fill = P.soft; else o.dot = P.a2; }
     else if (base === 'exec') { if (lv === 1 && bd) solid(P.head); if (lv === 2) { o.bar = P.a; if (bd) o.fill = P.soft; } }
+    else if (base === 'thesis') { /* เรียบตามแบบเล่ม: ไม่มีพื้น/เส้น */ }
     else if (base === 'legal') { if (lv === 1 && bd) solid(P.head); if (lv === 2) { if (bd) { o.fill = P.soft; o.bar = P.head; } else o.line = P.line; } }
     else if (base === 'cute') { if (lv === 1 && bd) solid(P.a); if (lv === 2 && bd) o.fill = P.soft; if (lv === 3) o.dot = P.a2; }
     else if (lv === 2 && bd) o.fill = P.soft;
@@ -13682,7 +13916,7 @@ const FmtRender = {
     const ac = o => o.al ? ' al-' + o.al : '';
     const dk = FmtDeco.auto(cfg), P0 = dk ? this.pal(cfg) : null;
     if (D.pre) A.push({ kind: 'pre', glue: true, html: `<div class="fm-prew" data-b="-1">${royal ? `<img class="fm-preic" alt="" src="${FmtDeco.url(fmIcCal())}">` : meadow ? '<span class="fm-preic">🗓️</span>' : ''}<div class="fm-pre" data-f="pre"${ce}>${this.inl(D.pre)}</div></div>` });
-    const showKick = !D.pre && !fancy && lay.kick !== false;
+    const showKick = !D.pre && !fancy && lay.kick !== false && this.base(cfg) !== 'thesis';
     const kick = showKick ? [this.base(cfg) === 'legal' || dk ? '' : (cute ? '✨ ' : '') + (FM_KIND[D.kind] || ''), new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' • ') : '';
     const stk = cute && cfg.icons && !fancy ? '<span class="fm-stk s1">🌷</span><span class="fm-stk s2">✨</span><span class="fm-stk s3">💗</span>' : '';
     const cloud = meadow ? `<img class="fm-cloud" alt="" src="${FmtDeco.cloudBox('#fde4ee', '#f7b6cf')}">` : dk && !royal ? `<img class="fm-cloud" alt="" src="${FmtDeco.cloudBox(P0.soft, P0.a2)}">` : '';
@@ -13698,7 +13932,7 @@ const FmtRender = {
       if (b.t === 'h') {
         const L = lab[i] || {}, tag = 'h' + Math.min(4, b.lv + 1), big = fancy && (L.rank || 0) <= 1;
         A.push({ kind: 'h', glue: true, b: i, html: `<${tag} class="fm-h fm-h${b.lv}${ac(b)}" ${db}${sty(b, true)}>${big ? ornL : ''}<span class="fm-hi">${L.icon || ''}</span>${L.num ? `<span class="fm-hn">${esc(L.num)}</span>` : ''}<span class="fm-ht" data-f="text"${ce}${b.fs && b.fs !== 1 ? ` style="font-size:${b.fs}em"` : ''}>${this.inl(b.text)}</span>${big ? ornR : ''}</${tag}>` });
-      } else if (b.t === 'p') A.push({ kind: 'p', b: i, text: b.text, html: `<p class="fm-p${b.lead ? ' lead' : ''}${ac(b)}" ${db} data-f="text"${ce}${sty(b)}>${this.inl(b.text)}</p>` });
+      } else if (b.t === 'p') A.push({ kind: 'p', b: i, text: b.text, html: `<p class="fm-p${b.lead ? ' lead' : ''}${b.hang ? ' hang' : ''}${ac(b)}" ${db} data-f="text"${ce}${sty(b)}>${this.inl(b.text)}</p>` });
       else if (b.t === 'list') {
         const mk = this.listMarks(b, cfg);
         A.push({ kind: 'list', b: i, html: `<div class="fm-list${b.ol ? ' ol' : ''}${b.steps ? ' steps' : ''}${ac(b)}" ${db}${sty(b)}>${b.items.map((it, k) => `<div class="fm-li lv${Math.min(3, it.lv || 0)}"><span class="fm-mk">${esc(b.steps && !(it.lv || 0) ? String(mk[k]).replace(/\.$/, '') : mk[k])}</span><span class="fm-lt" data-i="${k}" data-f="item"${ce}>${this.inl(it.text)}</span></div>`).join('')}</div>` });
@@ -14089,7 +14323,7 @@ const FmtDocx = {
   side(c, sz, sp) { return `w:val="single" w:sz="${sz}" w:space="${sp}" w:color="${this.hx(c)}"`; },
   build(D, cfg, dz) {
     const P = FmtRender.pal(cfg), base = FmtRender.base(cfg), cute = base === 'cute', lab = FmtRender.labels(D, cfg);
-    const F = { font: cfg.font, px: cfg.size, P }, mtw = Math.round((FM_MARGIN[cfg.margin] || 72) * 15), stw = Math.round((FmtSmart.side(cfg) + (FmtBg.card(cfg) ? 18 : 0)) * 15), textW = 11906 - stw * 2;
+    const F = { font: cfg.font, px: cfg.size, P }, mtw = Math.round((FM_MARGIN[cfg.margin] || 72) * 15), stw = Math.round((FmtSmart.side(cfg) + (FmtBg.card(cfg) ? 18 : 0)) * 15), th = base === 'thesis' && !dz, textW = th ? 11906 - 2160 - 1440 : 11906 - stw * 2;
     const bg = FmtBg.id(cfg), royal = bg === 'royal', meadow = bg === 'meadow', fancy = royal || meadow, lay = cfg.lay || {}, JC = { l: 'left', c: 'center', r: 'right', j: 'both' }, NAVY = '#1c2f55', GOLD = '#c9a44c';
     const boxInd = (s, px) => { const w = Math.min(textW, Math.round((FmtSmart.w(FmtCore.plain(s), `700 ${px}px ${fontStack(cfg.font)}`) + px * 3.2) * 15)), d = Math.max(0, Math.round((textW - w) / 2)); return `w:left="${d}" w:right="${d}"`; };
     const box4 = (c, sz, v) => ['top', 'left', 'bottom', 'right'].map(s => `<w:${s} w:val="${v || 'single'}" w:sz="${sz}" w:space="4" w:color="${this.hx(c)}"/>`).join('');
@@ -14098,8 +14332,8 @@ const FmtDocx = {
     /* ชื่อเรื่อง */
     const kick = [FM_KIND[D.kind] || '', new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' • ');
     if (D.pre) String(D.pre).split('\n').forEach(l => body.push(this.para(this.runs((fancy ? '🗓  ' : '') + l, { color: royal ? NAVY : P.ink }, F), { jc: 'center', sp: 'w:after="80"', bdr: meadow ? box4('#c8b6f5', 8, 'dashed') : null, ind: meadow ? boxInd(l, cfg.size) : null })));
-    if (base !== 'legal' && !D.pre && !fancy && lay.kick !== false) body.push(this.para(this.runs(kick, { px: cfg.size * 0.8, color: P.a, b: true }, F), { sp: 'w:after="60"', jc: cute ? 'center' : 'left' }));
-    const tShd = base === 'exec' ? P.a : cute ? P.soft : '', tjc = D.tal ? JC[D.tal] : base === 'legal' || cute || fancy ? 'center' : 'left', tpx = cfg.size * (fancy ? 1.75 : 1.9) * (D.tfs || 1);
+    if (base !== 'legal' && base !== 'thesis' && !D.pre && !fancy && lay.kick !== false) body.push(this.para(this.runs(kick, { px: cfg.size * 0.8, color: P.a, b: true }, F), { sp: 'w:after="60"', jc: cute ? 'center' : 'left' }));
+    const tShd = base === 'exec' ? P.a : cute ? P.soft : '', tjc = D.tal ? JC[D.tal] : base === 'legal' || base === 'thesis' || cute || fancy ? 'center' : 'left', tpx = cfg.size * (fancy ? 1.75 : base === 'thesis' ? 1.35 : 1.9) * (D.tfs || 1);
     if (royal) body.push(this.para(this.runs(D.title, { px: tpx, b: true, color: '#ffffff' }, F), { style: 'Title', keep: true, shd: NAVY, jc: 'center', ind: boxInd(D.title, tpx), bdr: box4(GOLD, 18, 'double') }));
     else if (meadow) body.push(this.para(this.runs(D.title, { px: tpx, b: true, color: '#e0609a' }, F), { style: 'Title', keep: true, shd: '#fff0f6', jc: 'center', ind: boxInd(D.title, tpx), bdr: box4('#f7b6cf', 18) }));
     else body.push(this.para(this.runs(D.title, { px: tpx, b: true, color: base === 'exec' ? '#ffffff' : P.head }, F), { style: 'Title', keep: true, shd: tShd || null, jc: tjc, bdr: base === 'legal' ? `<w:bottom ${this.side(P.head, 12, 6)}/>` : cute ? `<w:top ${this.side(P.a2, 12, 8)}/><w:left ${this.side(P.a2, 12, 8)}/><w:bottom ${this.side(P.a2, 12, 8)}/><w:right ${this.side(P.a2, 12, 8)}/>` : null }));
@@ -14113,12 +14347,12 @@ const FmtDocx = {
     }
     D.blocks.forEach((b, i) => {
       if (b.t === 'h') {
-        const x = lab[i] || {}, lv = Math.min(3, (x.rank || 0) + 1), txt = (cfg.icons && x.icon && !fancy ? x.icon + ' ' : '') + (cfg.num && x.num ? x.num + ' ' : '') + FmtCore.plain(b.text), look = FmtRender.headLook(b, cfg), hpx = cfg.size * look.em * (b.fs || 1);
+        const x = lab[i] || {}, lv = Math.min(3, (x.rank || 0) + 1), txt = (cfg.icons && x.icon && !fancy ? x.icon + ' ' : '') + (cfg.num && x.num ? x.num + ' ' : '') + FmtCore.plain(b.text) + '', look = FmtRender.headLook(b, cfg), hpx = cfg.size * look.em * (b.fs || 1);
         if (royal) { body.push(this.para(this.runs('❦  ', { px: hpx, color: GOLD }, F) + this.runs(txt, { px: hpx, b: true, color: b.fg || NAVY }, F) + this.runs('  ❦', { px: hpx, color: GOLD }, F), { style: 'Heading' + lv, keep: true, jc: b.al ? JC[b.al] : 'center', shd: b.bg || null })); return; }
         if (meadow) { body.push(this.para(this.runs('🌼 ' + txt + ' 🌼', { px: hpx, b: true, color: b.fg || '#6b4fb8' }, F), { style: 'Heading' + lv, keep: true, jc: 'center', shd: b.bg || '#efe6fc', ind: boxInd('🌼 ' + txt + ' 🌼', hpx), bdr: box4('#c8b6f5', 12) })); return; }
         const bdr = look.bar ? `<w:left ${this.side(look.bar, 24, 8)}/>` : look.line ? `<w:bottom ${this.side(look.line, 6, 2)}/>` : look.dot ? `<w:bottom w:val="dotted" w:sz="12" w:space="1" w:color="${this.hx(look.dot)}"/>` : null;
         body.push(this.para(this.runs(txt, { px: hpx, b: true, color: look.color }, F), { style: 'Heading' + lv, keep: true, shd: look.fill, bdr, jc: b.al ? JC[b.al] : look.center ? 'center' : null }));
-      } else if (b.t === 'p') body.push(this.para(this.runs(b.text, { px: (b.lead ? cfg.size * 1.12 : cfg.size) * (b.fs || 1), color: b.fg || (b.lead ? P.head : null) }, F), { ind: base === 'legal' && !b.al ? 'w:firstLine="720"' : null, shd: b.bg || null, jc: b.al ? JC[b.al] : null }));
+      } else if (b.t === 'p') body.push(this.para(this.runs(b.text, { px: (b.lead ? cfg.size * 1.12 : cfg.size) * (b.fs || 1), color: b.fg || (b.lead ? P.head : null) }, F), { ind: b.hang ? 'w:left="720" w:hanging="720"' : (base === 'legal' || base === 'thesis') && !b.al ? 'w:firstLine="720"' : null, shd: b.bg || null, jc: b.al ? JC[b.al] : null }));
       else if (b.t === 'pb') body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
       else if (b.t === 'list') {
         const id = numId++; nums.push({ id, ol: b.ol, start: b.start || 1 });
@@ -14143,7 +14377,7 @@ const FmtDocx = {
     /* 2.17 ตกแต่งน่ารัก: ภาพลายตกแต่งเต็มหน้าวางหลังข้อความในส่วนหัวกระดาษ (หน้าแรก / หน้าถัดไป) + เว้นขอบให้ลาย */
     const mt = dz ? Math.round(dz.top * 15) : mtw, mb = dz ? Math.round(dz.bottom * 15) : mtw;
     const hdr = dz ? `<w:headerReference w:type="first" r:id="rIdHd1"/>${dz.L1 ? '<w:headerReference w:type="default" r:id="rIdHd2"/>' : ''}<w:footerReference w:type="first" r:id="rIdFt2"/>` : '';
-    const sect = `<w:sectPr>${hdr}<w:footerReference w:type="default" r:id="rIdFt1"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${mt}" w:right="${stw}" w:bottom="${mb}" w:left="${stw}" w:header="400" w:footer="${dz ? 300 : Math.round(mtw / 2)}" w:gutter="0"/>${dz ? '<w:titlePg/>' : ''}</w:sectPr>`;
+    const sect = `<w:sectPr>${hdr}<w:footerReference w:type="default" r:id="rIdFt1"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${th ? 2160 : mt}" w:right="${th ? 1440 : stw}" w:bottom="${th ? 1440 : mb}" w:left="${th ? 2160 : stw}" w:header="400" w:footer="${dz ? 300 : Math.round(mtw / 2)}" w:gutter="0"/>${dz ? '<w:titlePg/>' : ''}</w:sectPr>`;
     /* Word ต้องมีย่อหน้าปิดท้ายหลังตาราง — ทำให้เล็กมาก ไม่ดันจนเกิดหน้าว่างเกินมา */
     if (/<\/w:tbl>$/.test(body.length ? body[body.length - 1] : '')) body.push('<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>');
     return { body: body.join('') + sect, nums, line, F, P };
@@ -16044,6 +16278,7 @@ const Fmt = {
   pvHTML(id) {
     const ln = (w, c) => `<i class="pv-l${c ? ' ' + c : ''}" style="width:${w}%"></i>`;
     if (id === 'legal') return `<div class="pv-pg"><div class="pv-tt c"></div><div class="pv-rule"></div><div class="pv-h"><span>1.</span>${ln(46, 'd')}</div>${ln(92, 'in')}${ln(96)}${ln(70)}<div class="pv-h"><span>2.</span>${ln(38, 'd')}</div>${ln(90, 'in')}${ln(94)}<div class="pv-box">${ln(80)}${ln(60)}</div></div>`;
+    if (id === 'thesis') return `<div class="pv-pg" style="padding-left:16%"><div class="pv-tt c" style="width:26%"></div><div class="pv-tt c" style="width:40%"></div>${ln(34, 'd')}${ln(90, 'in')}${ln(97)}${ln(72)}${ln(30, 'd')}${ln(90, 'in')}${ln(60)}</div>`;
     if (id === 'exec') return `<div class="pv-pg"><div class="pv-band"><i></i><i></i></div><div class="pv-sum">${ln(70)}${ln(55)}</div><div class="pv-h2">${ln(40, 'd')}</div><div class="pv-tbl"><i></i><i></i><i></i><i></i></div>${ln(90)}${ln(76)}</div>`;
     if (id === 'cute') return `<div class="pv-pg"><div class="pv-cute-t"><b></b><b></b><span>🌷</span><i class="pv-l d" style="width:60%"></i></div><div class="pv-pill">🌸 <i></i></div>${ln(92)}${ln(74)}<div class="pv-cbox">💖 ${ln(70)}</div><div class="pv-pill b">⭐ <i></i></div><div class="pv-ctbl"><i></i><i></i><i></i></div><div class="pv-div">✿ ⋆ ✿</div></div>`;
     if (id === 'minimal') return `<div class="pv-pg"><i class="pv-l d" style="width:62%;height:7px"></i><div class="pv-thin"></div>${ln(36, 'd')}${ln(96)}${ln(90)}${ln(70)}<br>${ln(30, 'd')}${ln(94)}${ln(84)}</div>`;
