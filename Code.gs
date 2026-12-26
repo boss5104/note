@@ -26,6 +26,8 @@
  *   • ชีต Directory เดิมถูกเปลี่ยนชื่อเป็น Users_Registry ให้อัตโนมัติ (ข้อมูลเดิมอยู่ครบ)
  *   • adminList เติมบัญชี Sheets กลางที่ยังไม่อยู่ในทะเบียนให้เอง + ส่ง stats (ทั้งหมด / ใหม่ 7 วัน / เข้าใช้ 24 ชม.)
  * เวอร์ชัน 2.11.0 — เพิ่ม action: ocr “อ่านภาพด้วย AI” (Claude vision ถอดข้อความจากภาพถ่าย/ลายมือ/ภาพตกแต่ง แม่นกว่า OCR ในเครื่อง)
+ * เวอร์ชัน 2.27.0 — จัดการบัญชีผู้อื่นได้เฉพาะเจ้าของแอพ (ADMIN_USER) บัญชีเดียว: ตรวจที่เซิร์ฟเวอร์ทุกคำสั่ง admin*
+ *   บัญชีแรกของชีตไม่เป็นผู้ดูแลอัตโนมัติแล้ว และสิทธิ์ admin ที่เคยให้บัญชีอื่นไว้ไม่มีผล
  *
  * โครงสร้างชีต:
  *   Users        : user | display | salt | hash | created | ver | role | status | lastLogin | logins
@@ -41,7 +43,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.26.0';
+var SERVER_VERSION = '2.27.0';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -305,7 +307,8 @@ function appendUser_(u) {
   u.row = sh.getLastRow();
   return u;
 }
-function roleOf_(u) { return u && (u.user === ADMIN_USER || u.role === 'admin') ? 'admin' : 'user'; }
+/* 2.27 เจ้าของแอพ (ADMIN_USER) เป็นผู้ดูแลเพียงบัญชีเดียว — ค่า role = admin ของบัญชีอื่นที่เคยบันทึกไว้ในชีต Users ไม่มีผลแล้ว */
+function roleOf_(u) { return u && u.user === ADMIN_USER ? 'admin' : 'user'; }
 function registerOpen_() { return prop_('REGISTER_OPEN') !== 'false'; }
 function stretch_(salt, passHash) { var h = salt + ':' + passHash; for (var i = 0; i < 300; i++) h = sha_(salt + h); return h; }
 function checkInput_(username, passHash) {
@@ -353,7 +356,6 @@ function register_(username, display, passHash) {
   var fresh = newUser_(key, display, passHash, isAdmin ? 'admin' : '');   // hash รหัสผ่านนอกล็อก
   var s = withLock_(function () {
     if (findUser_(key)) fail_('ชื่อผู้ใช้ “' + username + '” ถูกใช้แล้ว — ลองชื่ออื่น หรือเข้าสู่ระบบแทน', 'EXISTS');
-    if (!allUsers_().length) fresh.role = 'admin';            // คนแรกของเซิร์ฟเวอร์ (เจ้าของชีต) เป็นผู้ดูแลระบบของชีตนั้น
     var u = appendUser_(fresh);
     touchLogin_(u);
     if (key === ADMIN_USER) try { CacheService.getScriptCache().remove('isreg'); } catch (err) {}
@@ -377,7 +379,7 @@ function publicUser_(u) {
 }
 function admin_(user, a, req) {
   var me = findUser_(user);
-  if (!me || roleOf_(me) !== 'admin') fail_('เฉพาะผู้ดูแลระบบเท่านั้น', 'FORBIDDEN');
+  if (!me || me.user !== ADMIN_USER || me.status === 'disabled') fail_('เฉพาะเจ้าของแอพเท่านั้น', 'FORBIDDEN');
   if (a === 'adminList') {
     var reg = isRegistry_(), all = allUsers_();
     if (reg) try { withLock_(function () { registrySyncCentral_(all); }); } catch (err) { console.warn('registry sync: ' + err); }
@@ -411,7 +413,7 @@ function admin_(user, a, req) {
     if (a === 'adminCreate') {
       var name = checkInput_(req.username, req.passHash), key = name.toLowerCase();
       if (findUser_(key)) fail_('ชื่อผู้ใช้นี้ถูกใช้แล้ว', 'EXISTS');
-      var nu = appendUser_(newUser_(key, String(req.display || '').trim().slice(0, 40) || name, req.passHash, req.role === 'admin' ? 'admin' : ''));
+      var nu = appendUser_(newUser_(key, String(req.display || '').trim().slice(0, 40) || name, req.passHash, ''));
       itemsSheet_(key);
       return { user: publicUser_(nu) };
     }
@@ -425,7 +427,7 @@ function admin_(user, a, req) {
     }
     if (a === 'adminUpdate') {
       if (req.display != null) t.display = String(req.display).trim().slice(0, 40) || t.display;
-      if (req.role != null) { if (protectedUser) fail_('เปลี่ยนสิทธิ์ของบัญชีนี้ไม่ได้'); t.role = req.role === 'admin' ? 'admin' : ''; }
+      if (req.role != null) fail_('มีผู้ดูแลระบบได้เพียงบัญชีเจ้าของเท่านั้น', 'FORBIDDEN');
       if (req.status != null) {
         if (protectedUser) fail_('ระงับบัญชีนี้ไม่ได้');
         var st = req.status === 'disabled' ? 'disabled' : 'active';

@@ -3466,6 +3466,166 @@ html.side-mini #navFolders>.tiny{display:none}
 .xs-note .ln{flex:1;min-height:0;overflow:hidden}
 .xs-note .ln i{display:block;height:25px;border-bottom:1px solid #dfe3ee}
 .xs-note .ln i:first-child{height:14px}
+/* =====================================================================
+   2.27 — จัดเอกสาร: ขนาดทั้งเอกสาร • ตกแต่งอัจฉริยะ
+   ===================================================================== */
+.fm-smart{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:filter .15s,transform .1s}
+.fm-smart:hover{filter:brightness(1.06)}.fm-smart:active{transform:scale(.98)}.fm-smart svg{width:17px;height:17px}
+.fm-smart.busy svg{animation:spin .9s linear infinite}
+.fm-size{height:34px}.fm-size button{height:32px}
+.fm-size .fm-zb{width:38px;display:inline-flex;align-items:baseline;justify-content:center;gap:1px;padding-top:4px}
+.fm-size .fm-zb i{font-style:normal;font-size:12px;color:var(--text2)}.fm-size .fm-zb b{font-weight:600}
+.fm-size .fm-as{font-size:13px}.fm-size .fm-al{font-size:18px;line-height:1}
+.fm-size .fm-zb:disabled{opacity:.35;cursor:default}
+.fm-szl{min-width:58px;font-weight:600;cursor:pointer}
+.fm-c3 .fm-pbar>.fm-fitc,.fm-c3 .fm-pbar>.fm-zoom{height:34px}.fm-c3 .fm-pbar>.fm-zoom button{height:32px}
+.fm-smr{display:flex;align-items:center;gap:10px;flex:none;padding:8px 8px 8px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line))}
+.fm-smr.hidden{display:none}
+.fm-smr-i{flex:none;display:inline-flex;color:var(--accent)}
+.fm-smr-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}
+.fm-smr-t b{font-size:13.5px}.fm-smr-t small{font-size:12px;color:var(--text2)}
+.fm-smr .btn{flex:none;white-space:nowrap}
+@media (max-width:640px){.fm-smart{flex:1 1 auto;justify-content:center}.fm-size{flex:0 0 auto}.fm-smr{flex-wrap:wrap}.fm-smr-t{flex:1 1 70%}}
+/* =====================================================================
+   2.27 — สมุดโน้ต: แถบนำทาง + แถบเครื่องมือสองชั้นแบบแอพจดโน้ตบน iPad
+   ชั้นบน = เอกสาร (กลับ • หน้า • เลิกทำ • ชื่อ • เพิ่มหน้า • แชร์ • อ่าน)  ชั้นล่าง = เครื่องมือ + ขนาด + สี
+   ===================================================================== */
+#editorView{--nav-h:48px;--bar-h:48px;--top-h:calc(var(--nav-h) + var(--bar-h))}
+#editorView[data-dock]:not([data-dock=top]),#editorView.read-mode{--bar-h:0px}
+.ed-top,#editorView.has-tabs .ed-top{height:calc(var(--nav-h) + var(--safe-t));background:var(--surface);border-bottom:0;box-shadow:none;gap:2px;padding-left:8px;padding-right:8px}
+#editorView.has-tabs .ed-top{height:var(--nav-h)}
+.ed-side{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:2px}.ed-side.r{justify-content:flex-end}
+.ed-side>.ibtn{width:38px;height:38px;border-radius:10px;color:var(--text);flex:none}
+.ed-side>.ibtn svg{width:21px;height:21px;stroke-width:1.8}
+.ed-side>.ibtn:hover:not(:disabled){background:var(--surface3)}
+.ed-side>.ibtn:disabled{color:var(--text3);opacity:.55}
+.ed-side>.ibtn.on{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.ed-side>.ibtn[hidden]{display:none}
+.ed-side .sync-btn,.ed-side .sync-btn:hover{width:32px;height:38px;min-width:0;padding:0;justify-content:center;border:0;background:none;box-shadow:none}
+#edBm.on svg{fill:currentColor}
+#edRead.on{width:auto;padding:0 12px 0 10px;gap:6px;font-size:13.5px;font-weight:600;background:var(--accent);color:var(--accent-ink,#fff)}
+#edRead.on svg{width:17px;height:17px}
+.ed-name{flex:0 1 auto;min-width:0;max-width:min(38vw,420px);height:36px;display:flex;align-items:center;gap:4px;padding:0 10px;border-radius:10px;color:var(--text)}
+.ed-name:hover{background:var(--surface3)}
+.ed-name .ed-title{max-width:none;min-width:0;flex:0 1 auto;padding:0;font-size:15px;font-weight:600;cursor:pointer;background:none}
+.ed-name .nm-star{display:none;width:15px;height:15px;color:#e0a100;flex:none}.ed-name.fav .nm-star{display:block}.ed-name .nm-star svg{width:15px;height:15px;fill:currentColor}
+.ed-name .nm-chev{display:grid;color:var(--text3);flex:none}.ed-name .nm-chev svg{width:15px;height:15px}
+/* ชั้นเครื่องมือ */
+.ed-bar{flex:none;position:relative;z-index:19;height:var(--bar-h);display:flex;align-items:center;gap:0;padding:0 8px;background:var(--surface);border-bottom:1px solid var(--line);transition:transform .3s var(--ease),opacity .3s}
+#editorView[data-dock]:not([data-dock=top]) .ed-bar,#editorView.read-mode .ed-bar{display:none}
+#editorView[data-dock]:not([data-dock=top]) .ed-top,#editorView.read-mode .ed-top{border-bottom:1px solid var(--line)}
+#editorView.read-mode .tooldock,#editorView.read-mode .subbar{display:none}
+.ed-bar .tooldock{flex:0 0 auto;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.ed-bar .tooldock .tools{gap:2px;overflow:visible}
+.tool-btn,.ed-bar .tool-btn{width:38px;height:38px;border-radius:10px;color:var(--text)}
+.tool-btn svg{width:23px;height:23px;stroke-width:1.65}
+.tool-btn:hover:not(.on){background:var(--surface3);color:var(--text);transform:none}
+.tool-btn.on{background:var(--accent-soft);color:var(--accent);box-shadow:none;animation:none}
+html[data-dark="1"] .tool-btn.on{background:color-mix(in srgb,var(--accent) 30%,transparent);color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.tool-btn .ink{fill:var(--ink-c,currentColor);stroke:color-mix(in srgb,var(--ink-c,#000) 70%,var(--text2));stroke-width:.9}
+.tool-btn .ink-l{stroke:var(--ink-c,currentColor);stroke-width:2.6}
+.tool-btn .tdot,.tool-btn.on .tdot{right:5px;bottom:5px;width:8px;height:8px;box-shadow:0 0 0 1.5px var(--surface)}
+.tools .sep,.subbar .sep{background:var(--line);opacity:1}
+.ed-bar .td-grip{width:14px;height:30px;margin-right:2px;opacity:.45}
+.ed-bar .subbar{position:static;flex:1 1 0;min-width:0;width:auto;max-width:none;min-height:0;height:100%;margin:0 0 0 8px;padding:0 4px 0 12px;gap:6px;border:0;border-radius:0;background:none;box-shadow:none;animation:none;transform:none;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%)}
+.subbar>*{flex:none}.subbar .seg button{white-space:nowrap}
+.ed-bar .tooldock::after{content:"";width:1px;height:24px;margin-left:8px;background:var(--line);flex:none}
+.focus-mode .ed-bar{position:absolute;left:0;right:0;top:0;transform:translateY(-200%);opacity:0;pointer-events:none}
+.subbar .pen-type{height:32px;border-radius:9px;font-size:13px;font-weight:550}
+.subbar .pen-type.on{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.subbar .pen-type.tch{background:var(--surface3);color:var(--text);padding:0 8px 0 10px;flex:none}.subbar .pen-type.tch:hover{background:color-mix(in srgb,var(--text) 9%,var(--surface3));color:var(--text)}
+.subbar .pen-type.tch svg:last-child{width:14px;height:14px;opacity:.55}
+.subbar .pen-type.ico{width:34px;padding:0;justify-content:center}
+.subbar .csw{width:25px;height:25px;border:0;box-shadow:inset 0 0 0 1px rgba(20,30,60,.14)}
+.subbar .csw:hover{transform:none}
+.subbar .csw.on{transform:none;box-shadow:inset 0 0 0 1px rgba(20,30,60,.14),0 0 0 2.5px var(--surface),0 0 0 4.5px var(--accent)}
+.subbar .csw{margin:0 2px}
+html[data-dark="1"] .subbar .csw{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+html[data-dark="1"] .subbar .csw.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28),0 0 0 2.5px var(--surface),0 0 0 4.5px var(--accent)}
+/* ขนาดเส้น */
+.wps{display:flex;align-items:center;gap:2px;flex:none}
+.wp{width:36px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;color:var(--text)}
+.wp:hover:not(.on){background:var(--surface3)}
+.wp.on{background:var(--accent-soft);color:var(--accent)}
+.wp-l{display:block;width:21px;border-radius:99px;background:currentColor}.wp-l.hl{border-radius:2px;opacity:.55}
+.wp-o{display:block;border-radius:50%;border:1.6px solid currentColor}
+.pts{display:flex;align-items:center;flex:none;height:32px;border-radius:9px;background:var(--surface3)}
+.pt-b{width:30px;height:32px;display:grid;place-items:center;border-radius:9px;color:var(--text2);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pt-b:hover{color:var(--accent)}.pt-b:active{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.pt-v{display:flex;align-items:baseline;gap:2px;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--text2);cursor:text}
+.pt-v span{font-size:12px}
+.pts input.pt-in{width:34px;height:26px;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;text-align:right;font:600 14px/26px var(--font-ui);font-variant-numeric:tabular-nums;color:var(--text)}
+.pts input.pt-in:focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--surface)}
+/* แผงตั้งค่าเครื่องมือ */
+.tpan{width:292px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.tp-h b{font-size:15px;font-weight:650}
+.tp-types{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tp-types button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 5px;border-radius:10px;font-size:12px;color:var(--text2);overflow:hidden}
+.tp-types button:hover{background:var(--surface3)}
+.tp-types button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tp-types canvas{border-radius:5px}
+html[data-dark="1"] .tp-types canvas{background:#fff}
+.tp-pv{height:72px;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;overflow:hidden}
+.tp-pv i{display:block;border-radius:50%;border:1.5px solid #5b6680;background:rgba(120,140,180,.12)}
+.tp-sz{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--text2)}
+.pt-r{width:100%;accent-color:var(--accent);margin:0}
+.tpan .wps{gap:6px}.tpan .wp{flex:1;width:auto;height:38px;border:1px solid var(--line)}.tpan .wp.on{border-color:var(--accent)}.tpan .wp-l{width:40px}
+.tp-note{font-size:12px;line-height:1.5;color:var(--text2)}
+.tp-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;min-height:32px}.tp-sw>div{display:flex;flex-direction:column}.tp-sw b{font-weight:500}.tp-sw span{font-size:12px;color:var(--text2)}
+.tp-seg{display:grid!important;grid-template-columns:1fr 1fr}.tp-seg button{justify-content:center}
+.tp-link{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px;margin:0 -4px;border-radius:10px;font-size:14px;color:var(--text)}.tp-link:hover{background:var(--surface3)}.tp-link small{flex:1;text-align:right;font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden}.tp-link svg{flex:none;color:var(--text3)}
+/* แท็บ • โต๊ะ • ปุ่มมุมล่าง */
+.ed-tabs{background:var(--surface3)}
+.ed-tab{font-weight:500}.ed-tab.on{background:var(--surface);font-weight:600}
+.ed-tab.on::before{background:radial-gradient(circle at 0 0,transparent 11.5px,var(--surface) 12px)}
+.ed-tab.on::after{background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--surface) 12px)}
+#stage{background-image:none}
+.ed-bottom .pillbox{padding:2px;border-radius:12px;border-color:var(--line);background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow-sm)}
+.pg-ind,.pillbox .zv{font-weight:550;font-variant-numeric:tabular-nums}
+.tooldock:not(.dock-top){border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 10px 26px -10px rgba(15,23,42,.28);border:1px solid var(--line)}
+.tooldock.dock-left{border-radius:0 16px 16px 0}.tooldock.dock-right{border-radius:16px 0 0 16px}
+.subbar.sb-free{border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 10px 26px -12px rgba(15,23,42,.28)}
+.dock-zone.z-top{top:calc(var(--safe-t) + var(--tabs-h) + var(--nav-h) + 6px)}
+/* แผงหน้ากระดาษด้านซ้าย: ภาพย่อ 2 คอลัมน์ • ทั้งหมด / บุ๊กมาร์ก */
+.side-panel{left:0;right:auto;width:300px;border-left:0;border-right:1px solid var(--line);box-shadow:0 12px 34px -18px rgba(15,23,42,.4);animation-name:slideinL}
+@keyframes slideinL{from{transform:translateX(-30px);opacity:0}}
+#editorView[data-dock=left] .side-panel{left:auto;right:0;border-right:0;border-left:1px solid var(--line);animation-name:slidein}
+.side-panel .ph{padding:8px 8px 8px 12px;border-bottom:0}
+.side-panel .ph .seg{flex:1;display:grid;grid-template-columns:1fr 1fr}.side-panel .ph .seg button{justify-content:center}
+.pthumbs:not(.solo){display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;align-items:start;align-content:start;padding:8px 16px 16px}
+.pthumbs:not(.solo) .pthumb canvas,.pthumbs:not(.solo) .ph-c{width:100%!important;height:auto!important}
+.pthumb canvas{box-shadow:0 0 0 1px var(--line),0 1px 4px rgba(15,23,42,.08)}
+.pthumb.cur canvas{outline-width:2.5px;outline-offset:2px}
+.pthumb.cur .pn{color:var(--accent);font-weight:600}
+.pthumb .pmore{opacity:1;top:auto;left:auto;right:-4px;bottom:-4px;width:26px;height:26px;background:none;color:var(--text3)}
+.pthumb .bm{top:-2px;right:6px;color:#d64545}.pthumb .bm svg{fill:currentColor;width:20px;height:20px}
+.pempty{grid-column:1/-1;padding:28px 8px;text-align:center;font-size:13.5px;color:var(--text2)}
+/* จอไม่กว้างพอสำหรับแถวเดียว: ขนาด + สี ลงแถวที่สอง */
+@media (max-width:1240px) and (min-width:1101px){.ed-bar .tool-btn{width:33px}.ed-bar .tool-btn svg{width:21px;height:21px}.ed-bar .tooldock .tools{padding:0 2px}.ed-bar .subbar{gap:4px;margin-left:2px;padding-left:8px}.ed-bar .subbar .csw{width:23px;height:23px;margin:0 1.5px}.ed-bar .subbar .wp{width:32px}.ed-bar .subbar .pt-b{width:30px}}
+@media (max-width:1100px){
+  #editorView{--bar-h:92px}
+  .ed-bar{flex-wrap:wrap;align-content:flex-start;padding-top:3px}
+  .ed-bar .tooldock{flex:1 0 100%;height:44px;justify-content:center;min-width:0}
+  .ed-bar .tooldock .tools{overflow-x:auto}
+  .ed-bar .tooldock::after{content:none}
+  .ed-bar .tool-btn{width:40px;flex:none}
+  .ed-bar .subbar{flex:1 0 100%;height:42px;margin:0;padding:0 10px;justify-content:safe center;border-top:1px solid var(--line)}
+}
+@media (max-width:640px){
+  #editorView{--nav-h:46px;--bar-h:46px}
+  .ed-bar{padding:0}
+  .ed-bar .subbar{height:100%;border-top:0;justify-content:flex-start}
+  .ed-bar .tooldock{position:fixed;left:0;right:0;bottom:0;z-index:30;height:auto;width:auto;max-width:none;margin:0;padding:5px 6px calc(5px + var(--safe-b));background:var(--surface);border-top:1px solid var(--line);justify-content:flex-start}
+  #editorView[data-dock=top] .ed-bottom{bottom:calc(62px + var(--safe-b))}
+  #editorView[data-dock=top] .pomo-float{bottom:calc(62px + var(--safe-b))}
+  .ed-name{max-width:none;padding:0 4px}.ed-name .ed-title{font-size:14.5px}
+  .ed-side{flex:0 0 auto;gap:0}.ed-name{flex:1 1 0;justify-content:center}
+  .ed-side>.ibtn{width:36px}
+  #edBm,#edAdd,#edShare,#edSync{display:none}
+  .side-panel,#editorView[data-dock=left] .side-panel{width:min(320px,86vw)}
+  .ed-bar .subbar{touch-action:pan-x}
+}
+@media (pointer:coarse){.pt-b{width:36px}.wp{width:38px}}
 </style>
 </head>
 <body>
@@ -3555,17 +3715,26 @@ html.side-mini #navFolders>.tiny{display:none}
 <section id="editorView" class="hidden">
   <nav class="ed-tabs" id="edTabs" role="tablist" aria-label="เอกสารที่เปิดอยู่"></nav>
   <header class="ed-top">
-    <button class="ibtn" id="edBack" title="กลับคลัง" data-icon="back"></button>
-    <div class="ed-title" id="edTitle" title="แตะเพื่อเปลี่ยนชื่อ"></div>
-    <button class="ibtn sm" id="edFav" title="รายการโปรด" data-icon="star"></button>
-    <div class="tooldock dock-top" id="toolDock" role="toolbar" aria-label="เครื่องมือ"><button class="td-grip" id="tdGrip" type="button" title="ลากเพื่อย้ายแถบเครื่องมือ • แตะเพื่อเลือกตำแหน่ง / ฝัง / ล็อก" aria-label="ย้ายแถบเครื่องมือ"><i></i></button><div class="tools" id="edTools"></div></div>
-    <button class="ibtn" id="edUndo" title="เลิกทำ (Ctrl+Z)" data-icon="undo"></button>
-    <button class="ibtn" id="edRedo" title="ทำซ้ำ (Ctrl+Shift+Z)" data-icon="redo"></button>
-    <button class="sync-btn hide-sm" id="edSync" data-s="local" title="สถานะการซิงค์"><span class="sync-dot"></span><span class="spin" data-icon="sync"></span></button>
-    <button class="ibtn" id="edPages" title="หน้ากระดาษ" data-icon="pages"></button>
-    <button class="ibtn" id="edMore" title="เพิ่มเติม" data-icon="more"></button>
+    <div class="ed-side">
+      <button class="ibtn" id="edBack" title="กลับคลัง" aria-label="กลับคลัง" data-icon="back"></button>
+      <button class="ibtn" id="edPages" title="หน้ากระดาษทั้งหมด" aria-label="หน้ากระดาษทั้งหมด" data-icon="grid"></button>
+      <button class="ibtn" id="edUndo" title="เลิกทำ (Ctrl+Z)" aria-label="เลิกทำ" data-icon="undo"></button>
+      <button class="ibtn" id="edRedo" title="ทำซ้ำ (Ctrl+Shift+Z)" aria-label="ทำซ้ำ" data-icon="redo"></button>
+    </div>
+    <button class="ed-name" id="edName" type="button" title="ชื่อ • รายการโปรด • แบบกระดาษ" aria-haspopup="menu"><span class="nm-star" data-icon="star"></span><span class="ed-title" id="edTitle"></span><span class="nm-chev" data-icon="chevD"></span></button>
+    <div class="ed-side r">
+      <button class="sync-btn hide-sm" id="edSync" data-s="local" title="สถานะการซิงค์"><span class="sync-dot"></span><span class="spin" data-icon="sync"></span></button>
+      <button class="ibtn" id="edBm" title="บุ๊กมาร์กหน้านี้" aria-label="บุ๊กมาร์กหน้านี้" data-icon="bookmark"></button>
+      <button class="ibtn" id="edAdd" title="เพิ่มหน้า / แทรก" aria-label="เพิ่มหน้า หรือแทรก" data-icon="filePlus"></button>
+      <button class="ibtn" id="edShare" title="ส่งออก & แชร์" aria-label="ส่งออกและแชร์" data-icon="share"></button>
+      <button class="ibtn" id="edRead" title="อ่านอย่างเดียว" aria-label="โหมดอ่านอย่างเดียว" aria-pressed="false" data-icon="eye"></button>
+      <button class="ibtn" id="edMore" title="เพิ่มเติม" aria-label="เพิ่มเติม" data-icon="more"></button>
+    </div>
   </header>
-  <div id="subbar" class="subbar"></div>
+  <div class="ed-bar" id="edBar">
+    <div class="tooldock dock-top" id="toolDock" role="toolbar" aria-label="เครื่องมือ"><button class="td-grip" id="tdGrip" type="button" title="ลากเพื่อย้ายแถบเครื่องมือ • แตะเพื่อเลือกตำแหน่ง / ฝัง / ล็อก" aria-label="ย้ายแถบเครื่องมือ"><i></i></button><div class="tools" id="edTools"></div></div>
+    <div id="subbar" class="subbar" role="toolbar" aria-label="ตัวเลือกของเครื่องมือ"></div>
+  </div>
   <div id="stage" tabindex="0">
     <canvas id="bgC"></canvas>
     <div id="world"></div>
@@ -3598,7 +3767,7 @@ html.side-mini #navFolders>.tiny{display:none}
    ===================================================================== */
 /* REGISTRY_URL (ไม่บังคับ) — ลิงก์ Web app ของเซิร์ฟเวอร์หลัก (ทะเบียนรายชื่อกลาง) ถ้าใส่ไว้ ทุกเครื่องส่งรายชื่อผู้ลงทะเบียนแบบ
    “ในเครื่องนี้” / “Google Sheets ของฉันเอง” มาให้ผู้ดูแลเห็นได้ทันที • เว้นว่าง = แอพจำลิงก์เองเมื่อเคยเชื่อมต่อเซิร์ฟเวอร์หลัก */
-const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.26.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
+const CONFIG = { API_URL: '', REGISTRY_URL: '', APP_VERSION: '2.27.0', APP_NAME: 'สมุดโน้ตของฉัน', CHUNK_PUSH_BYTES: 6_000_000 };
 /* ผู้ดูแลระบบหลัก (boss54) — ใช้ค่า hash ของรหัสผ่านเริ่มต้นเท่านั้น ไม่เก็บรหัสผ่านจริงในโค้ด */
 const ADMIN_USER = 'boss54', ADMIN_DEFAULT_HASH = '063c259bac430a8b64d7aa9f0744b5028a5ab0e0de8b0e32f6448ee459a676cc';
 
@@ -3742,7 +3911,7 @@ const ICONS = {
   eyeOff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   arrowRight:'<path d="M5 12h14M13 6l6 6-6 6"/>', back:'<path d="M15 18l-6-6 6-6"/>', chevR:'<path d="M9 18l6-6-6-6"/>', chevD:'<path d="M6 9l6 6 6-6"/>', chevU:'<path d="M18 15l-6-6-6 6"/>',
   menu:'<path d="M4 6h16M4 12h16M4 18h16"/>', sidebar:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="M15 10l-2 2 2 2"/>', gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>', table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10M15 10v10"/>', search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>', x:'<path d="M18 6L6 18M6 6l12 12"/>', check:'<path d="M20 6L9 17l-5-5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', filePlus:'<path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6M12 12v6M9 15h6"/>', penW:'<path d="M4 6h16" stroke-width="1.2"/><path d="M4 11.5h16" stroke-width="2.6"/><path d="M4 18h16" stroke-width="4.4"/>', minus:'<path d="M5 12h14"/>', x:'<path d="M18 6L6 18M6 6l12 12"/>', check:'<path d="M20 6L9 17l-5-5"/>',
   checkSq:'<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8.2 12.2l2.6 2.6 5-5.6"/>', sort:'<path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/>',
   home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -3960,7 +4129,9 @@ const Auth = {
     try { this.session = JSON.parse(localStorage.getItem('lumi.session') || sessionStorage.getItem('lumi.session') || 'null'); } catch (e) { this.session = null; }
     return this.session;
   },
-  isAdmin() { const s = this.session; return !!s && (s.role === 'admin' || s.user === ADMIN_USER); },
+  /* 2.27 เห็นและจัดการบัญชีผู้อื่นได้เฉพาะเจ้าของแอพ (ADMIN_USER) — ไม่อ่านสิทธิ์จาก role ที่เซิร์ฟเวอร์รุ่นเก่าหรือข้อมูลเดิมในเครื่องเคยให้ไว้ */
+  isAdmin() { const s = this.session; return !!s && s.user === ADMIN_USER; },
+  roleOf(user) { return user === ADMIN_USER ? 'admin' : 'user'; },
   passHash(key, pw) { return sha256hex('lumi:' + key + ':' + pw); },
   check(username, password) {
     username = String(username || '').trim();
@@ -3982,7 +4153,7 @@ const Auth = {
       } else if (u.hash !== await sha256hex(u.salt + passHash)) throw new Error('รหัสผ่านไม่ถูกต้อง');
       if (u.status === 'disabled') throw new Error('บัญชีนี้ถูกระงับการใช้งาน — ติดต่อผู้ดูแลระบบ');
       const prev = u.lastLogin || 0; u.lastLogin = now(); u.logins = (u.logins || 0) + 1; this.saveLocalUsers(users);
-      sess = { user: key, display: u.display, token: 'local', created, role: key === ADMIN_USER || u.role === 'admin' ? 'admin' : 'user', lastLogin: prev, logins: u.logins };
+      sess = { user: key, display: u.display, token: 'local', created, role: Auth.roleOf(key), lastLogin: prev, logins: u.logins };
     } else {
       let r;
       try { r = await Backend.call('login', { username, passHash, deviceName: Directory.deviceName(), appVer: CONFIG.APP_VERSION }); }
@@ -3999,12 +4170,12 @@ const Auth = {
     if (Backend.mode() === 'local') {
       const users = this.localUsers();
       if (users[key]) throw new Error(`ชื่อผู้ใช้ “${username}” ถูกใช้แล้ว — ลองชื่ออื่น หรือเข้าสู่ระบบแทน`);
-      // บัญชีผู้ดูแลเริ่มต้นสร้างได้เฉพาะเครื่องที่ยังไม่มีบัญชี • บัญชีแรกของเครื่องเป็นผู้ดูแลบัญชีในเครื่องนั้น
+      // บัญชีเจ้าของสร้างได้เฉพาะเครื่องที่ยังไม่มีบัญชี • บัญชีอื่นเป็นผู้ใช้ทั่วไปเสมอ (รวมทั้งบัญชีแรกของเครื่อง)
       const first = !Object.keys(users).length;
       if (key === ADMIN_USER && (passHash !== ADMIN_DEFAULT_HASH || !first)) throw new Error('ชื่อผู้ใช้นี้สงวนไว้สำหรับผู้ดูแลระบบ');
-      const salt = uid('s'); users[key] = { salt, hash: await sha256hex(salt + passHash), display, created: now(), role: first ? 'admin' : '', lastLogin: now(), logins: 1 };
+      const salt = uid('s'); users[key] = { salt, hash: await sha256hex(salt + passHash), display, created: now(), role: key === ADMIN_USER ? 'admin' : '', lastLogin: now(), logins: 1 };
       this.saveLocalUsers(users);
-      sess = { user: key, display, token: 'local', created: true, role: first ? 'admin' : 'user', logins: 1 };
+      sess = { user: key, display, token: 'local', created: true, role: this.roleOf(key), logins: 1 };
     } else {
       let r;
       try { r = await Backend.call('register', { username, display, passHash, deviceName: Directory.deviceName(), appVer: CONFIG.APP_VERSION }); }
@@ -4103,14 +4274,15 @@ const Profile = {
 /* ผู้ดูแลระบบ — จัดการบัญชีทั้งหมด (Google Sheets หรือบัญชีในเครื่องเมื่อใช้แบบออฟไลน์) */
 const AdminApi = {
   async call(action, d = {}) {
+    if (!Auth.isAdmin()) throw new Error('เฉพาะเจ้าของแอพเท่านั้น');
     if (Backend.mode() !== 'local') return Backend.call(action, d);
     const users = Auth.localUsers(), me = Auth.session.user;
-    const pub = (k, u) => ({ user: k, display: u.display, role: k === ADMIN_USER || u.role === 'admin' ? 'admin' : 'user', status: u.status || 'active', created: u.created, lastLogin: u.lastLogin || 0, logins: u.logins || 0, owner: k === ADMIN_USER });
+    const pub = (k, u) => ({ user: k, display: u.display, role: Auth.roleOf(k), status: u.status || 'active', created: u.created, lastLogin: u.lastLogin || 0, logins: u.logins || 0, owner: k === ADMIN_USER });
     if (action === 'adminList') return { users: Object.keys(users).map(k => pub(k, users[k])), registerOpen: localStorage.getItem('lumi.regClosed') !== '1', version: CONFIG.APP_VERSION };
     if (action === 'adminConfig') { if (d.registerOpen != null) d.registerOpen ? localStorage.removeItem('lumi.regClosed') : localStorage.setItem('lumi.regClosed', '1'); return { registerOpen: localStorage.getItem('lumi.regClosed') !== '1' }; }
     if (action === 'adminCreate') {
       const k = userKey(d.username); if (users[k]) throw new Error('ชื่อผู้ใช้นี้ถูกใช้แล้ว');
-      const salt = uid('s'); users[k] = { salt, hash: await sha256hex(salt + d.passHash), display: d.display || d.username, created: now(), role: d.role === 'admin' ? 'admin' : '' };
+      const salt = uid('s'); users[k] = { salt, hash: await sha256hex(salt + d.passHash), display: d.display || d.username, created: now(), role: '' };
       Auth.saveLocalUsers(users); return { user: pub(k, users[k]) };
     }
     const k = userKey(d.target), u = users[k]; if (!u) throw new Error('ไม่พบบัญชี');
@@ -4129,7 +4301,6 @@ const AdminApi = {
     if (action === 'adminReset') { u.salt = uid('s'); u.hash = await sha256hex(u.salt + d.newHash); }
     else if (action === 'adminUpdate') {
       if (d.display != null) u.display = String(d.display).trim().slice(0, 40) || u.display;
-      if (d.role != null) { if (prot) throw new Error('เปลี่ยนสิทธิ์ของบัญชีนี้ไม่ได้'); u.role = d.role === 'admin' ? 'admin' : ''; }
       if (d.status != null) { if (prot) throw new Error('ระงับบัญชีนี้ไม่ได้'); u.status = d.status === 'disabled' ? 'disabled' : 'active'; }
     } else if (action === 'adminDelete') {
       if (prot) throw new Error('ลบบัญชีนี้ไม่ได้');
@@ -4864,7 +5035,7 @@ const AuthView = {
         await App.enter();
         if (s.created) { toast(`ลงทะเบียนบัญชี “${s.display}” เรียบร้อย 🎉`); confetti(); }
         else toast(`ยินดีต้อนรับกลับ ${s.display} 👋` + (s.lastLogin ? ' • เข้าใช้ล่าสุด ' + fmtDate(s.lastLogin) : ''));
-        if (s.role === 'admin') setTimeout(() => toast('คุณเข้าสู่ระบบในฐานะผู้ดูแลระบบ 🛡️ — จัดการบัญชีได้จากเมนู “จัดการบัญชี”'), 900);
+        if (Auth.isAdmin()) setTimeout(() => toast('คุณเข้าสู่ระบบในฐานะเจ้าของแอพ 🛡️ — จัดการบัญชีได้จากเมนู “จัดการบัญชี”'), 900);
       } catch (err) { $('#authErr').textContent = err.message || String(err); if (err.code === 'NOUSER' || /ลงทะเบียน/.test(err.message || '')) this.flashTab('register'); }
       finally { btn.disabled = false; this.paintBtn(); }
     };
@@ -4920,7 +5091,7 @@ const AuthView = {
     list.forEach(k => {
       const a = h('div', { class: 'acct', title: 'เข้าใช้ล่าสุด ' + fmtDate(k.last) });
       const loc = k.mode === 'local';
-      a.append(k.pav ? ProfileCard.avatar(ProfileCard.fromMini(k.pav), k.display || k.user, 26, true) : h('span', { class: 'avatar' }, (k.display || k.user).slice(0, 1).toUpperCase()), h('span', {}, k.display || k.user), k.role === 'admin' ? h('span', { class: 'role-badge' }, 'ADMIN') : '',
+      a.append(k.pav ? ProfileCard.avatar(ProfileCard.fromMini(k.pav), k.display || k.user, 26, true) : h('span', { class: 'avatar' }, (k.display || k.user).slice(0, 1).toUpperCase()), h('span', {}, k.display || k.user), k.user === ADMIN_USER ? h('span', { class: 'role-badge' }, 'ADMIN') : '',
         h('span', { class: 'mode-tag' + (loc ? '' : ' cloud'), title: loc ? 'เก็บข้อมูลในเครื่องนี้' : 'เก็บข้อมูลใน Google Sheets' + (k.api ? ' (เซิร์ฟเวอร์ ' + Backend.short(k.api) + ')' : '') }, loc ? 'ในเครื่อง' : 'Sheets'));
       const x = h('span', { class: 'x', title: 'ลืมบัญชีนี้ในเครื่องนี้', html: icon('x', 'sm') });
       x.onclick = e => { e.stopPropagation(); Auth.forget(k.user, k.mode); this.paintKnown(); };
@@ -5034,7 +5205,7 @@ const SheetSetup = {
     if (!s) {
       const known = Auth.known().some(k => k.mode === 'url' && k.api === u);
       AuthView.show(); AuthView.setTab(known ? 'login' : 'register');
-      if (!known) setTimeout(() => toast('ขั้นสุดท้าย: ลงทะเบียนบัญชีในชีตของคุณ (คนแรกของชีตจะเป็นผู้ดูแลชีตนั้น) 🎉', 'ok', 6000), 600);
+      if (!known) setTimeout(() => toast('ขั้นสุดท้าย: ลงทะเบียนบัญชีในชีตของคุณ 🎉', 'ok', 6000), 600);
       return;
     }
     if (s.mode === 'gas' || (s.mode === 'url' && (s.api || '') === u)) return;
@@ -6311,7 +6482,6 @@ const DRAW_TOOLS = new Set(['pen', 'pencil', 'hl', 'eraser', 'lasso', 'shape', '
 const TOOL_DEFS = [['select', 'cursor', 'เลือก / ย้ายวัตถุ (V)'], ['pen', 'pen', 'ปากกา (P)'], ['pencil', 'pencil', 'ดินสอ (B)'], ['hl', 'highlighter', 'ปากกาไฮไลท์ (H)'], ['eraser', 'eraser', 'ยางลบ (E)'], ['lasso', 'lasso', 'บ่วงเลือก (L)'], 'sep',
   ['shape', 'shapes', 'รูปทรง (S)'], ['ruler', 'ruler', 'ไม้บรรทัด (R)'], ['text', 'text', 'พิมพ์ข้อความ (T)'], ['note', 'stickyNote', 'โน้ตแปะ (N)'], ['sticker', 'sticker', 'สติกเกอร์ (K)'], ['image', 'image', 'แทรกรูปภาพ (I)'], ['tape', 'tape', 'เทปปิดคำตอบ — ทดสอบตัวเอง'], ['laser', 'laser', 'เลเซอร์พอยเตอร์ (X)'], ['hand', 'hand', 'เลื่อนหน้า (Space)']];
 const SEL_MODES = [['rect', 'สี่เหลี่ยม', '<rect x="4" y="5" width="16" height="14" rx="2" stroke-dasharray="3 2.4"/>'], ['ellipse', 'วงกลม', '<ellipse cx="12" cy="12" rx="8.5" ry="7.5" stroke-dasharray="3 2.4"/>'], ['free', 'อิสระ', '<path d="M7 18c-3-1.5-3.6-6 .2-9.4 3.5-3.2 9.6-3.2 11.6.2 2 3.6-1.6 7.8-6.4 7.8-2.6 0-4.4-.6-5.4.6-.7 1 .3 2.3 1.4 2.3" stroke-dasharray="3 2.4"/>']];
-const SIZES = { pen: [1.2, 2.2, 3.6, 6], pencil: [1.2, 2.2, 3.4], hl: [10, 18, 28], eraser: [10, 22, 44, 80], shape: [1.5, 2.5, 4.5], tape: [] };
 const Editor = {
   doc: null, data: null, L: [], view: { x: 0, y: 0, z: 1 }, W: 0, H: 0, dpr: 1, tool: 'pen', T: null,
   undo: [], redo: [], dirty: false, _hot: new Set(), ptrs: new Map(), act: null, pinch: null, hidden: new Set(), sel: null, imgs: new Map(), objEls: new Map(), revealed: new Set(), editing: null,
@@ -6322,6 +6492,7 @@ const Editor = {
     this.T = Object.assign({ pen: { type: 'ballpoint', c: '#1f2a44', w: 2.2 }, pencil: { c: '#3d3d3d', w: 2.2 }, hl: { c: '#ffe66d', w: 18, straight: true }, eraser: { mode: 'stroke', w: 22 }, shape: { k: 'rect', c: '#3b6fd8', w: 2.5, fill: false, dash: false }, text: { font: 'IBM Plex Sans Thai', size: 18, c: '#1f2a44' }, note: { c: '#fff3a6', sz: 'm', font: 'Itim', tilt: true }, tape: { c: '#a5d8ff' }, laser: { c: '#ff3b3b' }, select: { m: 'rect' }, lasso: { m: 'free' } }, T || {});
     this.penSeen = localStorage.getItem('lumi.penSeen') === '1';
     if (this.T.eraser.mode === 'hl') Object.assign(this.T.eraser, { mode: 'stroke', hlOnly: true });
+    this.normSizes();
     const st = this.stage;
     st.addEventListener('pointerdown', e => this.pDown(e));
     st.addEventListener('pointermove', e => this.pMove(e), { passive: false });
@@ -6334,13 +6505,15 @@ const Editor = {
     st.addEventListener('wheel', e => this.onWheel(e), { passive: false });
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => st.addEventListener(n, e => this.onGesture(n, e), { passive: false }));
     st.addEventListener('contextmenu', e => e.preventDefault());
-    st.addEventListener('dblclick', e => { const o = e.target.closest('.obj.text'); if (o) { const f = this.findObj(o.dataset.id); if (f) this.editText(f.L, f.o); } });
+    st.addEventListener('dblclick', e => { if (this.readMode) return; const o = e.target.closest('.obj.text'); if (o) { const f = this.findObj(o.dataset.id); if (f) this.editText(f.L, f.o); } });
     new ResizeObserver(() => { if (this.doc) this.resize(); }).observe(st);
     document.addEventListener('keydown', e => this.onKey(e)); document.addEventListener('keyup', e => { if (e.code === 'Space') this.spaceDown = false; });
     document.addEventListener('paste', e => this.onPaste(e));
     $('#edBack').onclick = () => this.close();
-    $('#edTitle').onclick = async () => { const n = await promptBox('เปลี่ยนชื่อ', this.doc.name); if (n) { this.doc.name = n; Store.put(this.doc); $('#edTitle').textContent = n; Tabs.render(); } };
-    $('#edFav').onclick = () => { this.doc.fav = !this.doc.fav; Store.put(this.doc); this.paintFav(); toast(this.doc.fav ? 'เพิ่มในรายการโปรด ⭐' : 'นำออกจากรายการโปรด'); };
+    $('#edName').onclick = e => this.titleMenu(e.currentTarget);
+    $('#edBm').onclick = () => { const L = this.curL(); if (L && !this.isWB) Pages.bookmark(L.i); };
+    $('#edAdd').onclick = e => this.addMenu(e.currentTarget); $('#edShare').onclick = e => this.shareMenu(e.currentTarget);
+    $('#edRead').onclick = () => this.setRead();
     $('#edUndo').onclick = () => this.doUndo(); $('#edRedo').onclick = () => this.doRedo();
     $('#edSync').onclick = () => Sync.run();
     $('#edPages').onclick = () => Pages.toggle();
@@ -6370,7 +6543,7 @@ const Editor = {
       if (!raw && !keep) raw = meta.type === 'whiteboard' ? { v: 1, wb: true, bg: { tpl: meta.tpl || 'dots', paper: meta.paper || '#ffffff' }, pages: [{ id: uid('p'), w: 0, h: 0, strokes: [], objs: [] }] } : { v: 1, pages: [newPage({ tpl: meta.tpl, paper: meta.paper })] };
       this.data = keep ? keep.data : this.hydrate(raw);
     } catch (e) { ld.remove(); toast('เปิดสมุดไม่ได้: ' + e.message, 'err'); this.doc = null; return Lib.show(); }
-    this.isWB = !!this.data.wb; this.stage.classList.toggle('wb', this.isWB); this.world.classList.toggle('wb', this.isWB);
+    this.isWB = !!this.data.wb; $('#edBm').hidden = this.isWB; this.stage.classList.toggle('wb', this.isWB); this.world.classList.toggle('wb', this.isWB);
     this.stopFlip(); this.undo = keep ? keep.undo : []; this.redo = keep ? keep.redo : []; this.dirty = false; this.sel = null; this.hidden.clear(); this.revealed = new Set(keep ? keep.revealed : []); Rulers.reset(); this.worldTop.innerHTML = ''; this.ui.innerHTML = ''; this.ui.classList.remove('r-dim');
     let pos = LS.get('lumi.pos.' + id); if (pos && ![pos.x, pos.y, pos.z].every(Number.isFinite)) pos = null;
     this.vm = this.isWB ? 'one' : (localStorage.getItem('lumi.vm.' + id) || 'one'); this.bookSp = pos && pos.sp || 0;
@@ -6418,7 +6591,7 @@ const Editor = {
     this.doc = null; this.data = null; this.world.innerHTML = ''; this.worldTop.innerHTML = ''; this.ui.innerHTML = ''; this.objEls.clear(); this.imgs.clear(); this._hot.clear();
     if (!silent) { sessionStorage.removeItem('lumi.lastDoc'); Lib.show(); Sync.schedule(300); }
   },
-  paintFav() { const b = $('#edFav'); b.innerHTML = icon('star'); b.classList.toggle('on', !!this.doc.fav); },
+  paintFav() { $('#edName').classList.toggle('fav', !!this.doc.fav); },
   /* ---------------- layout & view ---------------- */
   layout() {
     this.spreads = null; this.cols = 1;
@@ -6508,6 +6681,7 @@ const Editor = {
     $('#zVal').textContent = Math.round(z * 100) + '%';
     const rc = $('#edRecenter'), off = this.offHome(); if (rc && rc._off !== off) { rc._off = off; rc.classList.toggle('show', off); rc.tabIndex = off ? 0 : -1; }
     const cur = this.curL(); $('#pgInd').textContent = this.pageLabel(cur);
+    const bm = !!(cur && cur.p.bm), bb = $('#edBm'); if (bb._on !== bm) { bb._on = bm; bb.classList.toggle('on', bm); bb.title = bm ? 'นำบุ๊กมาร์กออก' : 'บุ๊กมาร์กหน้านี้'; }
     if (!this.isWB) { const sp = this.spreads ? this.bookSp : -1; this.L.forEach(L => { if (!L.box) return; const sy = y + L.y * z, sx = x + L.x * z, vis = sp >= 0 ? L.sp === sp : sy < this.H * 2.5 && sy + L.p.h * z > -this.H * 1.5 && sx < this.W * 2.5 && sx + L.p.w * z > -this.W * 1.5; if (L._vis !== vis) { L._vis = vis; L.box.style.display = vis ? '' : 'none'; } }); }
     if (this.spreads) { $('#bkPrev').disabled = this.bookSp <= 0; $('#bkNext').disabled = this.bookSp >= this.spreads.length - 1; }
     this.positionUI(); Rulers.layoutTools();
@@ -6617,9 +6791,9 @@ const Editor = {
     if (op.props) { const p = this.data.pages.find(x => x.id === op.pid); if (p) Object.assign(p, op[st]); this.relayout(); }
     (op.ch || []).forEach(c => { const L = this.Lof(c.pid); if (!L) return; L.p.strokes = c[st].s; if (L.p.objs !== c[st].o) { L.p.objs = c[st].o; this.syncObjs(L); } });
   },
-  doUndo() { this.finishText(); const op = this.undo.pop(); if (!op) return; if (this._snack && this._snack._op === op) this.dropSnack(true); if (op.scr && now() - op.scr < 9000) { op.scr = 0; this.scratchLearn(.34); } this.clearSel(); this.applyOp(op, 'b'); this.redo.push(op); this.updUndo(); this.markDirty(); this.render(); Pages.refresh(); },
-  doRedo() { this.finishText(); const op = this.redo.pop(); if (!op) return; this.clearSel(); this.applyOp(op, 'a'); this.undo.push(op); this.updUndo(); this.markDirty(); this.render(); Pages.refresh(); },
-  updUndo() { $('#edUndo').disabled = !this.undo.length; $('#edRedo').disabled = !this.redo.length; },
+  doUndo() { if (this.readMode) return; this.finishText(); const op = this.undo.pop(); if (!op) return; if (this._snack && this._snack._op === op) this.dropSnack(true); if (op.scr && now() - op.scr < 9000) { op.scr = 0; this.scratchLearn(.34); } this.clearSel(); this.applyOp(op, 'b'); this.redo.push(op); this.updUndo(); this.markDirty(); this.render(); Pages.refresh(); },
+  doRedo() { if (this.readMode) return; this.finishText(); const op = this.redo.pop(); if (!op) return; this.clearSel(); this.applyOp(op, 'a'); this.undo.push(op); this.updUndo(); this.markDirty(); this.render(); Pages.refresh(); },
+  updUndo() { $('#edUndo').disabled = this.readMode || !this.undo.length; $('#edRedo').disabled = this.readMode || !this.redo.length; },
   relayout() { this.layout(); this.buildObjs(); this.clampView(); this.applyView(); this.render(); },
   /* ---------------- input routing ---------------- */
   fingerDraws() { const f = Store.settings.fingerDraw; return f === 'on' || (f === 'auto' && !this.penSeen); },
@@ -7095,6 +7269,7 @@ const Editor = {
     if (ar && e.altKey && e.key.startsWith('Arrow')) { e.preventDefault(); const d = (e.shiftKey ? 10 : 1) * R_MM; ar.x += e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0; ar.y += e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0; Rulers.pose(ar); Rulers.layoutTools(); Rulers.save(); return; }
     if (e.key === 'Escape') { e.preventDefault(); this.escape(); return; }
     if (e.code === 'Space') { this.spaceDown = true; e.preventDefault(); return; }
+    if ((e.key === '[' || e.key === ']') && SIZE_PT[this.tool]) { e.preventDefault(); this.setPt(this.tool, this.ptOf(this.tool) + (e.key === '[' ? -.1 : .1) * (e.shiftKey ? 10 : 1)); return; }
     const map = { v: 'select', p: 'pen', b: 'pencil', h: 'hl', e: 'eraser', l: 'lasso', s: 'shape', t: 'text', n: 'note', x: 'laser' };
     if (map[k]) return this.setTool(map[k]);
     if (k === 'r') return Rulers.menu($('[data-tool="ruler"]'));
@@ -7110,7 +7285,7 @@ const Editor = {
     if (e.key === 'PageUp' || e.key === 'ArrowLeft') { e.preventDefault(); this.stepPage(-1); }
   },
   async onPaste(e) {
-    if (!this.doc || $('#editorView').classList.contains('hidden') || Study.ov) return;
+    if (!this.doc || $('#editorView').classList.contains('hidden') || Study.ov || this.readMode) return;
     const ae = document.activeElement; if (ae && (ae.isContentEditable || /INPUT|TEXTAREA/.test(ae.tagName))) return;
     const items = Array.from(e.clipboardData ? e.clipboardData.items : []);
     const img = items.find(i => i.type.startsWith('image/'));
@@ -7396,6 +7571,7 @@ const Sel = {
     const bar = h('div', { class: 'selbar' }), B = (ic, t, f, cls) => { const b = h('button', { class: 'ibtn ' + (cls || ''), title: t, html: icon(ic) }); b.onclick = e => { e.stopPropagation(); f(b); }; bar.append(b); return b; };
     B('trash', 'ลบ', () => this.remove()); B('copy', 'ทำสำเนา', () => this.duplicate()); B('pages', 'คัดลอก (วางได้ทุกหน้า/สมุด)', () => { this.copy(); toast('คัดลอกแล้ว — วางได้จากเมนู ⋯ > วาง'); });
     if (S.length) B('palette', 'เปลี่ยนสีเส้น', b => ColorPop.open(b, S[0].c, c => this.recolor(c)));
+    if (S.length) B('penW', 'ขนาดเส้น (pt)', b => { let v = clamp(r1(S[0].w / PT), .1, 40); popover(b, h('div', { class: 'tpan', style: { width: 'auto' } }, h('div', { class: 'tp-sz', style: { gap: '14px' } }, h('span', {}, 'ขนาดเส้น'), Editor.stepper(() => v, n => { v = clamp(r1(n), .1, 40); this.rewidth(v); }, { min: .1, max: 40 })))); });
     B('rotate', 'หมุน 90°', () => this.applyM(this.rotM(Math.PI / 2)));
     if (O.length) { B('front', 'นำมาไว้หน้าสุด', () => this.order(1)); B('backward', 'ส่งไปหลังสุด', () => this.order(-1)); B(O.some(o => o.lock) ? 'unlock' : 'lock', O.some(o => o.lock) ? 'ปลดล็อก' : 'ล็อกตำแหน่ง', () => this.lock()); }
     if (O.length === 1 && (O[0].type === 'img' || O[0].type === 'sticker')) B('flip', 'พลิกซ้าย-ขวา', () => this.patchObjs(o => ({ flip: !o.flip })));
@@ -7438,6 +7614,7 @@ const Sel = {
     const L = Editor.curL(), S = this.clip.S.map(deStroke).map(buildStroke), O = this.clip.O, b = this.bbox(S, O);
     const [cx, cy] = Editor.toWorld(Editor.W / 2, Editor.H / 2); this.cloneTo(L, S, O, cx - L.x - (b[0] + b[2]) / 2, cy - L.y - (b[1] + b[3]) / 2);
   },
+  rewidth(pt) { const { L, S } = this.items(), ms = new Map(S.map(s => [s.id, buildStroke(Object.assign({}, s, { w: pt * PT, _p: null, bb: null }))])); Editor.commit(L, { s: L.p.strokes.map(x => ms.get(x.id) || x) }); Editor.render(); },
   recolor(c) { const { L, S } = this.items(), ms = new Map(S.map(s => [s.id, buildStroke(Object.assign({}, s, { c, fill: s.fill ? c : s.fill, _p: null }))])); Editor.commit(L, { s: L.p.strokes.map(x => ms.get(x.id) || x) }); Editor.render(); },
   order(dir) { const { L } = this.items(), sel = Editor.sel, inS = L.p.objs.filter(o => sel.o.has(o.id)), rest = L.p.objs.filter(o => !sel.o.has(o.id)); Editor.commit(L, { o: dir > 0 ? rest.concat(inS) : inS.concat(rest) }); },
   lock() { const { O } = this.items(), lk = !O.some(o => o.lock); this.patchObjs(() => ({ lock: lk })); toast(lk ? 'ล็อกตำแหน่งแล้ว (ปลดล็อกได้ด้วยบ่วงเลือก)' : 'ปลดล็อกแล้ว'); },
@@ -8015,13 +8192,16 @@ Object.assign(Editor, {
     const box = $('#edTools'); box.innerHTML = '';
     TOOL_DEFS.forEach(d => {
       if (d === 'sep') return box.append(h('div', { class: 'sep' }));
-      const [id, ic, title] = d, b = h('button', { class: 'ibtn tool-btn', 'data-tool': id, title, html: icon(ic) });
-      if (['pen', 'pencil', 'hl', 'shape'].includes(id)) b.append(h('span', { class: 'tdot' }));
+      const [id, ic, title] = d, b = h('button', { class: 'ibtn tool-btn', 'data-tool': id, title, html: TOOL_ART[id] ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${TOOL_ART[id]}</svg>` : icon(ic) }); b.setAttribute('aria-label', title);
+      if (id === 'shape') b.append(h('span', { class: 'tdot' }));
       b.onclick = () => {
         if (id === 'ruler') return Rulers.menu(b);
         if (id === 'sticker') return StickerPicker.open();
         if (id === 'image') return this.insertImagePick();
-        if (this.tool === id) { $('#subbar').classList.toggle('hidden'); this.positionSubbar(); return; }
+        if (this.tool === id) {                                              // แตะซ้ำ = เปิดแผงตั้งค่า (แถบลอย: ซ่อน/แสดงตัวเลือก)
+          if (ToolDock.st.mode === 'top') return this.toolPanel(b, id);
+          $('#subbar').classList.toggle('hidden'); this.positionSubbar(); return;
+        }
         this.setTool(id);
       };
       box.append(b);
@@ -8029,7 +8209,7 @@ Object.assign(Editor, {
     this.paintTools();
   },
   paintTools() {
-    $$('#edTools .tool-btn').forEach(b => { b.classList.toggle('on', b.dataset.tool === this.tool); const dot = $('.tdot', b); if (dot) dot.style.background = this.T[b.dataset.tool].c; });
+    $$('#edTools .tool-btn').forEach(b => { b.classList.toggle('on', b.dataset.tool === this.tool); b.setAttribute('aria-pressed', String(b.dataset.tool === this.tool)); const dot = $('.tdot', b); if (dot) dot.style.background = this.T[b.dataset.tool].c; else if (TOOL_ART[b.dataset.tool]) b.style.setProperty('--ink-c', this.T[b.dataset.tool].c); });
     this.applyCursor();
     /* แถบเครื่องมือเลื่อนได้บนจอแคบ — เลื่อนให้เห็นเครื่องมือที่เลือกอยู่เสมอ */
     const box = $('#edTools'), on = $('#edTools .tool-btn.on');
@@ -8037,6 +8217,7 @@ Object.assign(Editor, {
     else if (on && box.scrollWidth > box.clientWidth + 2) { const l = on.offsetLeft - box.offsetLeft, r = l + on.offsetWidth; if (l < box.scrollLeft || r > box.scrollLeft + box.clientWidth) box.scrollTo({ left: l - box.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' }); }
   },
   setTool(t, keepAuto) {
+    if (this.readMode && t !== 'hand') { this._readBack = t; return this.setRead(false); }      // เลือกเครื่องมือเขียน = ออกจากโหมดอ่าน
     if (t !== 'text') this.finishText();
     if (DRAW_TOOLS.has(t) && t !== 'lasso') this.clearSel();
     if (['pen', 'pencil', 'hl'].includes(t)) this.penTool = t;
@@ -8055,13 +8236,13 @@ Object.assign(Editor, {
     const hint = s => sb.append(h('span', { class: 'small muted', style: { padding: '0 6px', whiteSpace: 'nowrap' } }, s));
     const colors = (list, key) => {
       list.forEach((c, i) => {
-        const s = h('div', { class: 'csw' + (T.c === c ? ' on' : ''), style: { background: c }, title: c + ' — กดค้าง/คลิกขวาเพื่อแก้สี' });
+        const s = h('div', { class: 'csw' + (T.c === c ? ' on' : ''), style: { background: c }, title: c + ' — แตะซ้ำหรือกดค้างเพื่อแก้สี' });
         const edit = () => { clearTimeout(lp); lp = 'x'; ColorPop.open(s, c, v => { T.c = v; this.saveTools(); this.paintTools(); }, { onSave: v => { const nv = normHex(v); if (!nv) return; const arr = (Store.settings[key] || list).slice(); arr[i] = nv; Store.saveSettings({ [key]: arr }); T.c = nv; this.saveTools(); this.renderSubbar(); this.paintTools(); } }); };
         let lp = null, x0 = 0, y0 = 0; const drop = () => { if (lp !== 'x') { clearTimeout(lp); lp = null; } };
         s.onpointerdown = e => { if (e.button) return; clearTimeout(lp); x0 = e.clientX; y0 = e.clientY; lp = setTimeout(edit, 520); };
         s.onpointermove = e => { if (lp && lp !== 'x' && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) drop(); };      // ปัดเลื่อนแถบสี ≠ กดค้าง
         s.onpointercancel = s.onpointerleave = drop;
-        s.onpointerup = () => { if (lp && lp !== 'x') { drop(); T.c = c; this.saveTools(); this.paintTools(); $$('.csw', sb).forEach(x => x.classList.toggle('on', x === s)); } };
+        s.onpointerup = () => { if (lp && lp !== 'x') { drop(); if (T.c === c) return edit(); T.c = c; this.saveTools(); this.paintTools(); $$('.csw', sb).forEach(x => x.classList.toggle('on', x === s)); } };
         s.oncontextmenu = e => { e.preventDefault(); if (lp !== 'x' || !$('.pop')) edit(); };
         sb.append(s);
       });
@@ -8069,22 +8250,19 @@ Object.assign(Editor, {
       plus.onclick = () => ColorPop.open(plus, T.c, v => { T.c = v; this.saveTools(); this.paintTools(); $$('.csw', sb).forEach(x => x.classList.remove('on')); });
       sb.append(plus);
     };
-    const sizes = (list, min, max, step) => {
-      list.forEach(v => { const d = Math.min(22, Math.max(3, t === 'eraser' ? v / 3.4 : t === 'hl' ? v / 1.6 : v * 2.2)); const b = h('button', { class: 'size-dot' + (Math.abs(T.w - v) < 0.01 ? ' on' : ''), title: v + ' px', html: `<i style="width:${d}px;height:${d}px;${t === 'hl' ? 'border-radius:3px;opacity:.6' : ''}"></i>` }); b.onclick = () => { T.w = v; this.saveTools(); this.renderSubbar(); }; sb.append(b); });
-      const r = h('input', { type: 'range', min, max, step, value: T.w, style: { width: '84px' }, title: 'ปรับขนาดละเอียด' }); r.oninput = () => { T.w = +r.value; this.saveTools(); $$('.size-dot', sb).forEach(x => x.classList.remove('on')); }; sb.append(r);
-    };
+    const inline = ToolDock.st.mode === 'top', again = b => this.toolPanel(b, t);
+    const sizes = () => sb.append(this.slots(t, again), this.toolStepper(t));                 // 3 ขนาดประจำ + ปรับทีละ 0.1 pt
+    const chip = (html, tt) => { const b = h('button', { class: 'pen-type tch', type: 'button', title: tt, 'aria-haspopup': 'dialog', html: html + icon('chevD', 'sm') }); b.onclick = () => this.toolPanel(b, t); sb.append(b); };
     switch (t) {
-      case 'pen': PEN_TYPES.forEach(([id, n]) => sb.append(h('button', { class: 'pen-type' + (T.type === id ? ' on' : ''), onclick: () => { T.type = id; this.saveTools(); this.renderSubbar(); } }, n))); sep(); colors(st.penColors, 'penColors'); sep(); sizes(SIZES.pen, 0.5, 14, 0.1); sep(); sb.append(this.gestureBtn()); break;
-      case 'pencil': colors(st.pencilColors || ['#3d3d3d', '#6b4f3a', '#1f2a44', '#c0392b', '#2e7d32', '#1565c0', '#8e44ad', '#7f8c8d'], 'pencilColors'); sep(); sizes(SIZES.pencil, 0.5, 10, 0.1); hint('เอียงดินสอเพื่อแรเงา'); sep(); sb.append(this.gestureBtn()); break;
-      case 'hl': colors(st.hlColors, 'hlColors'); sep(); sizes(SIZES.hl, 4, 44, 1); sep(); sb.append(h('button', { class: 'pen-type' + (T.straight ? ' on' : ''), onclick: () => { T.straight = !T.straight; this.saveTools(); this.renderSubbar(); } }, '➖ เส้นตรงอัตโนมัติ')); break;
-      case 'eraser': { const seg = h('div', { class: 'seg' }); [['stroke', 'ลบทั้งเส้น'], ['pixel', 'ลบเฉพาะที่ลาก']].forEach(([m, n]) => seg.append(h('button', { class: T.mode === m ? 'on' : '', onclick: () => { T.mode = m; this.saveTools(); this.renderSubbar(); } }, n))); sb.append(seg); sep(); sizes(SIZES.eraser, 4, 120, 1); sep();
+      case 'pen': chip(`<span>${esc((PEN_TYPES.find(p => p[0] === T.type) || PEN_TYPES[0])[1])}</span>`, 'ชนิดปากกา • ขนาด • ท่าทาง'); sizes(); sep(); colors(st.penColors, 'penColors'); break;
+      case 'pencil': chip('<span>ดินสอ</span>', 'ขนาด • ท่าทาง'); sizes(); sep(); colors(st.pencilColors || ['#3d3d3d', '#6b4f3a', '#1f2a44', '#c0392b', '#2e7d32', '#1565c0', '#8e44ad', '#7f8c8d'], 'pencilColors'); break;
+      case 'hl': chip('<span>ไฮไลท์</span>', 'ขนาด • เส้นตรงอัตโนมัติ'); sizes(); sep(); colors(st.hlColors, 'hlColors'); sep(); sb.append(h('button', { class: 'pen-type' + (T.straight ? ' on' : ''), type: 'button', 'aria-pressed': String(!!T.straight), onclick: () => { T.straight = !T.straight; this.saveTools(); this.renderSubbar(); } }, 'เส้นตรงอัตโนมัติ')); break;
+      case 'eraser': { const seg = h('div', { class: 'seg' }); [['stroke', 'ลบทั้งเส้น'], ['pixel', 'ลบเฉพาะที่ลาก']].forEach(([m, n]) => seg.append(h('button', { class: T.mode === m ? 'on' : '', onclick: () => { T.mode = m; this.saveTools(); this.renderSubbar(); } }, n))); sb.append(seg); sep(); sizes(); sep();
         [['hlOnly', 'เฉพาะไฮไลต์', 'ลบเฉพาะปากกาไฮไลต์ ลายมือไม่หาย'], ['back', 'ลบเสร็จกลับไปปากกา', 'ยกยางลบแล้วสลับกลับไปปากกาเดิมให้เอง']].forEach(([k, n, tt]) => sb.append(h('button', { class: 'pen-type' + (T[k] ? ' on' : ''), title: tt, 'aria-pressed': String(!!T[k]), onclick: () => { T[k] = !T[k]; this.saveTools(); this.renderSubbar(); } }, n))); sep(); sb.append(h('button', { class: 'btn sm danger', onclick: () => this.clearPage() }, 'ล้างหน้านี้')); break; }
       case 'shape': {
         const cur = SHAPES.find(s => s[0] === T.k) || SHAPES[3];
-        const pick = h('button', { class: 'pen-type on', html: `<svg class="i sm" viewBox="0 0 24 24">${cur[2]}</svg>${cur[1]} ▾` });
-        pick.onclick = () => { const g = h('div', { class: 'shape-grid', style: { width: '300px' } }); SHAPES.forEach(([k, n, p]) => g.append(h('button', { class: T.k === k ? 'on' : '', title: n, html: `<svg class="i" viewBox="0 0 24 24">${p}</svg>`, onclick: () => { T.k = k; this.saveTools(); closePop(); this.renderSubbar(); } }))); popover(pick, g); };
-        sb.append(pick); sep(); colors(st.penColors, 'penColors'); sep(); sizes(SIZES.shape, 0.5, 14, 0.1); sep();
-        sb.append(h('button', { class: 'pen-type' + (T.fill ? ' on' : ''), onclick: () => { T.fill = !T.fill; this.saveTools(); this.renderSubbar(); } }, '◼ เติมสี'), h('button', { class: 'pen-type' + (T.dash ? ' on' : ''), onclick: () => { T.dash = !T.dash; this.saveTools(); this.renderSubbar(); } }, '┄ เส้นประ'));
+        chip(`<svg class="i sm" viewBox="0 0 24 24">${cur[2]}</svg><span>${esc(cur[1])}</span>`, 'เลือกรูปทรง • ขนาดเส้น'); sizes(); sep(); colors(st.penColors, 'penColors'); sep();
+        [['fill', 'เติมสี'], ['dash', 'เส้นประ']].forEach(([k, n]) => sb.append(h('button', { class: 'pen-type' + (T[k] ? ' on' : ''), type: 'button', 'aria-pressed': String(!!T[k]), onclick: () => { T[k] = !T[k]; this.saveTools(); this.renderSubbar(); } }, n)));
         break;
       }
       case 'note': {
@@ -8117,11 +8295,10 @@ Object.assign(Editor, {
       case 'laser': hint('ชี้ตำแหน่งระหว่างพรีเซนต์ เส้นจะจางหายเอง'); break;
       case 'hand': hint('ลากเพื่อเลื่อน • จีบนิ้วเพื่อซูม • แตะเทปเพื่อเปิดคำตอบ'); break;
     }
-    if (t === 'eraser') sb.querySelectorAll('.size-dot i').forEach(i => { i.style.background = 'transparent'; i.style.border = '1.5px solid var(--text)'; });
+    if (inline) sb.scrollLeft = 0;
     this.positionSubbar();
   },
-  /* ท่าทางปากกา (วาดค้าง • ขีดฆ่า • วงเลือก) — รวมไว้ที่เดียวข้างปากกา */
-  gestureBtn() { const b = h('button', { class: 'pen-type gs-btn', type: 'button', title: 'ท่าทางปากกา: วาดค้าง • ขีดฆ่าเพื่อลบ • วงเพื่อเลือก', html: icon('hand', 'sm') + '<span>ท่าทาง</span>' }); b.onclick = () => popover(b, this.gesturePanel()); return b; },
+  /* ท่าทางปากกา (วาดค้าง • ขีดฆ่า • วงเลือก) — เปิดจากแผงตั้งค่าปากกา */
   gesturePanel(inSettings) {
     const box = h('div', { class: 'gs-panel' + (inSettings ? ' in-set' : '') }), draw = () => {
       box.innerHTML = ''; const st = Store.settings, m = this.scratchMode();
@@ -8255,7 +8432,7 @@ Object.assign(Editor, {
   stepPage(dir) { if (this.isWB) return; if (this.spreads) return this.flipTo(this.bookSp + dir); const c = this.curL(); if (c) this.goPage(c.i + dir * (this.cols || 1)); },
   bookHome() {
     /* พอดีจอ เว้นที่ให้ปุ่มพลิกหน้าด้านข้าง และแถบย่อยของเครื่องมือด้านบน */
-    const S = this.spreads[this.bookSp], wide = this.W > 700, mx = wide ? 72 : 10, sb = $('#subbar'), top = sb && !sb.classList.contains('hidden') && !sb.classList.contains('sb-free') && !$('#editorView').classList.contains('focus-mode') ? 62 : (wide ? 28 : 14), bot = wide ? 30 : 16;
+    const S = this.spreads[this.bookSp], wide = this.W > 700, mx = wide ? 72 : 10, top = wide ? 28 : 14, bot = wide ? 30 : 16;
     const z = clamp(Math.min((this.W - mx * 2) / (S.half * 2), (this.H - top - bot) / S.h), this.zMin(), 4);
     return { z, x: this.W / 2, y: top + (this.H - top - bot - S.h * z) / 2 };
   },
@@ -8383,6 +8560,148 @@ Object.assign(Editor, {
 });
 
 /* =====================================================================
+   2.27 — ขนาดเส้นเป็น pt ละเอียด 0.1 • แผงตั้งค่าเครื่องมือ • โหมดอ่านอย่างเดียว
+   หน้ากระดาษกว้าง 794 หน่วย = A4 210 มม. → 1 pt = 4/3 หน่วย (เส้น 1 pt พิมพ์ออกมาหนา 1 pt จริง)
+   ===================================================================== */
+const PT = 4 / 3, r1 = v => Math.round(v * 10) / 10;
+const SIZE_PT = {
+  pen: { min: 0.1, max: 15, def: [0.9, 1.7, 2.7] }, pencil: { min: 0.1, max: 10, def: [0.9, 1.7, 2.6] }, hl: { min: 1, max: 40, def: [7.5, 13.5, 21] },
+  eraser: { min: 1, max: 100, def: [7.5, 16.5, 33] }, shape: { min: 0.1, max: 15, def: [1.1, 1.9, 3.4] }
+};
+const TOOL_ART = {
+  pen: '<path d="M14.7 4.7a2.2 2.2 0 0 1 3.1 0l1.5 1.5a2.2 2.2 0 0 1 0 3.1L9.6 19 4 20l1-5.6z"/><path d="M12.6 6.8l4.6 4.6"/><path class="ink" d="M3.6 20.4l.9-4.6 3.7 3.7z"/>',
+  pencil: '<path d="M16.4 3.7l3.9 3.9L9 18.9l-5 1.1 1.1-5z"/><path d="M14 6.1L17.9 10M6.9 13.2l3.9 3.9"/><path class="ink" d="M3.6 20.4l.8-3.7 2.9 2.9z"/>',
+  hl: '<path d="M9.2 10.8l6.6-6.6a1.6 1.6 0 0 1 2.3 0l2.7 2.7a1.6 1.6 0 0 1 0 2.3l-6.6 6.6z"/><path d="M9.2 10.8l-2 3.6 3.4 3.4 3.6-2"/><path class="ink" d="M7 14.9l-3.9 4.6h5l2-2z"/><path class="ink-l" d="M12.5 20.6h8"/>'
+};
+Object.assign(Editor, {
+  /* ค่าที่บันทึกไว้จากรุ่นก่อน (px) → ปัดเป็น pt ทศนิยม 1 ตำแหน่ง + 3 ช่องขนาดที่ปรับเองได้ */
+  normSizes() {
+    for (const k in SIZE_PT) {
+      const T = this.T[k], S = SIZE_PT[k]; if (!T) continue;
+      const ok = v => typeof v === 'number' && Number.isFinite(v), fix = v => clamp(r1(v), S.min, S.max), cur = fix(ok(T.w) ? T.w / PT : S.def[1]);
+      if (!Array.isArray(T.ws) || T.ws.length !== 3 || !T.ws.every(ok)) {
+        T.ws = S.def.slice(); let i = 0; T.ws.forEach((v, j) => { if (Math.abs(v - cur) < Math.abs(T.ws[i] - cur)) i = j; }); T.ws[i] = cur; T.wi = i;
+      }
+      T.ws = T.ws.map(fix); T.wi = clamp(T.wi | 0, 0, 2); T.w = T.ws[T.wi] * PT;
+    }
+  },
+  ptOf(k) { return this.T[k].ws[this.T[k].wi]; },
+  setPt(k, v) {
+    const T = this.T[k], S = SIZE_PT[k]; if (!T || !S || !Number.isFinite(v)) return;
+    T.ws[T.wi] = clamp(r1(v), S.min, S.max); T.w = T.ws[T.wi] * PT; this.saveTools(); this.paintSizes();
+  },
+  pickSlot(k, i) { const T = this.T[k]; T.wi = i; T.w = T.ws[i] * PT; this.saveTools(); this.paintSizes(); },
+  /* ทุกตัวควบคุมขนาดที่เปิดอยู่ (แถบ + แผง) แสดงค่าเดียวกันเสมอ */
+  paintSizes() { $$('.szc').forEach(x => x._paint && x._paint()); },
+  /* เส้นตัวอย่างในปุ่มขนาด: หนาตามจริง (ย่อเมื่อใหญ่เกินปุ่ม) */
+  sizeArt(k, pt) {
+    if (k === 'eraser') return `<i class="wp-o" style="width:${clamp(pt * .62, 5, 24)}px;height:${clamp(pt * .62, 5, 24)}px"></i>`;
+    return `<i class="wp-l${k === 'hl' ? ' hl' : ''}" style="height:${k === 'hl' ? clamp(pt * .62, 3, 20) : clamp(pt * 1.25, .8, 14)}px"></i>`;
+  },
+  slots(k, onAgain) {
+    const box = h('div', { class: 'wps szc', role: 'radiogroup', 'aria-label': 'ขนาดเส้น 3 แบบ' });
+    [0, 1, 2].forEach(i => box.append(h('button', { class: 'wp', type: 'button', role: 'radio', onclick: e => { if (this.T[k].wi === i && onAgain) return onAgain(e.currentTarget); this.pickSlot(k, i); } })));
+    box._paint = () => { const T = this.T[k]; [...box.children].forEach((b, i) => { const on = T.wi === i; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.innerHTML = this.sizeArt(k, T.ws[i]); b.title = b.ariaLabel = T.ws[i].toFixed(1) + ' pt' + (on && onAgain ? ' — แตะอีกครั้งเพื่อปรับ' : ''); }); };
+    box._paint(); return box;
+  },
+  /* − [1.7] pt + : แตะ = 0.1 • กดค้าง = เลื่อนเร็วขึ้น • พิมพ์ตัวเลขเองได้ • ลูกศรขึ้น/ลง (Shift = 1) */
+  stepper(get, set, S) {
+    const inp = h('input', { class: 'pt-in', type: 'text', inputmode: 'decimal', maxlength: '5', autocomplete: 'off', 'aria-label': `ขนาด ${S.min}–${S.max} pt` });
+    const box = h('div', { class: 'pts szc', title: `ขนาดเป็น pt ละเอียด 0.1 (${S.min}–${S.max})` }), paint = () => { if (document.activeElement !== inp) inp.value = get().toFixed(1); };
+    const bump = d => { set(r1(get() + d)); inp.value = get().toFixed(1); };
+    const btn = (d, t, ic) => {
+      const b = h('button', { class: 'pt-b', type: 'button', title: t, 'aria-label': t, html: icon(ic, 'sm') }); let tm = 0, held = false;
+      const stop = () => { clearTimeout(tm); tm = 0; };
+      b.onpointerdown = e => { if (e.button) return; held = false; let n = 0; const go = () => { held = true; n++; bump(d * (n > 22 ? 5 : 1)); tm = setTimeout(go, n > 8 ? 45 : 95); }; stop(); tm = setTimeout(go, 380); };
+      b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
+      b.onclick = e => { stop(); if (held) { held = false; return; } bump(d * (e.shiftKey ? 10 : 1)); };
+      return b;
+    };
+    const commit = () => { const v = parseFloat(String(inp.value).replace(',', '.')); if (Number.isFinite(v)) set(v); inp.value = get().toFixed(1); };
+    inp.onfocus = inp.onclick = () => inp.select(); inp.onblur = commit;            // แตะแล้วพิมพ์ทับได้เลย
+    inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') { if (e.key === 'Escape') inp.value = get().toFixed(1); inp.blur(); this.stage.focus({ preventScroll: true }); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); commit(); bump((e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 1 : 0.1)); } };
+    box.append(btn(-0.1, 'เล็กลง 0.1 pt', 'minus'), h('label', { class: 'pt-v' }, inp, h('span', {}, 'pt')), btn(0.1, 'ใหญ่ขึ้น 0.1 pt', 'plus'));
+    box._paint = paint; paint(); return box;
+  },
+  toolStepper(k) { return this.stepper(() => this.ptOf(k), v => this.setPt(k, v), SIZE_PT[k]); },
+  /* แถบเลื่อน: ช่วงเส้นเล็กละเอียดกว่าช่วงเส้นใหญ่ */
+  sizeSlider(k) {
+    const S = SIZE_PT[k], rg = h('input', { type: 'range', class: 'pt-r szc', min: 0, max: 1000, step: 1, 'aria-label': 'ปรับขนาด (pt)' }), P = 2;
+    rg.oninput = () => this.setPt(k, S.min + (S.max - S.min) * Math.pow(rg.value / 1000, P));
+    rg._paint = () => { const v = Math.pow((this.ptOf(k) - S.min) / (S.max - S.min), 1 / P); if (document.activeElement !== rg || Math.abs(v * 1000 - rg.value) > 60) rg.value = Math.round(v * 1000); rg.style.setProperty('--p', v * 100 + '%'); rg.setAttribute('aria-valuetext', this.ptOf(k).toFixed(1) + ' pt'); };
+    rg._paint(); return rg;
+  },
+  /* เส้นตัวอย่างจริงด้วยเอนจินเดียวกับบนหน้ากระดาษ */
+  inkSample(k, W, H, type, w) {
+    const T = this.T[k], d = Math.min(3, window.devicePixelRatio || 1), c = h('canvas', { class: 'ink-s' }), x = c.getContext('2d'); c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; x.scale(d, d);
+    const pts = [], n = 44, m = Math.min(W * .16, 8 + w / 2), a = Math.max(0, Math.min(H * .26, (H - w * 1.6) / 2));
+    for (let i = 0; i < n; i++) { const t = i / (n - 1); pts.push(m + (W - m * 2) * t, H / 2 + (k === 'hl' ? 0 : Math.sin(t * Math.PI * 2) * a), .28 + .5 * Math.sin(Math.PI * t)); }
+    try { drawStroke(x, buildStroke({ id: 'smp', t: k, pen: k === 'pen' ? type || T.type : undefined, c: T.c, w, pts })); } catch (e) {}
+    return c;
+  },
+  /* แผงตั้งค่าเครื่องมือ — แตะเครื่องมือที่ใช้อยู่ซ้ำ หรือแตะขนาดเดิมซ้ำ */
+  toolPanel(anchor, k = this.tool) {
+    if (!SIZE_PT[k]) return; const T = this.T[k], box = h('div', { class: 'tpan' });
+    const sw = (l, d, on, fn) => { const b = h('button', { class: 'switch' + (on() ? ' on' : ''), type: 'button', role: 'switch', 'aria-checked': String(!!on()), 'aria-label': l }); b.onclick = () => { fn(!on()); b.classList.toggle('on', !!on()); b.setAttribute('aria-checked', String(!!on())); }; return h('div', { class: 'tp-sw' }, h('div', {}, h('b', {}, l), d ? h('span', {}, d) : ''), b); };
+    const tset = (key, v) => { T[key] = v; this.saveTools(); this.renderSubbar(); };
+    const head = h('div', { class: 'tp-h' }, h('b', {}, { pen: 'ปากกา', pencil: 'ดินสอ', hl: 'ไฮไลท์', eraser: 'ยางลบ', shape: 'รูปทรง' }[k])), draw = () => {
+      box.innerHTML = ''; box.append(head);
+      if (k === 'pen') { const g = h('div', { class: 'tp-types', role: 'radiogroup', 'aria-label': 'ชนิดปากกา' }); PEN_TYPES.forEach(([id, n]) => { const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(T.type === id), class: T.type === id ? 'on' : '', onclick: () => { tset('type', id); draw(); } }, this.inkSample('pen', 62, 26, id, 3), h('span', {}, n.replace(/\s*✨/, ''))); g.append(b); }); box.append(g); }
+      if (k === 'eraser') { const seg = h('div', { class: 'seg tp-seg' }); [['stroke', 'ลบทั้งเส้น'], ['pixel', 'ลบเฉพาะที่ลาก']].forEach(([m, n]) => seg.append(h('button', { type: 'button', class: T.mode === m ? 'on' : '', onclick: () => { tset('mode', m); draw(); } }, n))); box.append(seg); }
+      if (k === 'shape') { const g = h('div', { class: 'shape-grid' }); SHAPES.forEach(([id, n, p]) => g.append(h('button', { type: 'button', class: T.k === id ? 'on' : '', title: n, html: `<svg class="i" viewBox="0 0 24 24">${p}</svg>`, onclick: () => { tset('k', id); draw(); } }))); box.append(g); }
+      const pv = h('div', { class: 'tp-pv szc' + (k === 'eraser' ? ' er' : '') }); pv._paint = () => { pv.innerHTML = ''; const w = T.w * this.view.z; pv.append(k === 'eraser' ? h('i', { style: { width: Math.min(70, w) + 'px', height: Math.min(70, w) + 'px' } }) : this.inkSample(k === 'shape' ? 'shape' : k, 268, 72, null, Math.min(60, w))); }; pv._paint();
+      box.append(pv, h('div', { class: 'tp-sz' }, h('span', {}, 'ขนาด'), this.toolStepper(k)), this.sizeSlider(k), this.slots(k), h('div', { class: 'tp-note' }, 'เลือกช่องแล้วปรับ — ระบบจำขนาดของแต่ละช่องไว้'));
+      if (k === 'hl') box.append(sw('เส้นตรงอัตโนมัติ', '', () => T.straight, v => tset('straight', v)));
+      if (k === 'eraser') box.append(sw('เฉพาะไฮไลต์', 'ลายมือไม่หาย', () => T.hlOnly, v => tset('hlOnly', v)), sw('ลบเสร็จกลับไปปากกา', '', () => T.back, v => tset('back', v)), h('button', { class: 'btn sm danger', type: 'button', onclick: () => { closePop(); this.clearPage(); } }, 'ล้างหน้านี้'));
+      if (k === 'shape') box.append(sw('เติมสี', '', () => T.fill, v => tset('fill', v)), sw('เส้นประ', '', () => T.dash, v => tset('dash', v)));
+      if (k === 'pen' || k === 'pencil') box.append(h('button', { class: 'tp-link', type: 'button', html: icon('hand', 'sm') + '<span>ท่าทางปากกา</span><small>วาดค้าง • ขีดฆ่า</small>' + icon('chevR', 'sm'), onclick: () => popover(anchor, this.gesturePanel()) }));
+    };
+    draw(); popover(anchor, box, { center: true, cls: 'pop-tool' });
+  },
+  /* ---------- โหมดอ่านอย่างเดียว: ซ่อนเครื่องมือ เลื่อนอ่านได้ ไม่เผลอเขียน ---------- */
+  setRead(on) {
+    const ev = $('#editorView'); if (on == null) on = !this.readMode; if (on === !!this.readMode) return;
+    this.finishText(); this.clearSel(); closePop();
+    if (on) this._readBack = this.tool === 'hand' ? 'pen' : this.tool;
+    this.readMode = on; ev.classList.toggle('read-mode', on);
+    const b = $('#edRead'); b.innerHTML = icon(on ? 'edit' : 'eye') + (on ? '<span>แก้ไข</span>' : ''); b.classList.toggle('on', on); b.title = on ? 'กลับไปแก้ไข' : 'อ่านอย่างเดียว'; b.setAttribute('aria-pressed', String(on));
+    this.setTool(on ? 'hand' : this._readBack || 'pen'); this.updUndo(); ToolDock.place();
+    toast(on ? 'โหมดอ่านอย่างเดียว — เลื่อนอ่านได้ ไม่เผลอเขียน' : 'กลับมาแก้ไขได้แล้ว', 'ok', 1800);
+  },
+  /* ปุ่ม + ในแถบบน */
+  addMenu(anchor) {
+    const L = this.curL(), i = L ? L.i : 0, wb = this.isWB;
+    menu(anchor, [
+      !wb && { head: 'เพิ่มหน้า' },
+      !wb && { icon: 'plus', label: 'ต่อจากหน้านี้', run: () => Pages.add(i) },
+      !wb && { icon: 'arrowUp', label: 'ก่อนหน้านี้', run: () => Pages.add(i, i) },
+      !wb && { icon: 'pages', label: 'หน้าสุดท้าย', run: () => Pages.add(this.L.length - 1) },
+      !wb && { icon: 'copy', label: 'ทำสำเนาหน้านี้', run: () => { Pages.dup(i); this.goPage(i + 1); } },
+      { head: 'แทรก' },
+      { icon: 'image', label: 'รูปภาพ', run: () => this.insertImagePick() },
+      { icon: 'file', label: 'เอกสาร PDF / Word / Excel', run: () => Importer.pick(this.doc.id) },
+      { icon: 'sticker', label: 'สติกเกอร์', run: () => StickerPicker.open() }
+    ].filter(Boolean), { alignRight: true });
+  },
+  shareMenu(anchor) {
+    menu(anchor, [
+      { icon: 'download', label: 'ส่งออกเป็น PDF', run: () => Exporter.pdf(this.doc.id) },
+      { icon: 'image', label: this.isWB ? 'ส่งออกเป็นรูป PNG' : 'ส่งออกหน้านี้เป็น PNG', run: () => Exporter.png(this.curL()) },
+      { icon: 'share', label: 'ไฟล์ .lumi', desc: 'ส่งต่อให้เพื่อน / สำรองข้อมูล', run: () => Exporter.lumi([this.doc.id]) }
+    ], { alignRight: true });
+  },
+  async renameDoc() { const n = await promptBox('เปลี่ยนชื่อ', this.doc.name); if (n) { this.doc.name = n; Store.put(this.doc); $('#edTitle').textContent = n; Tabs.render(); } },
+  titleMenu(anchor) {
+    const fav = !!this.doc.fav;
+    menu(anchor, [
+      { icon: 'edit', label: 'เปลี่ยนชื่อ', run: () => this.renameDoc() },
+      { icon: 'star', label: fav ? 'นำออกจากรายการโปรด' : 'เพิ่มในรายการโปรด', on: fav, run: () => { this.doc.fav = !fav; Store.put(this.doc); this.paintFav(); toast(this.doc.fav ? 'เพิ่มในรายการโปรด ⭐' : 'นำออกจากรายการโปรด'); } },
+      !this.isWB ? { icon: 'pages', label: 'แบบกระดาษ / สีกระดาษ', run: () => Pages.tplDialog(this.curL().i) } : null
+    ], { center: true });
+  }
+});
+
+/* =====================================================================
    ToolDock — ลากแถบเครื่องมือไปวางตรงไหนก็ได้ • ฝังด้านบน/ซ้าย/ขวา/ล่าง • ลอยอิสระ (แนวนอน/แนวตั้ง) • ล็อกตำแหน่ง
    ===================================================================== */
 const ToolDock = {
@@ -8397,18 +8716,18 @@ const ToolDock = {
   },
   save() { try { localStorage.setItem('lumi.toolDock', JSON.stringify(this.st)); } catch (e) {} },
   vert() { const m = this.st.mode; return m === 'left' || m === 'right' || (m === 'float' && !!this.st.vert); },
-  topMin() { const r = $('.ed-top').getBoundingClientRect(); return Math.max(0, r.bottom) + 6; },
+  topMin() { const r = $('.ed-top').getBoundingClientRect(); return Math.max(0, r.bottom, $('#edBar').getBoundingClientRect().bottom) + 6; },
   apply() {
-    const el = $('#toolDock'), ev = $('#editorView'), head = $('.ed-top'), m = this.st.mode;
+    const el = $('#toolDock'), sb = $('#subbar'), ev = $('#editorView'), bar = $('#edBar'), m = this.st.mode;
     el.className = 'tooldock dock-' + m + (this.vert() ? ' vertical' : '') + (this.st.lock ? ' locked' : '');
-    if (m === 'top') { if (el.parentNode !== head) head.insertBefore(el, $('#edUndo')); }
-    else if (el.parentNode !== ev) ev.append(el);
+    if (m === 'top') { if (el.parentNode !== bar) bar.append(el, sb); }
+    else if (el.parentNode !== ev) ev.append(el, sb);
     if (m !== 'float') el.style.left = el.style.top = '';
     ev.dataset.dock = m;
     const g = $('#tdGrip'); g.innerHTML = this.st.lock ? icon('lock') : '<i></i>';
     g.title = this.st.lock ? 'ล็อกตำแหน่งอยู่ — แตะเพื่อปลดล็อก / เปลี่ยนตำแหน่ง' : 'ลากเพื่อย้ายแถบเครื่องมือ • แตะเพื่อเลือกตำแหน่ง / ฝัง / ล็อก';
     this.place();
-    if (Editor.T) { Editor.paintTools(); Editor.positionSubbar(); }
+    if (Editor.T) { Editor.paintTools(); if (Editor.doc) Editor.renderSubbar(); if (m === 'float') setTimeout(() => { if (Editor.doc) Editor.positionSubbar(); }, 260); }
   },
   place() {
     const el = $('#toolDock'); if (!el || this.st.mode !== 'float') return;
@@ -8432,7 +8751,7 @@ const ToolDock = {
       el.style.left = clamp(m.clientX - R.left - Math.min(ox, w - 12), 4, Math.max(4, R.width - w - 4)) + 'px';
       el.style.top = clamp(m.clientY - R.top - Math.min(oy, hh - 12), 4, Math.max(4, R.height - hh - 4)) + 'px';
       const x = m.clientX - R.left, y = m.clientY - R.top, hb = this.topMin() - R.top;
-      zone = y < hb + 18 ? 'top' : x < 52 ? 'left' : x > R.width - 52 ? 'right' : y > R.height - 64 ? 'bottom' : null;
+      zone = y < hb + 34 ? 'top' : x < 52 ? 'left' : x > R.width - 52 ? 'right' : y > R.height - 64 ? 'bottom' : null;
       for (const k in zones) zones[k].classList.toggle('on', k === zone);
       if (Editor.doc) Editor.positionSubbar();
     };
@@ -8453,7 +8772,7 @@ const ToolDock = {
   menu(anchor) {
     const s = this.st, mark = m => s.mode === m ? '  ✓' : '';
     menu(anchor, [
-      { icon: 'arrowUp', label: 'ฝังด้านบน (ในแถบหัว)' + mark('top'), run: () => this.set('top') },
+      { icon: 'arrowUp', label: 'ฝังด้านบน' + mark('top'), run: () => this.set('top') },
       { icon: 'chevL', label: 'ฝังด้านซ้าย (แนวตั้ง)' + mark('left'), run: () => this.set('left') },
       { icon: 'chevR', label: 'ฝังด้านขวา (แนวตั้ง)' + mark('right'), run: () => this.set('right') },
       { icon: 'chevD', label: 'ฝังด้านล่าง' + mark('bottom'), run: () => this.set('bottom') },
@@ -8596,10 +8915,10 @@ const Pages = {
   show() {
     this.hide(); const E = Editor; if (!E.data) return;
     const p = h('div', { class: 'side-panel' }); this.el = p; $('#edPages').classList.add('on');
-    const head = h('div', { class: 'ph', html: icon('pages') + `<span class="grow">${E.isWB ? 'ไวท์บอร์ด' : 'หน้ากระดาษ'}</span>` });
-    const bmOnly = h('button', { class: 'ibtn sm', title: 'แสดงเฉพาะบุ๊กมาร์ก', html: icon('bookmark', 'sm') }); bmOnly.onclick = () => { this.bm = !this.bm; bmOnly.classList.toggle('on', this.bm); this.refresh(); };
-    const x = h('button', { class: 'ibtn sm', html: icon('x', 'sm'), onclick: () => this.hide() });
-    head.append(bmOnly, x); this.list = h('div', { class: 'pthumbs' });
+    const head = h('div', { class: 'ph' }), seg = E.isWB ? h('b', { class: 'grow' }, 'ไวท์บอร์ด') : h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'แสดงหน้า' });
+    if (!E.isWB) [[false, 'ทุกหน้า'], [true, 'บุ๊กมาร์ก']].forEach(([v, n]) => seg.append(h('button', { type: 'button', role: 'radio', class: !!this.bm === v ? 'on' : '', 'aria-checked': String(!!this.bm === v), onclick: ev => { this.bm = v; [...seg.children].forEach(b => { const on = b === ev.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); this.refresh(); } }, n)));
+    const x = h('button', { class: 'ibtn sm', title: 'ปิด', 'aria-label': 'ปิดแผงหน้ากระดาษ', html: icon('x', 'sm'), onclick: () => this.hide() });
+    head.append(seg, x); this.list = h('div', { class: 'pthumbs' + (E.isWB ? ' solo' : '') });
     const foot = h('div', { class: 'row', style: { padding: '10px', borderTop: '1px solid var(--line)', gap: '6px' } });
     if (!E.isWB) foot.append(h('button', { class: 'btn sm grow', html: icon('plus', 'sm') + 'เพิ่มหน้า', onclick: () => this.add() }), h('button', { class: 'btn sm', html: icon('palette', 'sm') + 'แบบกระดาษ', onclick: () => this.tplDialog('all') }));
     else foot.append(h('button', { class: 'btn sm grow', html: icon('grid', 'sm') + 'พื้นหลัง', onclick: () => this.wbBgDialog() }));
@@ -8614,13 +8933,14 @@ const Pages = {
       if (self.bm && !L.p.bm) return;
       const t = h('div', { class: 'pthumb' + (cur === L ? ' cur' : ''), 'data-i': i });
       const old = Thumbs.get(L.p);
-      t.append(old || h('div', { class: 'ph-c', style: { width: '150px', height: Math.round(150 * L.p.h / L.p.w) + 'px', background: L.p.paper, borderRadius: '4px' } }), h('div', { class: 'pn' }, 'หน้า ' + (i + 1)));
+      t.append(old || h('div', { class: 'ph-c', style: { width: '150px', aspectRatio: L.p.w + '/' + L.p.h, background: L.p.paper, borderRadius: '4px' } }), h('div', { class: 'pn' }, String(i + 1)));
       if (L.p.bm) t.append(h('div', { class: 'bm', html: icon('bookmark') }));
       const more = h('button', { class: 'ibtn sm pmore', html: icon('moreV', 'sm') });
       more.onclick = e => { e.stopPropagation(); self.pageMenu(i, more); };
       t.append(more); t.onclick = () => { E.goPage(i); self.refresh(); };
       self.list.append(t); if (!old) io.observe(t);
     });
+    if (!self.list.children.length) self.list.append(h('div', { class: 'pempty' }, 'ยังไม่มีหน้าที่บุ๊กมาร์ก'));
     hydrateIcons(self.list);
     const c = $('.pthumb.cur', self.list); if (c) c.scrollIntoView({ block: 'nearest' });
   }, 80),
@@ -8634,11 +8954,11 @@ const Pages = {
     ]);
   },
   pagesOp(newArr) { const E = Editor; E.pushOp({ pages: true, b: E.data.pages.slice(), a: newArr }); E.data.pages = newArr; E.relayout(); this.refresh(); },
-  add(after) {
+  add(after, at) {
     const E = Editor; if (E.isWB) return; const cur = after != null ? E.L[after] : E.curL(), src = cur ? cur.p : E.data.pages[0];
     const np = { id: uid('p'), w: src.w, h: src.h, tpl: src.bg ? 'ruled' : src.tpl, paper: src.paper, lc: src.lc, strokes: [], objs: [] };
     if (!src.bg) { if (src.ls) np.ls = src.ls; if (src.gs) np.gs = src.gs; if (src.top) np.top = src.top; }
-    const arr = E.data.pages.slice(), idx = (cur ? cur.i : arr.length - 1) + 1; arr.splice(idx, 0, np); this.pagesOp(arr); E.goPage(idx); toast('เพิ่มหน้า ' + (idx + 1));
+    const arr = E.data.pages.slice(), idx = at != null ? at : (cur ? cur.i : arr.length - 1) + 1; arr.splice(idx, 0, np); this.pagesOp(arr); E.goPage(idx); toast('เพิ่มหน้า ' + (idx + 1));
   },
   dup(i) { const E = Editor, p = E.data.pages[i], g = new Map(); const np = Object.assign({}, p, { id: uid('p'), bm: false, strokes: p.strokes.map(s => buildStroke(Object.assign({}, s, { id: uid('s'), _p: null }))), objs: p.objs.map(o => Object.assign({}, o, { id: uid('o') })) }); const arr = E.data.pages.slice(); arr.splice(i + 1, 0, np); this.pagesOp(arr); },
   async del(i) { const E = Editor; if (E.data.pages.length < 2) return toast('สมุดต้องมีอย่างน้อย 1 หน้า', 'err'); const p = E.data.pages[i]; if ((p.strokes.length || p.objs.length || p.bg) && !await confirmBox('ลบหน้า', `ลบหน้า ${i + 1}? (เลิกทำได้)`, 'ลบหน้า', true)) return; const arr = E.data.pages.slice(); arr.splice(i, 1); this.pagesOp(arr); },
@@ -14081,7 +14401,7 @@ const FM_DOC_CSS = `
 .fm-doc *{box-sizing:border-box;letter-spacing:0}
 .fm-page{position:relative;display:flex;flex-direction:column;padding:var(--fm-m) var(--fm-m) 0;overflow:hidden}
 .fm-pbody{flex:1;min-height:0;overflow:hidden;display:flow-root}
-.fm-pfoot{flex:none;height:max(34px,calc(var(--fm-m) * .62));display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10.5px;line-height:1.3;color:var(--fm-mute);border-top:1px solid var(--fm-line)}
+.fm-pfoot{flex:none;height:max(34px,calc(var(--fm-m) * .62));display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:clamp(9.5px,calc(var(--fm-size,15px) * .7),15px);line-height:1.3;color:var(--fm-mute);border-top:1px solid var(--fm-line)}
 .fm-pfoot span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:70%}
 .fm-pstk{position:absolute;right:calc(var(--fm-m) * .35);top:calc(var(--fm-m) * .22);font-size:22px;line-height:1;transform:rotate(12deg);opacity:.9}
 .fm-web{max-width:860px;margin:0 auto;padding:56px var(--fm-m) 64px}
@@ -14137,6 +14457,8 @@ const FM_DOC_CSS = `
 .fm-toc-i{display:flex;gap:.5em;font-size:.95em;line-height:1.6}.fm-toc-i.r1{padding-left:1.3em}.fm-toc-i.r2{padding-left:2.6em;font-size:.9em}
 .fm-toc-n{color:var(--fm-a);font-weight:600;min-width:1.6em}
 .fm-p.cont,.fm-co.cont{margin-top:0}
+.fm-doc.fm-page .fm-cut{margin-bottom:0}.fm-doc.fm-page .fm-cut>.fm-li:last-child{margin-bottom:0}
+.fm-li.cont>.fm-mk{visibility:hidden}.fm-doc .fm-p.al-j.fm-cut{text-align-last:justify}
 /* ---------- ทางการ / กฎหมาย ---------- */
 .t-legal .fm-title{text-align:center;border-bottom:2px solid var(--fm-head);padding-bottom:.7em}
 .t-legal .fm-tt{font-size:1.6em}
@@ -14488,6 +14810,16 @@ const FM_PAL = {
 const FM_MARGIN = { narrow: 48, normal: 72, wide: 96 };
 const FM_KIND = { research: 'งานวิจัย / วิทยานิพนธ์', legal: 'เอกสารทางการ / กฎหมาย', report: 'รายงานธุรกิจ / ข้อมูลตัวเลข', study: 'เนื้อหาเรียน / ชีทสรุป', manual: 'คู่มือ / ขั้นตอนปฏิบัติงาน', article: 'บทความ / บล็อก', general: 'เอกสารทั่วไป' };
 const FM_SUGGEST = { research: ['research', 'thesis'], legal: ['legal', 'legal'], report: ['report', 'exec'], study: ['study', 'cute'], manual: ['manual', 'exec'], article: ['article', 'minimal'], general: ['article', 'minimal'] };
+/* 2.27 ตกแต่งอัจฉริยะ — แนวที่เข้ากับเอกสารแต่ละประเภท: [ชื่อ, สไตล์ฐาน, ค่าที่ปรับ, ลายตกแต่งรอบหน้า] (กดซ้ำ = แนวถัดไป) */
+const FM_LOOK = {
+  legal: [['ทางการ', 'legal', {}], ['ทางการน้ำเงิน', 'legal', { pal: 'navy', badge: true }], ['ทางการ ตัวพิมพ์มีหัว', 'legal', { font: 'Noto Serif Thai', pal: 'slate' }], ['ขาว-ดำ', 'legal', { pal: 'mono' }]],
+  research: [['วิทยานิพนธ์', 'thesis', {}], ['วิชาการ ตัวพิมพ์มีหัว', 'thesis', { font: 'Noto Serif Thai' }], ['วิชาการน้ำเงิน', 'legal', { pal: 'navy', num: false }]],
+  report: [['รายงานผู้บริหาร', 'exec', {}], ['รายงานกรมท่า', 'exec', { pal: 'navy', font: 'Prompt' }], ['รายงานเขียวมรกต', 'exec', { pal: 'emerald' }], ['มินิมอล', 'minimal', { pal: 'slate', badge: true }]],
+  study: [['ชีทพาสเทล', 'cute', {}, 'garden'], ['สรุปสะอาดตา', 'exec', { pal: 'lavender', num: false }], ['ชีทมินต์', 'cute', { pal: 'mint', font: 'Itim' }], ['ชีทสดใส', 'cute', { pal: 'sunny', font: 'Kodchasan' }, 'sky']],
+  manual: [['คู่มือเขียวมรกต', 'exec', { pal: 'emerald' }], ['คู่มือโทนอบอุ่น', 'exec', { pal: 'warm' }], ['คู่มือกรมท่า', 'exec', { pal: 'navy', font: 'Prompt' }], ['มินิมอล', 'minimal', { pal: 'slate', num: true }]],
+  article: [['บทความมินิมอล', 'minimal', { pal: 'slate' }], ['นิตยสาร', 'minimal', { font: 'Noto Serif Thai', pal: 'warm' }], ['ทันสมัย', 'exec', { num: false }], ['ละมุน', 'cute', { pal: 'lavender' }]],
+  general: [['สะอาดทันสมัย', 'exec', { num: false }], ['มินิมอล', 'minimal', { pal: 'slate' }], ['กรมท่า', 'exec', { pal: 'navy', font: 'Prompt', num: false }], ['น่ารัก', 'cute', { pal: 'peach' }]]
+};
 const FM_CO = {
   note: ['📝', 'หมายเหตุ', '🗒️', 'โน้ตไว้'], tip: ['💡', 'เคล็ดลับ', '🌟', 'ทริกเล็ก ๆ'], warn: ['⚠️', 'ข้อควรระวัง', '🚨', 'ระวังนะ!'],
   key: ['⭐', 'จุดสำคัญ', '💖', 'จำให้ขึ้นใจ'], def: ['📘', 'นิยาม', '🌷', 'ความหมาย'], sum: ['🎯', 'สรุป', '🎀', 'สรุปง่าย ๆ']
@@ -14610,6 +14942,9 @@ research: c(/วัตถุประสงค์(?:ของ)?(?:การ)?ว
     };
     const per = Math.max(1, words / 400);
     if (B.filter(b => b.acad).length < 2 && !/การวิจัย(?:ครั้ง)?นี้|ผลการวิจัยพบว่า|this study/i.test(T)) sc.research *= 0.4;      // แค่พูดถึง “งานวิจัย” ไม่ได้แปลว่าเป็นงานวิจัย
+    /* 2.27 ชื่อเรื่องบอกประเภทตรง ๆ → เชื่อชื่อเรื่องมากกว่าการนับคำในเนื้อหา */
+    const tt = (T.split('\n').map(x => x.trim()).find(x => x && !/^\[(?:ไฟล์|สมุด): /.test(x)) || '').slice(0, 90), hint = /^(?:#+\s*)?รายงาน(?!การวิจัย|วิจัย|การประชุม)|ผลการดำเนินงาน/.test(tt) ? 'report' : /คู่มือ|ขั้นตอนการ|วิธีใช้/.test(tt) ? 'manual' : '';
+    if (hint) sc[hint] += Math.max(3 * per, 0.5 * Math.max(...Object.values(sc)));
     const best = Object.keys(sc).sort((a, b) => sc[b] - sc[a])[0], score = sc[best] / per;
     const kind = score >= 2.2 ? best : 'general';
     return { kind, label: FM_KIND[kind], conf: kind === 'general' ? 0 : Math.min(3, Math.floor(score / 3) + 1), st, scores: sc };
@@ -15065,7 +15400,7 @@ const FmtRender = {
     };
     const tw = clamp(b.tw || 100, 15, 100), ws = [];
     if (tw < 100) ws.push(`width:${tw}%`, b.al === 'l' ? 'margin-left:0;margin-right:auto' : b.al === 'r' ? 'margin-left:auto;margin-right:0' : 'margin-left:auto;margin-right:auto');
-    if (b.fs && b.fs !== 1) ws.push(`font-size:${b.fs}em`);
+    const tfs = (LY && LY.fs) || b.fs; if (tfs && tfs !== 1) ws.push(`font-size:${tfs}em`);
     const cls = FmtSmart.tblCls(b, cfg) + (LY ? ' fx' : ''), cg = LY ? `<colgroup>${LY.cw.map(p => `<col style="width:${p.toFixed(3)}%">`).join('')}</colgroup>` : '';
     return `<div class="fm-tw" data-b="${i}"${ws.length ? ` style="${ws.join(';')}"` : ''}><table class="${cls}">${cg}${b.head ? `<thead>${row(-1, 'th')}</thead>` : ''}<tbody>${b.rows.map((_, r) => row(r, 'td')).join('')}</tbody></table>${edit ? '<i class="fm-tw-rz" title="ลากเพื่อย่อ/ขยายตาราง"></i>' : ''}</div>`;
   }
@@ -15226,13 +15561,11 @@ const FmtDeco = {
 
 /* =====================================================================
    FmtPage — จัดหน้า A4 (วัดความสูงจริง • หัวข้อไม่ค้างท้ายหน้า • แบ่งรายการ/ตาราง/ย่อหน้ายาวข้ามหน้า)
+   2.27: เติมพื้นที่ท้ายหน้าให้เต็ม — ย่อหน้าตัดที่ขอบบรรทัดจริง รายการตัดระหว่างข้อ ตารางตัดระหว่างแถว (ทวนหัวตาราง)
+         ไม่ทิ้งบรรทัดเดียวไว้ท้ายหน้าหรือขึ้นหน้าใหม่ • กล่อง/ตารางเล็กไม่ถูกผ่ากลาง
    ===================================================================== */
 const FmtPage = {
   W: 794, H: 1121,
-  segs(t) {
-    try { if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(t), s => s.segment); } catch (e) {}
-    return t.split(/(\s+)/).filter(Boolean);
-  },
   frag(html) { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; },
   flow(atoms, cfg, parent, title, o) {
     o = o || {};
@@ -15255,19 +15588,17 @@ const FmtPage = {
       if (o.slack) body.style.marginBottom = Math.round(o.slack * (this.H - top - (bot != null ? Math.max(64, bot) : m))) + 'px';
       parent.append(pg); pages.push(pg); cur = { pg, body }; return cur;
     };
-    const over = () => cur.body.scrollHeight > cur.body.clientHeight + 1;
+    const X = { smart: FmtSmart.on(cfg), newPage, body: () => cur.body, over: () => cur.body.scrollHeight > cur.body.clientHeight + 1, solid: () => Array.from(cur.body.children).filter(e => !e.classList.contains('fm-pbk')).length };
     newPage();
     for (let k = 0; k < atoms.length; k++) {
       if (atoms[k].kind === 'pb') {
         cur.body.append(this.frag(atoms[k].html));
-        if (k < atoms.length - 1 && Array.from(cur.body.children).some(e => !e.classList.contains('fm-pbk'))) newPage();
+        if (k < atoms.length - 1 && X.solid()) newPage();
         continue;
       }
       const unit = [atoms[k]]; while (atoms[k].glue && k + 1 < atoms.length && atoms[k + 1].kind !== 'pb') { k++; unit.push(atoms[k]); if (!atoms[k].glue) break; }
       const els = unit.map(a => this.frag(a.html)); els.forEach(e => cur.body.append(e));
-      if (!over()) continue;
-      if (Array.from(cur.body.children).filter(e => !e.classList.contains('fm-pbk')).length > els.length) { els.forEach(e => e.remove()); newPage(); els.forEach(e => cur.body.append(e)); }
-      if (over()) this.split(els[els.length - 1], unit[unit.length - 1], cfg, newPage, over, () => cur);
+      if (X.over()) this.place(els, X);
     }
     const one = pages.length === 1 && (bgSrc || FmtDeco.on(cfg));
     pages.forEach((p, j) => {
@@ -15279,32 +15610,87 @@ const FmtPage = {
     });
     return pages;
   },
-  /* บล็อกเดียวสูงเกินหนึ่งหน้า → แบ่งข้ามหน้า (แถวที่อยู่ใต้ช่องรวมแนวตั้งไม่ขึ้นต้นหน้าใหม่) */
-  split(el, atom, cfg, newPage, over, cur) {
-    for (let guard = 0; guard < 400 && over(); guard++) {
-      if (el.classList.contains('fm-list') || el.classList.contains('fm-tw')) {
-        const box = el.classList.contains('fm-tw') ? el.querySelector('tbody') : el, moved = [];
-        while (over() && box.children.length > 1) { moved.unshift(box.lastElementChild); box.lastElementChild.remove(); }
-        while (moved.length && moved[0].dataset && moved[0].dataset.nos && box.children.length > 1) { moved.unshift(box.lastElementChild); box.lastElementChild.remove(); }
-        if (!moved.length) return this.shrink(el, over);
-        const nx = el.cloneNode(true), nb = nx.classList.contains('fm-tw') ? nx.querySelector('tbody') : nx;
-        nb.innerHTML = ''; moved.forEach(m => nb.append(m));
-        newPage().body.append(nx); el = nx; continue;
+  /* วางหนึ่งหน่วย (หัวข้อ + เนื้อหาที่ติดกัน) ที่ล้นหน้า: แบ่งให้เต็มพื้นที่ที่เหลือก่อน → ถ้าแบ่งแล้วไม่สวย ยกทั้งชิ้นไปหน้าใหม่ */
+  place(els, X) {
+    let L = els, el = els[els.length - 1];
+    for (let g = 0; g < 600 && X.over(); g++) {
+      const fresh = X.solid() <= L.length;
+      if (X.smart && !fresh && el.classList.contains('fm-hr')) { el.remove(); return; }           // เส้นคั่นที่ตกท้ายหน้า: การขึ้นหน้าใหม่คั่นให้แล้ว
+      if (X.smart || fresh) {
+        const M = this.metric(X.body());
+        if (el.getBoundingClientRect().bottom <= M.lim + M.s) { el.classList.add('fm-cut'); if (!X.over()) return; el.classList.remove('fm-cut'); }   // ล้นแค่ระยะห่างท้ายบล็อก
+        const rest = this.cut(el, M, fresh);
+        if (rest) { el.classList.add('fm-cut'); rest.classList.add('cont'); X.newPage().body.append(rest); L = [rest]; el = rest; continue; }
       }
-      if (atom && atom.kind === 'p' && atom.text) {
-        const segs = this.segs(atom.text); let lo = 1, hi = segs.length - 1, best = 0;
-        while (lo <= hi) { const mid = (lo + hi) >> 1; el.innerHTML = FmtRender.inl(segs.slice(0, mid).join('')); if (over()) hi = mid - 1; else { best = mid; lo = mid + 1; } }
-        while (best > 0 && !FmtCore.balanced(segs.slice(0, best).join(''))) best--;
-        if (best < 1) { el.innerHTML = FmtRender.inl(atom.text); if (cur().body.children.length > 1) { el.remove(); newPage().body.append(el); continue; } return this.shrink(el, over); }
-        el.innerHTML = FmtRender.inl(segs.slice(0, best).join(''));
-        const rest = segs.slice(best).join(''); atom = { kind: 'p', text: rest };
-        const nx = el.cloneNode(false); nx.classList.add('cont'); nx.innerHTML = FmtRender.inl(rest);
-        newPage().body.append(nx); el = nx; continue;
-      }
-      return this.shrink(el, over);
+      if (!fresh) { L.forEach(e => e.remove()); const b = X.newPage().body; L.forEach(e => b.append(e)); continue; }
+      if (L.length > 1) { const mv = L.slice(1); mv.forEach(e => e.remove()); const b = X.newPage().body; mv.forEach(e => b.append(e)); L = mv; continue; }   // ชื่อเรื่อง/หัวข้อเองก็เกือบเต็มหน้า
+      return this.shrink(el, X.over);
     }
   },
-  shrink(el, over) { let k = 1; while (over() && k > 0.7) { k -= 0.04; el.style.fontSize = k.toFixed(2) + 'em'; } }
+  /* s = อัตราย่อบนจอ • lim = ขอบล่างของพื้นที่เนื้อหา (พิกัดจอ) • H = ความสูงพื้นที่เนื้อหา */
+  metric(body) { const r = body.getBoundingClientRect(), s = r.width / (body.offsetWidth || 1) || 1; return { s, H: body.clientHeight, lim: r.top + (body.clientHeight - (parseFloat(getComputedStyle(body).paddingBottom) || 0)) * s }; },
+  px(el, ...k) { const c = getComputedStyle(el); return k.reduce((a, x) => a + (parseFloat(c[x]) || 0), 0); },
+  /* ตัดบล็อกที่ล้นหน้า → คืนส่วนที่เหลือ (ยังไม่ใส่หน้า) หรือ null ถ้าไม่ควรตัด */
+  cut(el, M, fresh) {
+    const c = el.classList, small = !fresh && el.offsetHeight < M.H * 0.3, bot = x => x.getBoundingClientRect().bottom, below = this.px(el, 'paddingBottom', 'borderBottomWidth') * M.s, lim = M.lim - below;
+    const shell = nodes => { const n = el.cloneNode(false); n.append(...nodes); return n; };
+    if (c.contains('fm-p') || c.contains('fm-q')) { const f = this.cutText(el, lim, M.s, fresh); return f && shell([f]); }
+    if (c.contains('fm-list')) { const m = this.cutList(Array.from(el.children), lim, M.s, fresh); return m && shell(m); }
+    if (c.contains('fm-toc')) { if (small) return null; const I = Array.from(el.children), k = I.findIndex(x => bot(x) > lim + 1); return k >= (fresh ? 1 : 4) ? shell(I.slice(k)) : null; }
+    if (c.contains('fm-tw')) {
+      const tb = el.querySelector('tbody'), R = tb ? Array.from(tb.children) : []; if (small || R.length < 2) return null;
+      let k = R.findIndex(x => bot(x) > lim + 1); if (k < 0) return null;
+      const nos = () => { while (k > 0 && R[k].dataset.nos) k--; }; nos();                        // แถวใต้ช่องที่รวมแนวตั้งไม่ขึ้นต้นหน้าใหม่
+      if (R.length - k === 1 && k >= 3) { k--; nos(); }
+      if (k < (fresh || el.offsetHeight / R.length > M.H * 0.12 ? 1 : 2)) return null;
+      const n = el.cloneNode(true), nb = n.querySelector('tbody'); nb.innerHTML = ''; R.slice(k).forEach(r => nb.append(r)); return n;
+    }
+    if (c.contains('fm-co')) {
+      if (small) return null;
+      const x = el.querySelector('.fm-co-x'), l = el.querySelector('.fm-co-l'), ch = el.querySelector('.fm-chips'); let f = null, m = null;
+      if (x && bot(x) > lim + 1) { f = this.cutText(x, lim, M.s, fresh); if (!f) return null; m = l ? Array.from(l.children) : null; }
+      else if (l && bot(l) > lim + 1) { m = this.cutList(Array.from(l.children), lim, M.s, fresh && !x); if (!m) { if (!x) return null; m = Array.from(l.children); } }
+      else return null;
+      const n = el.cloneNode(true), q = s => n.querySelector(s), t = q('.fm-co-t'), nx = q('.fm-co-x'), nl = q('.fm-co-l'); if (t) t.remove();
+      if (nx) { if (f) nx.replaceChildren(f); else nx.remove(); }
+      if (nl) { if (m) nl.replaceChildren(...m); else nl.remove(); }
+      if (l && !l.children.length) l.remove(); if (ch) ch.remove();
+      const ic = q('.fm-co-i'); if (ic) ic.style.visibility = 'hidden';
+      return n;
+    }
+    return null;
+  },
+  /* รายการ: ตัดระหว่างข้อ (ข้อยาวหลายบรรทัดตัดในข้อได้) • ข้อย่อยข้อแรกอยู่กับข้อหลัก • ไม่ทิ้งข้อสั้น ๆ ข้อเดียว */
+  cutList(I, lim, s, fresh) {
+    const n = I.length, lv = x => +((x.className.match(/lv(\d)/) || [])[1] || 0), one = x => { const t = x.querySelector('.fm-lt'); return !t || t.offsetHeight < 1.6 * (parseFloat(getComputedStyle(t).lineHeight) || 24); };
+    let k = I.findIndex(x => { const t = x.querySelector('.fm-lt') || x; return t.getBoundingClientRect().bottom > lim + 1; }); if (k < 0) k = n - 1;
+    const lt = I[k].querySelector('.fm-lt'), f = lt && this.cutText(lt, lim, s, fresh && !k);
+    if (f) { const li = I[k].cloneNode(true); li.classList.add('cont'); li.querySelector('.fm-lt').replaceChildren(f); return [li, ...I.slice(k + 1)]; }
+    if (n - k === 1 && k >= 3 && one(I[k])) k--;
+    while (k > 1 && lv(I[k]) > lv(I[k - 1])) k--;
+    if (!k || (!fresh && k === 1 && n > 2 && one(I[0]))) return null;
+    return I.slice(k);
+  },
+  /* ข้อความ: ตัดที่ต้นบรรทัดจริงตามที่เบราว์เซอร์จัด (อย่างน้อย 2 บรรทัดทั้งสองฝั่ง) — ตัวหนา/ไฮไลต์ที่คร่อมจุดตัดต่อกันได้เหมือนเดิม */
+  cutText(t, lim, s, fresh) {
+    const C = getComputedStyle(t), lh = (parseFloat(C.lineHeight) || parseFloat(C.fontSize) * 1.5) * s, pt = (parseFloat(C.paddingTop) || 0) + (parseFloat(C.borderTopWidth) || 0), top = t.getBoundingClientRect().top + pt * s;
+    const rows = Math.round((t.offsetHeight - pt - this.px(t, 'paddingBottom', 'borderBottomWidth')) * s / lh);
+    let F = Math.floor((lim - top) / lh + 0.04); if (rows - F < 2) F = rows - 2;
+    if (F < (fresh ? 1 : 2)) return null;
+    const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), N = []; let n = 0;
+    while (w.nextNode()) { const l = w.currentNode.data.length; if (l) { N.push([w.currentNode, n]); n += l; } }
+    if (n < 2) return null;
+    const at = p => { let a = 0, b = N.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (N[m][1] <= p) a = m; else b = m - 1; } return [N[a][0], p - N[a][1]]; };
+    const rg = document.createRange(), row = p => {
+      for (let q = p; q < n && q < p + 16; q++) { const [nd, o] = at(q); rg.setStart(nd, o); rg.setEnd(nd, o + 1); const r = rg.getClientRects()[0]; if (r && r.height) return Math.floor(((r.top + r.bottom) / 2 - top) / lh); }
+      return rows;
+    };
+    let lo = 1, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (row(m) >= F) hi = m; else lo = m + 1; }
+    if (lo >= n) return null;
+    const [nd, o] = at(lo); rg.setStart(nd, o); rg.setEnd(t, t.childNodes.length); return rg.extractContents();
+  },
+  /* ทางเลือกสุดท้าย: ชิ้นที่ตัดไม่ได้และใหญ่กว่าทั้งหน้า (เช่น แถวตารางยาวมาก) → ย่อให้พอดี ไม่ให้เนื้อหาหาย */
+  shrink(el, over) { const b = parseFloat(el.style.fontSize) || 1; for (let k = 0.96; over() && k > 0.34; k -= 0.04) el.style.fontSize = (b * k).toFixed(3) + 'em'; }
 };
 
 /* =====================================================================
@@ -15488,7 +15874,7 @@ const FmtDocx = {
     const P = F.P, n = Math.max(1, FmtTbl.ncol(b)), LY = FmtSmart.layout(b, cfg), bg = FmtBg.id(cfg), royal = bg === 'royal', meadow = bg === 'meadow', past = meadow || FmtDeco.auto(cfg);
     const kv = b.kv, TW = Math.round(textW * clamp(b.tw || 100, 15, 100) / 100);
     const pc = LY ? LY.cw : kv && n === 2 ? [30, 70] : Array.from({ length: n }, () => 100 / n), cw = pc.map(p => Math.max(240, Math.round(TW * p / 100)));
-    const tx = !!cfg.tblx, ci = tx ? FmtRender.colInfo(b) : [], fz = (tx && n >= 9 ? 0.76 : tx && n >= 6 ? 0.84 : 0.92) * (b.fs || 1), smart = FmtSmart.on(cfg);
+    const tx = !!cfg.tblx, ci = tx ? FmtRender.colInfo(b) : [], fz = (tx && n >= 9 ? 0.76 : tx && n >= 6 ? 0.84 : 0.92) * ((LY && LY.fs) || b.fs || 1), smart = FmtSmart.on(cfg);
     const bc = royal ? '1C2F55' : meadow ? 'C8B6F5' : base === 'legal' && !tx ? '555555' : this.hx(P.line), strong = royal || meadow, ext = strong ? 'single' : base === 'minimal' || tx ? 'nil' : 'single';
     const vIn = royal || b.grid ? 'single' : meadow ? 'dashed' : base === 'exec' || base === 'minimal' || tx ? 'nil' : 'single', osz = strong ? 12 : tx ? 4 : 6;
     const borders = `<w:tblBorders><w:top w:val="${base === 'minimal' && !tx && !strong ? 'nil' : 'single'}" w:sz="${osz}" w:space="0" w:color="${bc}"/><w:left w:val="${ext}" w:sz="${strong ? 12 : 6}" w:space="0" w:color="${bc}"/><w:bottom w:val="single" w:sz="${osz}" w:space="0" w:color="${bc}"/><w:right w:val="${ext}" w:sz="${strong ? 12 : 6}" w:space="0" w:color="${bc}"/><w:insideH w:val="${meadow ? 'dashed' : 'single'}" w:sz="4" w:space="0" w:color="${bc}"/><w:insideV w:val="${vIn}" w:sz="4" w:space="0" w:color="${bc}"/></w:tblBorders>`;
@@ -15892,7 +16278,7 @@ const FmtSmart = {
   /* จัดตาราง: { cw (% ต่อคอลัมน์), px, head, rows (ข้อความแสดงผลพร้อมจุดตัด), al (ต่อคอลัมน์: c = กึ่งกลาง), T (ความกว้างตาราง px) } */
   layout(b, cfg) {
     const n = FmtTbl.ncol(b); if (!n) return null;
-    const smart = this.on(cfg), key = JSON.stringify([b.head, b.rows, b.cw, b.tw, b.mg, b.fs, b.kv, b.grid, smart, cfg.font, cfg.size, cfg.margin, cfg.tblx, FmtRender.cls(cfg), FmtBg.card(cfg), FmtBg.safe(cfg).s]);
+    const smart = this.on(cfg), key = JSON.stringify([b.head, b.rows, b.cw, b.tw, b.mg, b.fs, b._fit, b.kv, b.grid, smart, cfg.font, cfg.size, cfg.margin, cfg.tblx, FmtRender.cls(cfg), FmtBg.card(cfg), FmtBg.safe(cfg).s]);
     let v = this._ly.get(key); if (v) return v;
     const P = this.probe(cfg, this.tblCls(b, cfg), b.fs), cov = FmtTbl.cover(b), mg = b.mg || {};
     const T = this.cw(cfg) * clamp(b.tw || 100, 20, 100) / 100 - 2;
@@ -15900,7 +16286,7 @@ const FmtSmart = {
     const cells = [];
     const each = f => { if (b.head) b.head.forEach((x, c) => f(-1, c, x)); b.rows.forEach((r, ri) => { for (let c = 0; c < n; c++) f(ri, c, r[c] == null ? '' : r[c]); }); };
     each((r, c, x) => { if (cov[r + ':' + c]) return; const m = mg[r + ':' + c] || [1, 1]; cells.push({ r, c, x: String(x), cs: m[1], th: r < 0 }); });
-    let px;
+    let px, sm = 0;
     if (b.cw && b.cw.length === n) { const s = b.cw.reduce((a, x) => a + x, 0) || 100; px = b.cw.map(x => x / s * T); }
     else if (!smart) return null;
     else {
@@ -15921,7 +16307,13 @@ const FmtSmart = {
       });
       for (let c = 0; c < n; c++) pf[c] = Math.max(pf[c], mn[c]);
       const sMin = mn.reduce((a, x) => a + x, 0);
-      px = sMin >= T ? mn.map(x => x * T / sMin) : this.solve(info, n, mn, pf, T);
+      /* 2.27 คำยาวกว่าคอลัมน์ (ตัวอักษรใหญ่/คอลัมน์เยอะ) → ย่อเฉพาะตารางนี้ให้พอดี ไม่ตัดกลางคำ */
+      if (sMin > T + 1 && !b._fit) {
+        let fs = b.fs || 1, r = null; const f0 = fs;
+        for (let g = 0; g < 4 && (!r || r.sMin > r.T + 1) && fs > f0 * 0.5; g++) { fs = Math.max(f0 * 0.5, Math.floor(fs * clamp((r ? r.T / r.sMin : T / sMin) * 0.985, 0.6, 0.98) * 100) / 100); r = Object.assign({}, this.layout(Object.assign({}, b, { fs, _fit: 1 }), cfg), { fs }); }
+        this._ly.set(key, r); return r;
+      }
+      sm = sMin; px = sMin >= T ? mn.map(x => x * T / sMin) : this.solve(info, n, mn, pf, T);
     }
     const sum = px.reduce((a, x) => a + x, 0), cw = px.map(x => x / sum * 100);
     const head = b.head ? b.head.slice() : null, rows = b.rows.map(r => Array.from({ length: n }, (_, c) => r[c] == null ? '' : String(r[c])));
@@ -15938,7 +16330,7 @@ const FmtSmart = {
       const vs = b.rows.map(r => FmtCore.plain(r[c] || '')).filter(x => x.trim());
       return vs.length && vs.every(x => x.split('\n').every(l => l.trim().length <= 32)) ? 'c' : '';
     });
-    v = { cw, px, head, rows, al, T };
+    v = { cw, px, head, rows, al, T, sMin: sm };
     if (this._ly.size > 300) this._ly.clear(); this._ly.set(key, v); return v;
   }
 };
@@ -16241,12 +16633,14 @@ const FmtEd = {
   hist: [], fut: [], pend: null, sel: null, sk: null, drag: null, range: null, want: null, _dirty: false, _busy: false, E: {},
   st() { return Fmt.st(); },
   get stage() { return Fmt.el.stage; },
-  snap() { const S = this.st(); return JSON.stringify([S.doc, S.deco.stk || []]); },
+  /* จุดย้อนกลับ: เนื้อหา + สติกเกอร์ • sty = เก็บหน้าตาทั้งเอกสารด้วย (ปุ่มขนาดทั้งเอกสาร / ตกแต่งอัจฉริยะ) */
+  snap(sty) { const S = this.st(), a = [S.doc, S.deco.stk || []]; if (sty) a.push(Fmt.styleSnap()); return JSON.stringify(a); },
   push(s) { this.hist.push(s || this.snap()); if (this.hist.length > 100) this.hist.shift(); this.fut = []; this.paintBar(); },
   reset() { this.hist = []; this.fut = []; this.pend = null; this.sel = null; this.sk = null; this._dirty = false; this.paintBar(); },
-  async restore(s) { const S = this.st(), [d, k] = JSON.parse(s); S.doc = d; S.deco.stk = k; S.inl = true; this.sel = null; this.sk = null; this._dirty = false; await this.render(); },
-  undo() { this.pend = null; if (!this.hist.length) return toast('ไม่มีขั้นตอนให้ย้อนกลับแล้ว'); this.fut.push(this.snap()); this.restore(this.hist.pop()); },
-  redo() { if (!this.fut.length) return toast('ไม่มีขั้นตอนให้ทำซ้ำ'); this.hist.push(this.snap()); this.restore(this.fut.pop()); },
+  async restore(s) { const S = this.st(), [d, k, y] = JSON.parse(s); S.doc = d; S.deco.stk = k; S.inl = true; if (y) Fmt.styleBack(y); this.sel = null; this.sk = null; this._dirty = false; await this.render(); },
+  undo() { this.pend = null; if (!this.hist.length) return toast('ไม่มีขั้นตอนให้ย้อนกลับแล้ว'); const s = this.hist.pop(); this.fut.push(this.snap(this.styled(s))); return this.restore(s); },
+  styled(s) { try { return !!JSON.parse(s)[2]; } catch (e) { return false; } },
+  redo() { if (!this.fut.length) return toast('ไม่มีขั้นตอนให้ทำซ้ำ'); const s = this.fut.pop(); this.hist.push(this.snap(this.styled(s))); return this.restore(s); },
   async render() { this._busy = true; try { await Fmt.render(); } finally { this._busy = false; } },
   ed() { const a = document.activeElement; return a && a.isContentEditable && this.stage && this.stage.contains(a) ? a.closest('[data-f]') || a : null; },
   /* คำสั่งที่เปลี่ยนเอกสาร: จุดย้อนกลับ → แก้ → วาดใหม่ → โฟกัสตำแหน่งที่ต้องการ */
@@ -16339,7 +16733,7 @@ const FmtEd = {
       G('', E.undo, E.redo),
       G('', E.type, B(icon('bold', 'sm'), 'ตัวหนา (Ctrl+B)', () => this.bold()), B(icon('highlighter', 'sm'), 'ไฮไลต์ข้อความที่เลือก', () => this.mark()),
         B('<span class="fm-rb-a">A<i></i></span>', 'สีตัวอักษร', b => this.colors(b, 'fg')), B('<span class="fm-rb-f"></span>', 'สีพื้น (ย่อหน้า/ช่องตาราง)', b => this.colors(b, 'bg'))),
-      G('', ...E.al, B('<b>A−</b>', 'ลดขนาดตัวอักษร', () => this.scale(-1)), B('<b>A+</b>', 'เพิ่มขนาดตัวอักษร', () => this.scale(1))),
+      G('', ...E.al, B('<b>A−</b>', 'ลดขนาดเฉพาะส่วนที่เลือก', () => this.scale(-1)), B('<b>A+</b>', 'เพิ่มขนาดเฉพาะส่วนที่เลือก', () => this.scale(1))),
       G('', B(icon('insert', 'sm') + '<span>แทรก</span>', 'แทรกหัวข้อ ย่อหน้า ตาราง ฯลฯ', b => this.insertMenu(b)),
         B(icon('chevU', 'sm'), 'เลื่อนขึ้น', () => this.move(-1)), B(icon('chevD', 'sm'), 'เลื่อนลง', () => this.move(1)),
         B(icon('copy', 'sm'), 'ทำสำเนาส่วนนี้', () => this.dup()), B(icon('trash', 'sm'), 'ลบส่วนที่เลือก', () => this.del(), 'danger')),
@@ -16417,7 +16811,7 @@ const FmtEd = {
       const o = s.b < 0 ? D : D.blocks[s.b], k = s.b < 0 ? 'tfs' : 'fs'; if (!o) return false;
       const v = Math.round(clamp((o[k] || 1) + d * 0.1, 0.5, 3) * 100) / 100;
       if (Math.abs(v - 1) < 0.001) delete o[k]; else o[k] = v;
-      toast('ขนาดตัวอักษร ' + Math.round(v * 100) + '%', 'ok', 1200);
+      toast('ขนาดเฉพาะส่วนที่เลือก ' + Math.round(v * 100) + '%', 'ok', 1200);
       return this.keep();
     });
   },
@@ -16577,7 +16971,7 @@ const FmtEd = {
       this.splitAt(el); return;
     }
     if (k === 'Tab' && f === 'item') { e.preventDefault(); this.indent(el, e.shiftKey ? -1 : 1); return; }
-    if (k === 'Backspace' && !el.textContent.replace(/\u00a0/g, '').trim() && (f === 'text' || f === 'item')) { e.preventDefault(); this.removeEmpty(el); }
+    if (k === 'Backspace' && !el.textContent.replace(/\u00a0/g, '').trim() && (f === 'text' || f === 'item')) { e.preventDefault(); if (Fmt.parts(el).length > 1) this.joinPart(el); else this.removeEmpty(el); }
   },
   onDocKey(e) {
     if (!Fmt.active() || $('.scrim') || !this.st().doc) return;
@@ -16620,6 +17014,11 @@ const FmtEd = {
     this.sel = { b: want.b }; this.want = want; await this.render();
   },
   strip(D) { const R = s => typeof s === 'string' ? s.replace(/\uE000/g, '') : s; D.blocks.forEach(b => { if (b.text) b.text = R(b.text); if (b.items) b.items = b.items.map(x => typeof x === 'string' ? R(x) : Object.assign(x, { text: R(x.text) })); }); },
+  /* ลบส่วนที่ต่อมาจากหน้าก่อนจนหมด → รวมกลับ เคอร์เซอร์ไปท้ายข้อความหน้าก่อน (ไม่ลบทั้งย่อหน้า) */
+  joinPart(el) {
+    const fe = el.closest('[data-f]') || el, w = this.ident(fe); if (!w) return;
+    this.run(() => { this.sel = { b: w.b }; return w; });
+  },
   removeEmpty(el) {
     const holder = el.closest('[data-b]'); if (!holder) return;
     const bi = +holder.dataset.b, fe = el.closest('[data-f]') || el, f = fe.dataset.f;
@@ -17015,7 +17414,7 @@ const FmtXlsx = {
     const { P, R, rows, addRow, box, mi, nl, wrap, ht, font, royal, meadow, dk, smart, base, NAVY } = K;
     const n = g.n, L = g.L, cov = FmtTbl.cover(b), mg = b.mg || {}, cs = b.cs || {}, tx = !!cfg.tblx, CI = tx ? FmtRender.colInfo(b) : [];
     const ce = c => [mi(g.xs[c]), Math.max(mi(g.xs[c]), mi(g.xs[Math.min(n, c + 1)]) - 1)];
-    const PB = FmtSmart.probe(cfg, FmtSmart.tblCls(b, cfg), b.fs), thPx = PB.th.px, tdPx = PB.td.px, past = meadow || dk;
+    const PB = FmtSmart.probe(cfg, FmtSmart.tblCls(b, cfg), (L && L.fs) || b.fs), thPx = PB.th.px, tdPx = PB.td.px, past = meadow || dk;
     const PH = ['#fbd3e0', '#e4d7f7', '#fde2c8', '#d9f2d0', '#fff1b8', '#d6ebfb', '#d2f0ec', '#e9dcf7'];
     const lineC = royal ? NAVY : meadow ? '#c8b6f5' : dk ? P.a2 : P.line, inner = meadow ? ['dashed', '#e2d8f7'] : ['thin', lineC], outer = royal ? ['medium', NAVY] : meadow || dk ? ['medium', lineC] : ['thin', lineC];
     const vert = royal || b.grid || !(tx || base === 'exec' || base === 'minimal');
@@ -17115,7 +17514,7 @@ const Fmt = {
       if (this.S.deco.bg === 'custom') this.S.deco.bg = 'none';
       let ly = null; try { ly = JSON.parse(g('lay') || 'null'); } catch (e) {}
       this.S.lay = Object.assign({ smart: true, fit1: false, kick: true }, ly || {});
-      Object.assign(this.S, { zoom: 'fit', stkImgs: {}, stkMine: [], fitK: 1, npg: 0 });
+      Object.assign(this.S, { zoom: 'fit', stkImgs: {}, stkMine: [], fitK: 1, npg: 0, mySize: false, smi: null });
       this.S.cfg.deco = this.S.deco; this.S.cfg.lay = this.S.lay;
     }
     return this.S;
@@ -17209,6 +17608,13 @@ const Fmt = {
     E.zoom = h('div', { class: 'fm-zoom', role: 'group', 'aria-label': 'ซูมตัวอย่าง' },
       h('button', { class: 'fm-zb', title: 'ย่อ', 'aria-label': 'ย่อ', onclick: () => this.zoom(-1) }, '−'), E.zoomL, h('button', { class: 'fm-zb', title: 'ขยาย', 'aria-label': 'ขยาย', onclick: () => this.zoom(1) }, '+'));
     E.fitChip = h('button', { class: 'fm-fitc', title: 'ย่อทั้งเอกสารให้พอดีกระดาษ 1 หน้า', onclick: () => this.setLay({ fit1: !S.lay.fit1 }) }, 'พอดี 1 หน้า');
+    /* 2.27 — ขนาดตัวอักษรทั้งเอกสาร + ตกแต่งอัจฉริยะ */
+    E.szL = h('button', { class: 'fm-zl fm-szl', type: 'button', title: 'ขนาดเนื้อความ — แตะเพื่อเลือกขนาด', onclick: e => this.sizeMenu(e.currentTarget) }, '12 pt');
+    E.szM = h('button', { class: 'fm-zb', type: 'button', title: 'ลดขนาดตัวอักษรทั้งเอกสาร', 'aria-label': 'ลดขนาดตัวอักษรทั้งเอกสาร', html: '<b class="fm-as">A</b><i>−</i>', onclick: () => this.docSize(-1) });
+    E.szP = h('button', { class: 'fm-zb', type: 'button', title: 'เพิ่มขนาดตัวอักษรทั้งเอกสาร', 'aria-label': 'เพิ่มขนาดตัวอักษรทั้งเอกสาร', html: '<b class="fm-al">A</b><i>+</i>', onclick: () => this.docSize(1) });
+    E.size2 = h('div', { class: 'fm-zoom fm-size', role: 'group', 'aria-label': 'ขนาดตัวอักษรทั้งเอกสาร' }, E.szM, E.szL, E.szP);
+    E.smart = h('button', { class: 'fm-smart', type: 'button', title: 'วิเคราะห์เนื้อหา แล้วจัดหน้า สไตล์ สี ฟอนต์ และระยะให้สวยเป็นระเบียบ', html: icon('wand', 'sm') + '<span>ตกแต่งอัจฉริยะ</span>', onclick: () => this.smart() });
+    E.smr = h('div', { class: 'fm-smr hidden', role: 'status' });
     E.empty = h('div', { class: 'fm-empty' }, h('div', { class: 'fm-empty-ic', html: icon('fmtDoc') }), h('span', {}, 'ตัวอย่างเอกสาร'));
     E.stage = h('div', { class: 'fm-stage' }); E.pages = h('div', { class: 'fm-pages' }); E.stage.append(E.empty, E.pages);
     FmtEd.bind(E.stage);
@@ -17221,7 +17627,7 @@ const Fmt = {
       h('button', { class: 'btn primary', type: 'button', html: icon('download', 'sm') + '<span>ส่งออก</span>', onclick: e => menu(e.currentTarget, [
         { icon: 'file', label: 'PDF', run: () => this.exportAs('pdf') }, { icon: 'text', label: 'Word', run: () => this.exportAs('docx') }, { icon: 'table', label: 'Excel', run: () => this.exportAs('xlsx') }, { icon: 'link', label: 'หน้าเว็บ (HTML)', run: () => this.exportAs('html') }, { icon: 'note', label: 'Markdown', run: () => this.exportAs('md') }, '-',
         { icon: 'print', label: 'พิมพ์', run: () => this.exportAs('print') }, { icon: 'copy', label: 'คัดลอกข้อความ', run: () => this.exportAs('copy') }], { alignRight: true }) }));
-    E.c3 = h('section', { class: 'sx-card fm-card fm-c3' }, E.xbar, h('div', { class: 'fm-pbar' }, E.view, E.zoom, E.fitChip, E.pinfo, h('span', { class: 'sx-sp' }), E.offAI, E.revert), E.stale, E.aiBar, E.rib, E.stage);
+    E.c3 = h('section', { class: 'sx-card fm-card fm-c3' }, E.xbar, h('div', { class: 'fm-pbar' }, E.smart, E.size2, E.fitChip, E.view, E.zoom, E.pinfo, h('span', { class: 'sx-sp' }), E.offAI, E.revert), E.smr, E.stale, E.aiBar, E.rib, E.stage);
     /* ----- สองคอลัมน์: ตั้งค่าซ้าย • ตัวอย่างขวา (ลากเส้นกลางเพื่อปรับความกว้าง) ----- */
     E.left = h('div', { class: 'fm-left' }, in1, E.c2, E.c5, E.c6);
     E.split = h('div', { class: 'fm-split', role: 'separator', 'aria-orientation': 'vertical', 'aria-label': 'ลากเพื่อปรับความกว้างแผงตัวอย่าง', title: 'ลากเพื่อปรับความกว้าง • ดับเบิลคลิกคืนค่า', tabindex: '0' });
@@ -17431,7 +17837,13 @@ const Fmt = {
     const S = this.st(), E = this.el, row = (t, ...c) => h('div', { class: 'fm-tg' }, h('div', { class: 'fm-tg-h' }, t), ...c);
     E.font = h('select', { 'aria-label': 'ฟอนต์', onchange: () => this.setCfg({ font: E.font.value }) }); FM_FONTS.forEach(([v, t]) => E.font.append(h('option', { value: v }, t)));
     const range = (k, min, max, step, fmt) => { const i = h('input', { type: 'range', min, max, step, 'aria-label': k }), o = h('b', { class: 'fm-rv' }); i.addEventListener('input', () => { o.textContent = fmt(+i.value); this.setCfg({ [k]: +i.value }, true); }); i.addEventListener('change', () => this.setCfg({ [k]: +i.value })); return { i, o }; };
-    E.size = range('size', 12, 22, 0.5, v => v + ' px'); E.lh = range('lh', 1.3, 2.3, 0.05, v => v.toFixed(2));
+    { /* ขนาดเป็น pt เหมือน Word (เก็บในระบบเป็น px: 1 pt = 4/3 px) */
+      const i = h('input', { type: 'range', min: this.PT[0], max: this.PT[1], step: 0.5, 'aria-label': 'ขนาดตัวอักษรทั้งเอกสาร' }), o = h('b', { class: 'fm-rv' }); let b0 = null;
+      i.addEventListener('input', () => { if (!b0) b0 = S.doc ? FmtEd.snap(true) : ''; o.textContent = +i.value + ' pt'; S.mySize = true; this.setCfg({ size: this.p2x(+i.value) }, true); });
+      i.addEventListener('change', () => { if (b0) FmtEd.push(b0); b0 = null; S.mySize = true; this.setCfg({ size: this.p2x(+i.value) }); });
+      E.size = { i, o };
+    }
+    E.lh = range('lh', 1.3, 2.3, 0.05, v => v.toFixed(2));
     E.margin = h('div', { class: 'seg fm-seg' }, ...[['narrow', 'แคบ'], ['normal', 'ปกติ'], ['wide', 'กว้าง']].map(([v, t]) => h('button', { 'data-v': v, onclick: () => this.setCfg({ margin: v }) }, t)));
     E.pal = h('div', { class: 'fm-pals' });
     const sw = (k, name, P) => h('button', { class: 'fm-pal', 'data-v': k, title: name, onclick: () => { if (k !== 'custom') { S.userPal = k; this.save('pal', k); } this.setCfg({ pal: k === 'custom' ? S.customPal : k }); this.paintOpts(); } }, h('span', { class: 'fm-pal-c', style: { background: `linear-gradient(135deg,${P.a} 0 50%,${P.a2} 50% 100%)` } }), h('small', {}, name));
@@ -17440,7 +17852,7 @@ const Fmt = {
     const sw3 = (k, t, d) => { const s = h('div', { class: 'switch', role: 'switch', tabindex: '0' }); const flip = () => this.setLay({ [k]: !this.st().lay[k] }); s.onclick = flip; s.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }; E['lsw_' + k] = s; return h('label', { class: 'fm-sw', onclick: e => { if (e.target !== s) { e.preventDefault(); flip(); } } }, s, h('span', {}, h('b', {}, t), d ? h('small', {}, d) : null)); };
     const sw2 = (k, t, d) => { const s = h('div', { class: 'switch', role: 'switch', tabindex: '0' }); const flip = () => this.setCfg({ [k]: !this.st().cfg[k] }); s.onclick = flip; s.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }; E['sw_' + k] = s; return h('label', { class: 'fm-sw', onclick: e => { if (e.target !== s) { e.preventDefault(); flip(); } } }, s, h('span', {}, h('b', {}, t), d ? h('small', {}, d) : null)); };
     return h('aside', { class: 'fm-tools', 'aria-label': 'แถบเครื่องมือปรับแต่งละเอียด' },
-      h('div', { class: 'fm-tools-h' }, h('b', {}, 'ปรับแต่ง'), h('button', { class: 'btn sm ghost', title: 'คืนค่าตามสไตล์ที่เลือก', html: icon('restore', 'sm') + 'คืนค่า', onclick: () => this.setTpl(S.tpl || S.cfg.tpl, false, true) })),
+      h('div', { class: 'fm-tools-h' }, h('b', {}, 'ปรับแต่ง'), h('button', { class: 'btn sm ghost', title: 'คืนค่าตามสไตล์ที่เลือก', html: icon('restore', 'sm') + 'คืนค่า', onclick: () => { S.mySize = false; this.setTpl(S.tpl || S.cfg.tpl, false, true); } })),
       row('ฟอนต์', E.font),
       row('ขนาดตัวอักษร', h('div', { class: 'fm-rg' }, E.size.i, E.size.o)),
       row('ระยะห่างบรรทัด', h('div', { class: 'fm-rg' }, E.lh.i, E.lh.o)),
@@ -17578,7 +17990,7 @@ const Fmt = {
   },
   clearAll() {
     const S = this.st(); S.sources = S.sources.filter(s => s.status === 'run' || s.status === 'wait'); this.el.ta.value = ''; S.edited = false;
-    Object.assign(S, { blocks: null, ana: null, doc: null, base: null, ai: false, inl: false, stale: false, picked: { obj: false, tpl: false }, fname: '' });
+    Object.assign(S, { blocks: null, ana: null, doc: null, base: null, ai: false, inl: false, stale: false, picked: { obj: false, tpl: false }, fname: '', mySize: false, smi: null }); this.smartBar(null);
     this.el.fname.value = ''; this.el.fname.placeholder = 'ชื่อไฟล์';
     ['c2', 'c5', 'c6', 'insp', 'stale'].forEach(k => this.el[k].classList.add('hidden')); this.el.txtBtn.classList.remove('on'); this.el.pages.innerHTML = ''; this.el.empty.classList.remove('hidden'); this._shown = false;
     this.paintSources(); this.stats();
@@ -17709,7 +18121,7 @@ const Fmt = {
     const D = FmtCore.build(S.blocks, { obj: S.obj, struct: S.struct, mode: S.mode, name: first ? first.name : '' });
     D.kind = S.ana ? S.ana.kind : 'general';
     if (!D.blocks.length && !D.title) { toast('ไม่พบเนื้อหาที่จัดรูปแบบได้', 'err'); return; }
-    S.doc = D; S.base = FmtCore.clone(D); S.ai = false; S.inl = false; S.stale = false; FmtEd.reset();
+    S.doc = D; S.base = FmtCore.clone(D); S.ai = false; S.inl = false; S.stale = false; S.smi = null; this.smartBar(null); FmtEd.reset();
     FmtAI.cancel();
     E.stale.classList.add('hidden'); E.c3.classList.remove('hidden'); E.c5.classList.remove('hidden'); E.c6.classList.remove('hidden');
     if (!S.fname) E.fname.placeholder = D.title.slice(0, 80);
@@ -17717,6 +18129,144 @@ const Fmt = {
     if (user && this.narrow()) setTimeout(() => E.c3.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   },
   revert() { const S = this.st(); if (!S.base) return; FmtEd.push(); S.doc = FmtCore.clone(S.base); S.inl = false; FmtEd.sel = null; this.render(); toast('คืนค่าผลจัดรูปแบบแล้ว', 'ok', 4000, { action: 'เลิกทำ', run: () => FmtEd.undo() }); },
+  /* ---------- 2.27 หน้าตาทั้งเอกสาร: จุดย้อนกลับของสไตล์ ---------- */
+  styleSnap() {
+    const S = this.st(), cfg = Object.assign({}, S.cfg), deco = Object.assign({}, S.deco); delete cfg.deco; delete cfg.lay; ['imgs', 'bgImg', 'stk'].forEach(k => delete deco[k]);
+    return { cfg, deco, lay: Object.assign({}, S.lay), tpl: S.tpl, picked: Object.assign({}, S.picked), userPal: S.userPal, mySize: S.mySize, smi: S.smi, inl: S.inl };
+  },
+  styleBack(y) {
+    const S = this.st(); Object.assign(S.deco, y.deco); Object.assign(S.lay, y.lay); S.cfg = Object.assign({}, y.cfg, { deco: S.deco, lay: S.lay });
+    ['tpl', 'picked', 'userPal', 'mySize', 'smi', 'inl'].forEach(k => { S[k] = y[k]; });
+    this.saveDeco(); this.save('lay', JSON.stringify(S.lay)); this.smartBar(null); this.paintLook();
+  },
+  paintLook() { this.paintTools(); this.paintOpts(); this.paintPaper(); this.paintDeco(); },
+  /* ---------- 2.27 ขนาดตัวอักษรทั้งเอกสาร (pt) — เนื้อหาที่ล้นไหลขึ้นหน้าใหม่เอง ---------- */
+  PT: [8, 36],
+  p2x(pt) { return Math.round(pt * 4000 / 3) / 1000; },
+  ptOf(px) { return Math.round(px * 0.75 * 10) / 10; },
+  paintSize() {
+    const S = this.st(), E = this.el; if (!E.szL) return; const pt = this.ptOf(this.ecfg().size);
+    E.szL.textContent = pt + ' pt'; E.szM.disabled = pt <= this.PT[0]; E.szP.disabled = pt >= this.PT[1];
+  },
+  docSize(d) {
+    const S = this.st(), cur = this.ptOf(this.ecfg().size), [a, b] = this.PT;
+    return this.setDocSize(clamp(Math.round(cur) + d, a, b));
+  },
+  async setDocSize(pt) {
+    const S = this.st(), n0 = S.npg, ed = FmtEd.ed(); if (ed) this.syncEl(ed);
+    const cur = this.ptOf(this.ecfg().size); if (Math.abs(cur - pt) < 0.05) return;
+    if (S.doc) FmtEd.push(FmtEd.snap(true));
+    /* “พอดี 1 หน้า” จะย่อกลับทันที → ขยายตัวอักษร = ปิดให้ แล้วปล่อยให้ขึ้นหน้าใหม่ */
+    const off = S.lay.fit1 && pt > cur; if (off) { S.lay.fit1 = false; this.save('lay', JSON.stringify(S.lay)); }
+    S.mySize = true; S.cfg.size = this.p2x(pt); this.paintTools(); if (!S.doc) return;
+    await this.render();
+    const n = S.npg, pg = S.view === 'a4' && n0 && n !== n0 ? ` • ${n0} → ${n} หน้า` : '';
+    if (this._szT) { this._szT.remove(); this._szT = null; }                      // กดติดกันหลายครั้ง: เหลือข้อความล่าสุดอันเดียว
+    if (pg || off) this._szT = toast(`ทั้งเอกสาร ${pt} pt${pg}${off ? ' • ปิด “พอดี 1 หน้า” แล้ว' : ''}`, 'ok', 2200);
+  },
+  sizeMenu(btn) {
+    const cur = this.ptOf(this.ecfg().size);
+    menu(btn, [{ head: 'ขนาดตัวอักษรทั้งเอกสาร' }, ...[10, 11, 12, 14, 16, 18, 20, 24, 28].map(v => ({ icon: Math.abs(v - cur) < 0.05 ? 'check' : 'type', label: v + ' pt', run: () => this.setDocSize(v) }))]);
+  },
+  /* ---------- 2.27 ตกแต่งอัจฉริยะ: อ่านเนื้อหา → จัดโครง → เลือกแนวที่เข้ากัน → หาขนาด/ระยะที่ทำให้หน้าเต็มสวย ---------- */
+  smartKind() {
+    const S = this.st(); if (S.picked.obj && S.obj) return { cute: 'study' }[S.obj] || S.obj;
+    const k = (S.ana && S.ana.kind) || (S.doc && S.doc.kind) || 'general'; return FM_LOOK[k] ? k : 'general';
+  },
+  looks() {
+    const S = this.st(), k = this.smartKind(), L = FM_LOOK[k].slice(), base = FmtRender.base(S.cfg);
+    /* ผู้ใช้เลือกสไตล์ไว้เองก่อน → เริ่มจากสไตล์นั้น */
+    if (S.smi == null) this._mine = S.picked.tpl === true && base !== L[0][1] && FM_TPL_DEF[base] ? base : '';
+    if (this._mine) { const t = FM_TPL.find(x => x[0] === this._mine), i = L.findIndex(x => x[1] === this._mine); L.unshift(i >= 0 ? L.splice(i, 1)[0] : [t[1], this._mine, {}]); }
+    return L;
+  },
+  async smart() {
+    const S = this.st(), E = this.el; if (this._sm) return;
+    const ed = FmtEd.ed(); if (ed) this.syncEl(ed);
+    if (!S.doc) { if (!E.ta.value.trim()) return toast('ยังไม่มีเอกสาร — นำเข้าไฟล์หรือวางข้อความก่อนนะ', 'err'); await this.format(false); if (!S.doc) return; }
+    this._sm = true; E.smart.classList.add('busy'); E.smart.disabled = true; await new Promise(r => setTimeout(r, 30));
+    try {
+      const before = FmtEd.snap(true), n0 = S.npg, D = FmtCore.clone(S.doc), did = [], V = this.looks(), i = S.smi == null ? 0 : (S.smi + 1) % V.length, [name, tpl, over, deco] = V[i], kind = this.smartKind();
+      if (!D.sm) { this.smartDoc(D, kind, did); D.sm = 1; }
+      const hs = D.blocks.filter(b => b.t === 'h'), tb = D.blocks.filter(b => b.t === 'table'), cols = Math.max(0, ...tb.map(b => FmtTbl.ncol(b)));
+      const cfg = Object.assign({ tpl }, FM_TPL_DEF[tpl], over);
+      if (S.userPal && i === 0) cfg.pal = S.userPal;
+      if (hs.length < 3) cfg.num = false;
+      if (cols >= 7) cfg.margin = 'narrow'; else if (cols >= 5 && cfg.margin === 'wide') cfg.margin = 'normal';
+      cfg.size = S.mySize ? S.cfg.size : this.p2x(Math.round(this.ptOf(cfg.size) * 2) / 2);
+      /* ลายรอบหน้า: ไม่แตะพื้นหลัง/รูปที่ผู้ใช้ใส่เอง */
+      const d = S.deco, own = FmtBg.id(S.cfg) || d.mode === 'img';
+      if (!own) { d.mode = deco && tpl === 'cute' ? 'auto' : 'off'; if (d.mode === 'auto') Object.assign(d, { set: deco, sign: '', pages: 'first' }); }
+      S.lay.smart = true; cfg.deco = d; cfg.lay = S.lay;
+      try { await App.loadExtraFonts(); await Promise.race([FmtSmart.loadFont(cfg.size, cfg.font), sleep(2500)]); } catch (e) {}
+      const M = this.tune(D, cfg);
+      if (M.n >= 5 && hs.filter(b => b.lv <= 2).length >= 5 && !D.blocks.some(b => b.t === 'toc')) { cfg.toc = true; did.push('เพิ่มสารบัญ'); }
+      FmtEd.push(before);
+      S.doc = D; S.cfg = cfg; S.tpl = tpl; S.picked.tpl = S.picked.tpl || 'smart'; S.smi = i; this.saveDeco(); this.save('lay', JSON.stringify(S.lay)); this.paintLook();
+      FmtEd.sel = null; await this.render();
+      const lv = new Set(hs.map(b => b.lv)).size, co = D.blocks.filter(b => b.t === 'co').length;
+      const info = [...did, lv && `หัวข้อ ${lv} ระดับ`, co && `กล่องเน้น ${co}`, tb.length && `ตาราง ${tb.length} พอดีหน้า`, `${this.ptOf(this.ecfg().size)} pt`, `${S.npg || M.n} หน้า` + (n0 && S.npg && n0 !== S.npg ? ` (เดิม ${n0})` : '')].filter(Boolean);
+      this.smartBar({ name, i, n: V.length, info });
+    } catch (e) { console.error(e); toast('ตกแต่งไม่สำเร็จ: ' + (e.message || e), 'err', 5000); }
+    finally { this._sm = false; E.smart.classList.remove('busy'); E.smart.disabled = false; }
+  },
+  smartBar(r) {
+    const E = this.el; if (!E.smr) return; E.smr.classList.toggle('hidden', !r); E.smr.innerHTML = ''; if (!r) return;
+    E.smr.append(h('span', { class: 'fm-smr-i', html: icon('wand', 'sm') }), h('div', { class: 'fm-smr-t' }, h('b', {}, r.name), h('small', {}, r.info.join(' • '))),
+      h('button', { class: 'btn sm', type: 'button', title: 'ลองแนวถัดไป', html: icon('refresh', 'sm') + `<span>แบบอื่น ${r.i + 1}/${r.n}</span>`, onclick: () => this.smart() }),
+      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => FmtEd.undo() }, 'เลิกทำ'),
+      h('button', { class: 'ibtn sm', type: 'button', title: 'ปิด', 'aria-label': 'ปิด', html: icon('x', 'sm'), onclick: () => this.smartBar(null) }));
+  },
+  /* จัดโครงเนื้อหา (ทำครั้งเดียวต่อเอกสาร ไม่เปลี่ยนถ้อยคำ) — ส่วนที่ผู้ใช้จัดรูปแบบเองแล้วไม่ถูกแตะ */
+  smartDoc(D, kind, did) {
+    const S = this.st(), n = f => D.blocks.filter(f).length, keep = S.mode === 'keep' || kind === 'legal' || kind === 'research' || S.struct.includes('keep');
+    /* ย่อหน้าว่าง • เส้นคั่นซ้ำ/หัวท้าย • เส้นคั่นที่อยู่ติดหัวข้อ */
+    const nb = D.blocks.length;
+    D.blocks = D.blocks.filter(b => !(b.t === 'p' && !FmtCore.plain(b.text).trim()) && !(b.t === 'list' && !b.items.some(x => String(x.text || '').trim())));
+    D.blocks = D.blocks.filter((b, i, A) => b.t !== 'hr' || (i > 0 && i < A.length - 1 && A[i - 1].t !== 'hr' && A[i + 1].t !== 'h' && A[i - 1].t !== 'h'));
+    if (D.blocks.length < nb) did.push('ตัดส่วนว่าง');
+    /* ระดับหัวข้อต่อเนื่อง ไม่ข้ามขั้น */
+    const lvs = Array.from(new Set(D.blocks.filter(b => b.t === 'h').map(b => b.lv))).sort(), to = lvs.length === 1 ? [2] : [1, 2, 3];
+    if (lvs.some((v, i) => v !== to[Math.min(i, 2)])) { D.blocks.forEach(b => { if (b.t === 'h') b.lv = to[Math.min(2, lvs.indexOf(b.lv))]; }); did.push('เรียงระดับหัวข้อ'); }
+    if (!keep) {
+      const hold = [], mine = b => b.t === 'p' && (b.al || b.fs || b.fg || b.bg || b.lead || b.hang || b.glue);
+      let B = D.blocks.map(b => { if (!mine(b)) return b; hold.push(b); return { t: '_p', k: hold.length - 1 }; });
+      const c0 = [n(b => b.t === 'h'), n(b => b.t === 'list'), n(b => b.t === 'co'), n(b => b.t === 'table')], k = t => B.filter(b => b.t === t).length;
+      B = FmtCore.regroup(B); B.forEach(b => { delete b.nohead; });
+      if (kind !== 'article') B = FmtCore.tablify(B);
+      if (!c0[2]) B = FmtCore.calloutify(B, kind);
+      if (!B.some(b => b.t === 'stats') && (kind === 'report' || kind === 'general')) B = FmtCore.smartCards(B);
+      FmtCore.steps(B, kind === 'manual');
+      if (kind === 'article' && !hold.some(b => b.lead)) { const p = B.find(b => b.t === 'p'); if (p && FmtCore.plain(p.text).length > 60) p.lead = true; }
+      if (k('h') > c0[0]) did.push(`แยกหัวข้อเพิ่ม ${k('h') - c0[0]}`);
+      if (k('list') + k('table') > c0[1] + c0[3]) did.push('แปลงเป็นรายการ/ตาราง');
+      D.blocks = B.map(b => b.t === '_p' ? hold[b.k] : b);
+    }
+  },
+  /* วัดผลการจัดหน้าแบบไม่แสดง: จำนวนหน้า • ความเต็มของหน้าสุดท้าย • ที่ว่างท้ายหน้าอื่น ๆ */
+  measure(D, cfg) {
+    const host = this.fitHost(); host.innerHTML = ''; const P = FmtPage.flow(FmtRender.atoms(D, cfg, false), cfg, host, D.title);
+    const f = P.map(p => { const b = p.querySelector('.fm-pbody'), L = Array.from(b.children).filter(x => !x.classList.contains('fm-pbk')), l = L[L.length - 1], r = b.getBoundingClientRect(); return l ? clamp((l.getBoundingClientRect().bottom - r.top) / r.height, 0, 1) : 0; });
+    host.innerHTML = ''; return { n: P.length, last: f[f.length - 1] || 0, gap: f.slice(0, -1).reduce((a, x) => a + 1 - x, 0) };
+  },
+  /* ลองขนาด/ระยะบรรทัด/ขอบกระดาษใกล้เคียงค่าของสไตล์ แล้วเลือกชุดที่หน้าเต็มสวย ไม่มีหน้าสุดท้ายที่เหลือไม่กี่บรรทัด */
+  tune(D, cfg) {
+    const S = this.st(), brk = D.blocks.some(b => b.t === 'pb'), t0 = performance.now(), base = { size: cfg.size, lh: cfg.lh, margin: cfg.margin };
+    let m0 = this.measure(D, cfg); if (FmtSmart.fit1(cfg)) return m0;
+    const MG = ['narrow', 'normal', 'wide'], score = (m, dev, n0) => (m.n === 1 ? Math.max(0, 0.6 - m.last) * 1.6 : Math.max(0, 0.3 - m.last) * 7 + (brk ? 0 : m.gap * 0.5) + (m.n - Math.min(n0, m.n)) * 0.9) + (m.n - n0) * 0.45 + dev;
+    let best = { c: base, m: m0, v: score(m0, 0, m0.n) };
+    const pt = this.ptOf(cfg.size), szs = S.mySize ? [0] : m0.n === 1 && /^(?:legal|thesis)$/.test(cfg.tpl) ? [0] : m0.n === 1 && m0.last < 0.6 ? [0.5, 1, 1.5, 2] : [0, -0.5, 0.5, -1], T = [];
+    szs.forEach(z => [0, -0.08, 0.08].forEach(l => [0, -1].forEach(g => {
+      const k = MG.indexOf(base.margin) + g; if (k < 0 || (m0.n === 1 && g) || (!z && !l && !g)) return;
+      T.push({ c: { size: this.p2x(clamp(pt + z, ...this.PT)), lh: Math.round((base.lh + l) * 100) / 100, margin: MG[k] }, dev: Math.abs(z) * (m0.n === 1 && z > 0 ? 0.03 : 0.35) + Math.abs(l) * 1.6 + Math.abs(g) * 0.3 });
+    })));
+    T.sort((a, b) => a.dev - b.dev);
+    for (const t of T) {
+      if (best.v <= t.dev + 0.02 || performance.now() - t0 > 1100) break;
+      const m = this.measure(D, Object.assign({}, cfg, t.c)), v = score(m, t.dev, m0.n); if (v < best.v - 0.02) best = { c: t.c, m, v };
+    }
+    Object.assign(cfg, best.c); return best.m;
+  },
   /* ---------- ปรับแต่งละเอียด ---------- */
   setCfg(o, live) {
     const S = this.st(); Object.assign(S.cfg, o);
@@ -17727,7 +18277,7 @@ const Fmt = {
     const S = this.st(), E = this.el, c = S.cfg; if (!E.font) return;
     if (!FM_FONTS.some(f => f[0] === c.font)) E.font.append(h('option', { value: c.font }, c.font));
     E.font.value = c.font;
-    E.size.i.value = c.size; E.size.o.textContent = c.size + ' px'; E.lh.i.value = c.lh; E.lh.o.textContent = (+c.lh).toFixed(2);
+    { const pt = this.ptOf(c.size); E.size.i.value = pt; E.size.o.textContent = pt + ' pt'; this.paintSize(); } E.lh.i.value = c.lh; E.lh.o.textContent = (+c.lh).toFixed(2);
     $$('button', E.margin).forEach(b => b.classList.toggle('on', b.dataset.v === c.margin));
     $$('.fm-pal', E.pal).forEach(b => b.classList.toggle('on', typeof c.pal === 'object' ? b.dataset.v === 'custom' : b.dataset.v === c.pal));
     ['icons', 'co', 'badge', 'num', 'toc', 'tblx'].forEach(k => { const s = E['sw_' + k]; if (s) { s.classList.toggle('on', !!c[k]); s.setAttribute('aria-checked', String(!!c[k])); } });
@@ -17759,7 +18309,7 @@ const Fmt = {
       const pack = await FmtAI.run(text, o, n => { E.aiProg.textContent = `กำลังจัดเกลาเอกสาร… ${n.toLocaleString('th-TH')} ตัวอักษร`; });
       const D = FmtAI.toDoc(pack, o); D.kind = S.ana ? S.ana.kind : 'general';
       if (S.mode === 'smart') D.blocks = FmtCore.smartCards(D.blocks);
-      S.doc = D; S.base = FmtCore.clone(D); S.ai = true; S.inl = false; S.stale = false; E.stale.classList.add('hidden'); FmtEd.reset();
+      S.doc = D; S.base = FmtCore.clone(D); S.ai = true; S.inl = false; S.stale = false; S.smi = null; this.smartBar(null); E.stale.classList.add('hidden'); FmtEd.reset();
       await this.render();
       toast('AI จัดเกลาโครงสร้างเสร็จแล้ว ✨ — แก้ไขต่อหรือส่งออกได้เลย', 'ok', 4000);
     } catch (e) { console.error(e); if (e.name !== 'AbortError') toast('AI จัดรูปแบบไม่สำเร็จ: ' + (e.message || e) + ' — ใช้ผลจัดในเครื่องแทน', 'err', 6500); }
@@ -17773,7 +18323,7 @@ const Fmt = {
     try { await App.loadExtraFonts(); await Promise.race([FmtSmart.loadFont(S.cfg.size, S.cfg.font), sleep(2500)]); } catch (e) {}
     if (tk !== this._rt) return;
     S.fitK = S.view === 'a4' && FmtSmart.fit1(S.cfg) ? this.fitK(D) : 1;
-    const cfg = this.ecfg(), atoms = FmtRender.atoms(D, cfg, true);
+    const cfg = this.ecfg(), atoms = FmtRender.atoms(D, cfg, true), at = this.anchor();
     E.pages.innerHTML = '';
     if (S.view === 'web') {
       const doc = h('div', { class: FmtRender.cls(cfg) + ' fm-web', style: FmtRender.vars(cfg) }), L = FmtDeco.page(cfg, 0), bgs = FmtBg.src(cfg), paper = FmtBg.paper(cfg);
@@ -17788,9 +18338,19 @@ const Fmt = {
       const fit1 = FmtSmart.fit1(S.cfg);
       E.pinfo.textContent = `A4 • ${pages.length} หน้า • ขอบ ${Math.round(FmtSmart.side(cfg) * 0.2646)} มม.` + (S.fitK < 0.995 ? ` • ย่อ ${Math.round(S.fitK * 100)}%` : '') + (fit1 && pages.length > 1 ? ' • ยังเกิน 1 หน้า (ลองลดเนื้อหา/ขอบกระดาษ)' : '');
     }
-    this.fit(); this.paintAI();
+    this.fit(); this.toAnchor(at); this.paintAI(); this.paintSize();
     E.revert.classList.toggle('hidden', !S.inl);
     FmtEd.after();
+  },
+  /* วาดใหม่แล้วอยู่ที่เดิม: จำบล็อกบนสุดที่กำลังอ่าน */
+  anchor() {
+    const E = this.el, st = E.stage; if (!st || st.scrollTop < 6) return null;
+    const y = st.getBoundingClientRect().top + 6, a = $$('[data-b]', E.pages).find(x => x.getBoundingClientRect().bottom > y); if (!a) return null;
+    const r = a.getBoundingClientRect(); return { b: a.dataset.b, f: clamp((y - r.top) / Math.max(1, r.height), -0.5, 1), k: $$(`[data-b="${a.dataset.b}"]`, E.pages).indexOf(a) };
+  },
+  toAnchor(at) {
+    if (!at) return; const st = this.el.stage, L = $$(`[data-b="${at.b}"]`, this.el.pages), a = L[Math.min(at.k, L.length - 1)]; if (!a) return;
+    const r = a.getBoundingClientRect(); st.scrollTop += r.top + at.f * r.height - st.getBoundingClientRect().top - 6;
   },
   /* ค่าตั้งที่ใช้แสดงผลจริง (ย่อตัวอักษรเมื่อเปิด “พอดี 1 หน้า”) */
   ecfg(k) {
@@ -17798,8 +18358,9 @@ const Fmt = {
     return k >= 0.995 ? c : Object.assign({}, c, { size: Math.round(c.size * k * 4) / 4 });
   },
   /* หาอัตราย่อที่มากที่สุดที่ยังพอดี 1 หน้า (ค้นหาแบบแบ่งครึ่ง) */
+  fitHost() { let host = this._fh; if (!host || !host.isConnected) { host = this._fh = h('div', { class: 'fm-fithost', 'aria-hidden': 'true', style: { position: 'fixed', left: '-12000px', top: '0', visibility: 'hidden', pointerEvents: 'none' } }); document.body.append(host); } return host; },
   fitK(D, slack) {
-    let host = this._fh; if (!host || !host.isConnected) { host = this._fh = h('div', { class: 'fm-fithost', 'aria-hidden': 'true', style: { position: 'fixed', left: '-12000px', top: '0', visibility: 'hidden', pointerEvents: 'none' } }); document.body.append(host); }
+    const host = this.fitHost();
     const ok = k => { host.innerHTML = ''; const c = this.ecfg(k); return FmtPage.flow(FmtRender.atoms(D, c, false), c, host, D.title, { slack }).length <= 1; };
     let res = 1;
     if (!ok(1)) {
@@ -17831,15 +18392,20 @@ const Fmt = {
     }).join('');
     return walk(el).replace(/ /g, ' ').replace(/\*\*\*\*/g, '').replace(/====/g, '').replace(/\*\*(\s*)\*\*/g, '$1');
   },
+  /* ข้อความเดียวกันที่ถูกแบ่งข้ามหน้า → ทุกส่วนตามลำดับ */
+  parts(el) {
+    const fe = el.closest('[data-f]') || el, holder = fe.closest('[data-b]'); if (!holder || !this.el.stage || !this.el.stage.contains(fe)) return [fe];
+    const b = holder.dataset.b, q = `[data-f="${fe.dataset.f}"]` + (fe.dataset.i != null ? `[data-i="${fe.dataset.i}"]` : ''), L = $$(`[data-b="${b}"]${q},[data-b="${b}"] ${q}`, this.el.stage);
+    return L.includes(fe) ? L : [fe];
+  },
   syncEl(el) {
     const D = this.st().doc; if (!D) return;
     const f = el.dataset.f, holder = el.closest('[data-b]'), bi = holder ? +holder.dataset.b : -1;
     if (bi < 0) { if (f === 'title' || f === 'sub') D[f] = FmtCore.plain(this.fromEl(el)).replace(/\n+/g, ' ').trim(); else if (f === 'pre') D.pre = this.fromEl(el).replace(/^\n+|\n+$/g, ''); return; }
     const b = D.blocks[bi]; if (!b) return;
-    const txt = () => this.fromEl(el).replace(/^\n+|\n+$/g, '');
+    const txt = () => (f === 'cell' ? [el] : this.parts(el)).map(x => this.fromEl(x)).join('').replace(/\*\*\*\*|====/g, '').replace(/^\n+|\n+$/g, '');
     if (f === 'text') {
-      if (b.t === 'p') b.text = $$(`[data-b="${bi}"][data-f="text"]`, this.el.stage).map(x => this.fromEl(x)).join('').replace(/^\n+|\n+$/g, '');
-      else if (b.t === 'h') b.text = txt().replace(/\n+/g, ' ');
+      if (b.t === 'h') b.text = txt().replace(/\n+/g, ' ');
       else b.text = txt();
     } else if (f === 'item') { const k = +el.dataset.i; if (b.t === 'list' && b.items[k]) b.items[k].text = txt().replace(/\n+/g, ' '); else if (b.t === 'co' && b.items) b.items[k] = txt().replace(/\n+/g, ' '); }
     else if (f === 'cell') { const r = +el.dataset.r, c = +el.dataset.c, v = txt().replace(/\n{3,}/g, '\n\n'); if (r < 0 && b.head) b.head[c] = v; else if (b.rows[r]) b.rows[r][c] = v; }
@@ -17912,7 +18478,7 @@ const Fmt = {
       ok.disabled = true; ok.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px"></span> กำลังบันทึก…';
       try {
         const html = FmtOut.note(D, S.cfg), font = S.cfg.font;
-        const pages = await Importer.paginate(html, 'a4', { font, size: Math.round(S.cfg.size), lsp: Math.min(2, +S.cfg.lh || 1.6), paper: 'blank' });
+        const pages = await Importer.paginate(html, 'a4', { font, size: Math.round(this.ecfg().size * 10) / 10, lsp: Math.min(2, +S.cfg.lh || 1.6), paper: 'blank' });
         const meta = { id: uid('d_'), kind: 'doc', type: 'notebook', name: (name.value.trim() || D.title).slice(0, 120), folder: sel.value || null, cover: { style: 'gradient', colors: COVER_COLORS[ci], emoji: emo }, createdAt: now(), order: -now(), pages: pages.length, text: htmlToText(html).replace(/\s+/g, ' ').slice(0, 3000), tpl: 'blank', paper: '#ffffff', tags: ['จัดรูปแบบ'] };
         Store.put(meta); await Store.putContent(meta.id, { v: 1, pages: pages.map(p => Object.assign({ strokes: [], objs: [] }, p)) });
         md.close();
@@ -19243,12 +19809,12 @@ const Pomo = {
 };
 
 /* =====================================================================
-   Admin — จัดการบัญชีผู้ใช้ทั้งหมด (เฉพาะผู้ดูแลระบบ)
+   Admin — จัดการบัญชีผู้ใช้ทั้งหมด (เฉพาะเจ้าของแอพ)
    ===================================================================== */
 const AdminDialog = {
   users: [], outside: [], q: '', registerOpen: true, sort: 'recent', src: 'all', info: {},
   async open() {
-    if (!Auth.isAdmin()) return toast('เฉพาะผู้ดูแลระบบเท่านั้น', 'err');
+    if (!Auth.isAdmin()) return toast('เฉพาะเจ้าของแอพเท่านั้น', 'err');
     const body = h('div', { class: 'adm' });
     const add = h('button', { class: 'btn primary', html: icon('plus') + 'สร้างบัญชี' }), refresh = h('button', { class: 'btn', html: icon('refresh') + 'รีเฟรช' }), csv = h('button', { class: 'btn ghost', html: icon('download') + 'ส่งออกรายชื่อ' });
     this.md = modal({ title: 'จัดการบัญชีผู้ใช้', icon: 'users', body, foot: [csv, refresh, add], cls: 'wide adm-modal' });
@@ -19314,7 +19880,7 @@ const AdminDialog = {
     const sortSel = h('select', { class: 'adm-sort', 'aria-label': 'เรียงลำดับ', onchange: () => { this.sort = sortSel.value; paint(); } }, ...[['recent', 'เข้าใช้ล่าสุด'], ['new', 'ลงทะเบียนล่าสุด'], ['name', 'ชื่อ ก–ฮ']].map(([v, l]) => h('option', { value: v, selected: this.sort === v || null }, 'เรียง: ' + l)));
     const paint = () => {
       list.innerHTML = ''; const q = this.q.toLowerCase();
-      const cmp = { recent: (a, c) => (c.role === 'admin') - (a.role === 'admin') || (c.lastLogin || 0) - (a.lastLogin || 0), new: (a, c) => (c.created || 0) - (a.created || 0), name: (a, c) => (a.display || a.user).localeCompare(c.display || c.user, 'th') }[this.sort] || (() => 0);
+      const cmp = { recent: (a, c) => !!c.owner - !!a.owner || (c.lastLogin || 0) - (a.lastLogin || 0), new: (a, c) => (c.created || 0) - (a.created || 0), name: (a, c) => (a.display || a.user).localeCompare(c.display || c.user, 'th') }[this.sort] || (() => 0);
       const rows = ALL.filter(u => (this.src === 'all' || u.st === this.src) && (!q || u.user.includes(q) || (u.display || '').toLowerCase().includes(q) || (u.device || '').toLowerCase().includes(q))).sort(cmp);
       shown.textContent = `แสดง ${rows.length.toLocaleString('th-TH')} จาก ${ALL.length.toLocaleString('th-TH')} บัญชี`;
       if (!rows.length) list.append(h('div', { class: 'adm-empty' }, h('div', {}, '🔍'), h('b', {}, 'ไม่พบบัญชี'), h('span', { class: 'tiny muted' }, q ? 'ลองค้นหาด้วยคำอื่น' : 'ยังไม่มีผู้ลงทะเบียนในกลุ่มนี้')));
@@ -19344,14 +19910,13 @@ const AdminDialog = {
     const r = h('div', { class: 'adm-row' + (off ? ' off' : '') });
     const av = this.avatar(u); if (on) av.append(h('i', { class: 'adm-on', title: 'เข้าใช้ใน 24 ชม.' }));
     const info = h('div', { class: 'adm-info' },
-      h('div', { class: 'adm-name' }, h('b', {}, u.display || u.user), u.role === 'admin' ? h('span', { class: 'role-badge' }, 'ADMIN') : '', self ? h('span', { class: 'pill me' }, 'คุณ') : '', u.created > weekAgo ? h('span', { class: 'pill new' }, 'ใหม่') : '', off ? h('span', { class: 'pill off' }, 'ระงับ') : ''),
+      h('div', { class: 'adm-name' }, h('b', {}, u.display || u.user), u.owner ? h('span', { class: 'role-badge' }, 'ADMIN') : '', self ? h('span', { class: 'pill me' }, 'คุณ') : '', u.created > weekAgo ? h('span', { class: 'pill new' }, 'ใหม่') : '', off ? h('span', { class: 'pill off' }, 'ระงับ') : ''),
       h('div', { class: 'adm-sub' }, h('span', { class: 'mono' }, '@' + u.user), h('span', {}, 'ลงทะเบียน ' + (fmtDate(u.created) || '-')), h('span', {}, 'เข้าใช้ ' + this.ago(u.lastLogin)), h('span', {}, (u.logins || 0).toLocaleString('th-TH') + ' ครั้ง'), u.items != null ? h('span', {}, u.items.toLocaleString('th-TH') + ' รายการ') : ''));
     const more = h('button', { class: 'ibtn sm', html: icon('moreV', 'sm'), title: 'จัดการ', 'aria-label': 'จัดการบัญชี @' + u.user });
     more.onclick = () => menu(more, [
       { icon: 'key', label: 'รีเซ็ตรหัสผ่าน', run: () => this.reset(u) },
       { icon: 'edit', label: 'เปลี่ยนชื่อที่แสดง', run: () => this.rename(u) },
       !u.owner && !self ? { icon: 'user', label: 'เปลี่ยนชื่อผู้ใช้ (+ ตั้งรหัสผ่านใหม่)', run: () => this.renameUser(u) } : null,
-      !u.owner && !self ? { icon: 'user', label: u.role === 'admin' ? 'ถอดสิทธิ์ผู้ดูแลระบบ' : 'ตั้งเป็นผู้ดูแลระบบ', run: () => this.update(u, { role: u.role === 'admin' ? 'user' : 'admin' }, 'เปลี่ยนสิทธิ์แล้ว') } : null,
       !u.owner && !self ? { icon: off ? 'unlock' : 'lock', label: off ? 'เปิดใช้งานบัญชี' : 'ระงับบัญชี', run: () => this.update(u, { status: off ? 'active' : 'disabled' }, off ? 'เปิดใช้งานแล้ว' : 'ระงับบัญชีแล้ว') } : null,
       Backend.mode() !== 'local' ? { icon: 'logout', label: 'บังคับออกจากระบบทุกอุปกรณ์', run: () => this.update(u, { logoutAll: true }, 'ออกจากระบบทุกอุปกรณ์แล้ว') } : null,
       !u.owner && !self ? '-' : null,
@@ -19383,7 +19948,7 @@ const AdminDialog = {
       h('div', { class: 'creds info' }, row('ที่เก็บข้อมูล', this.srcLabel(own ? 'own' : 'local')), own ? row('Google Sheets', '…' + d.where) : '', row('อุปกรณ์', d.device),
         row('ลงทะเบียนเมื่อ', fmtDate(d.created)), row('เข้าใช้ล่าสุด', d.lastLogin ? fmtDate(d.lastLogin) : ''), row('จำนวนครั้งที่เข้าใช้', String(d.logins || 0)),
         row('ส่งรายชื่อครั้งล่าสุด', d.lastSeen ? fmtDate(d.lastSeen) : ''), row('เวอร์ชันแอพ', d.appVer)),
-      h('div', { class: 'small muted' }, own ? 'บัญชีนี้เก็บสมุดไว้ใน Google Sheets ของเจ้าของเอง — รหัสผ่านและข้อมูลอยู่ที่ชีตนั้น ผู้ดูแลชีตนั้น (คนแรกที่ลงทะเบียนในชีต) จัดการบัญชีได้เอง'
+      h('div', { class: 'small muted' }, own ? 'บัญชีนี้เก็บสมุดไว้ใน Google Sheets ของเจ้าของเอง — รหัสผ่านและข้อมูลอยู่ที่ชีตนั้น จัดการจากที่นี่ไม่ได้'
         : 'บัญชีนี้เก็บสมุดไว้ในเครื่องของเจ้าของเท่านั้น — รหัสผ่านและข้อมูลอยู่ในอุปกรณ์นั้น จัดการจากที่นี่ไม่ได้')) });
   },
   async outRemove(d) {
@@ -19436,7 +20001,7 @@ const AdminDialog = {
     const rows = [['ชื่อผู้ใช้', 'ชื่อที่แสดง', 'ที่เก็บข้อมูล', 'สิทธิ์', 'สถานะ', 'ลงทะเบียนเมื่อ', 'เข้าใช้ล่าสุด', 'จำนวนครั้งที่เข้าใช้', 'จำนวนรายการ', 'อุปกรณ์ / ชีต', 'เวอร์ชันแอพ']]
       .concat(list.filter(u => this.src === 'all' || u.st === this.src)
         .sort((a, b) => (b.created || 0) - (a.created || 0))
-        .map(u => [u.user, u.display, this.ST[u.st][1], u.src !== 'here' ? '-' : u.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้ใช้', u.src !== 'here' ? '-' : u.status === 'disabled' ? 'ระงับ' : 'ใช้งาน',
+        .map(u => [u.user, u.display, this.ST[u.st][1], u.src !== 'here' ? '-' : u.owner ? 'เจ้าของ' : 'ผู้ใช้', u.src !== 'here' ? '-' : u.status === 'disabled' ? 'ระงับ' : 'ใช้งาน',
           d(u.created), d(u.lastLogin), u.logins || 0, u.items == null ? '' : u.items, u.src === 'own' ? 'ชีต …' + u.where + (u.device ? ' • ' + u.device : '') : u.device || '', u.appVer || '']));
     toast(`ส่งออก ${(rows.length - 1).toLocaleString('th-TH')} รายชื่อเป็นไฟล์ CSV (เปิดใน Excel / Google Sheets ได้)`, 'ok', 2600);
     shareOrDownload('lumi-users-' + dayKey() + '.csv', new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
@@ -19452,11 +20017,10 @@ const AdminDialog = {
   },
   create() {
     const dn = h('input', { placeholder: 'ชื่อที่แสดง' }), un = h('input', { placeholder: 'ชื่อผู้ใช้ (3–32 ตัว)', autocapitalize: 'off', spellcheck: 'false' }), pw = h('input', { placeholder: 'รหัสผ่านเริ่มต้น (อย่างน้อย 4 ตัว)' });
-    let role = 'user'; const rs = h('div', { class: 'seg' }); [['user', 'ผู้ใช้ทั่วไป'], ['admin', 'ผู้ดูแลระบบ']].forEach(([v, l]) => rs.append(h('button', { class: role === v ? 'on' : '', type: 'button', onclick: ev => { role = v; $$('button', rs).forEach(x => x.classList.toggle('on', x === ev.currentTarget)); } }, l)));
     const err = h('div', { class: 'err' }), ok = h('button', { class: 'btn primary' }, 'สร้างบัญชี');
-    const md = modal({ title: 'สร้างบัญชีใหม่', icon: 'user', body: h('div', { class: 'col' }, dn, un, pw, rs, err), foot: [ok] });
+    const md = modal({ title: 'สร้างบัญชีใหม่', icon: 'user', body: h('div', { class: 'col' }, dn, un, pw, err), foot: [ok] });
     ok.onclick = async () => {
-      try { const name = Auth.check(un.value, pw.value); ok.disabled = true; await AdminApi.call('adminCreate', { username: name, display: dn.value.trim() || name, passHash: await Auth.passHash(userKey(name), pw.value), role }); md.close(); toast('สร้างบัญชี @' + userKey(name) + ' แล้ว'); this.load(); }
+      try { const name = Auth.check(un.value, pw.value); ok.disabled = true; await AdminApi.call('adminCreate', { username: name, display: dn.value.trim() || name, passHash: await Auth.passHash(userKey(name), pw.value) }); md.close(); toast('สร้างบัญชี @' + userKey(name) + ' แล้ว'); this.load(); }
       catch (e) { err.textContent = e.message; } finally { ok.disabled = false; }
     };
   }
@@ -19518,7 +20082,7 @@ const Palette = {
       { ic: 'user', t: 'บัตรโปรไฟล์ของฉัน', d: 'แต่งบัตร เปลี่ยนชื่อ รูปโปรไฟล์ สถานะ', kw: 'profile card avatar name โปรไฟล์ บัตร รูป ชื่อ สถานะ แต่ง', run: () => ProfileCard.open() },
       { ic: 'settings', t: 'ตั้งค่า', kw: 'settings preferences options', run: () => SettingsDialog.open() },
       { ic: 'key', t: 'คีย์ลัดทั้งหมด', k: '?', kw: 'keyboard shortcuts hotkeys ทางลัด', run: () => SettingsDialog.open('keys') },
-      Auth.isAdmin() && { ic: 'key', t: 'จัดการบัญชีผู้ใช้', d: 'สำหรับผู้ดูแลระบบ', kw: 'admin users accounts', run: () => AdminDialog.open() },
+      Auth.isAdmin() && { ic: 'key', t: 'จัดการบัญชีผู้ใช้', d: 'เฉพาะเจ้าของแอพ', kw: 'admin users accounts', run: () => AdminDialog.open() },
       !Install.standalone() && { ic: 'download', t: 'ติดตั้งแอพลงเครื่อง', d: 'เปิดเร็ว เต็มจอ ใช้ออฟไลน์ได้', kw: 'install app pwa home screen ติดตั้ง แอป หน้าจอโฮม', run: () => Install.run() },
       { ic: 'refresh', t: 'ตรวจหาอัปเดต', d: 'เวอร์ชันที่ใช้อยู่ ' + CONFIG.APP_VERSION, kw: 'update version', run: () => Updater.check(true) },
       { ic: 'logout', t: 'ออกจากระบบ', kw: 'logout sign out', run: () => App.confirmLogout() }
@@ -19880,9 +20444,9 @@ const StorageMove = {
       if (to === 'local') {
         const users = Auth.localUsers(); let u = users[key];
         if (u && u.hash !== await sha256hex(u.salt + passHash)) throw new Error(`มีบัญชี “${key}” ในเครื่องนี้อยู่แล้ว แต่รหัสผ่านไม่ตรงกัน`);
-        if (!u) { const salt = uid('s'), first = !Object.keys(users).length; u = users[key] = { salt, hash: await sha256hex(salt + passHash), display: s.display, created: now(), role: first ? 'admin' : '' }; }
+        if (!u) { const salt = uid('s'); u = users[key] = { salt, hash: await sha256hex(salt + passHash), display: s.display, created: now(), role: key === ADMIN_USER ? 'admin' : '' }; }
         u.lastLogin = now(); u.logins = (u.logins || 0) + 1; Auth.saveLocalUsers(users);
-        sess = { user: key, display: u.display || s.display, token: 'local', role: key === ADMIN_USER || u.role === 'admin' ? 'admin' : 'user', logins: u.logins, mode: 'local' };
+        sess = { user: key, display: u.display || s.display, token: 'local', role: Auth.roleOf(key), logins: u.logins, mode: 'local' };
       } else {
         let r;
         try { r = await Backend.call('login', { username: key, passHash }, 60000, ep); }
@@ -20405,14 +20969,14 @@ async function squareImage(src, size, q = 0.84) {
    WhatsNew — “มีอะไรใหม่” ของเวอร์ชันนี้ แสดงครั้งเดียวหลังอัปเดต (และดูซ้ำได้ใน ตั้งค่า → เกี่ยวกับ)
    ===================================================================== */
 const WhatsNew = {
-  title: 'ชีทก่อนสอบ A4 • หน้าตาใหม่ที่เรียบและอ่านง่าย',
+  title: 'สมุดโน้ตหน้าตาใหม่ • ขนาดปากกาละเอียด 0.1 pt • ตกแต่งเอกสารอัจฉริยะ',
   items: [
-    ['📄', 'ชีทก่อนสอบ A4', 'สรุปเป็นกระดาษ A4 เต็มหน้า มีกล่อง “อ่านแค่นี้ก่อนสอบ” แยกหลัก เงื่อนไข ผล ข้อยกเว้น ตัวเลขต้องจำ แนวเขียนตอบ และคำถามทวนความจำ'],
-    ['✍️', 'แก้บนกระดาษได้เลย', 'กด “แก้ไข” แล้วพิมพ์ ไฮไลต์ เพิ่มหรือลบบรรทัดได้ • เลือกแบบลายมือ เรียบ หรือขาวดำ และบังคับให้พอดี 1–2 หน้าได้'],
-    ['📤', 'ส่งออกและส่งต่อ', 'PDF รูปภาพ Word พิมพ์ และส่งเข้า GoodNotes • “บันทึกเป็นสมุด” แล้วจดทับหรือแก้ข้อความต่อในแอพ'],
-    ['✨', 'หน้าตาใหม่', 'เมนูสั้นลง ปุ่มเป็นระเบียบ คำอธิบายน้อยลง • ตั้งค่าและออกจากระบบอยู่ในเมนูชื่อผู้ใช้ด้านล่างซ้าย'],
+    ['🖊️', 'ขนาดปากกาเป็น pt', 'ปรับทีละ 0.1 pt หรือพิมพ์ตัวเลขเองได้ • มี 3 ขนาดประจำต่อเครื่องมือ • เลือกเส้นที่เขียนไว้แล้วเปลี่ยนขนาดภายหลังได้'],
+    ['📓', 'สมุดโน้ตหน้าตาใหม่', 'แถบบนเป็นเรื่องเอกสาร แถบล่างเป็นเครื่องมือ ขนาด และสี • แตะเครื่องมือซ้ำเพื่อตั้งค่า • แผงหน้ากระดาษอยู่ด้านซ้าย • มีโหมดอ่านอย่างเดียว'],
+    ['🔠', 'ขยายตัวอักษรทั้งเอกสาร', 'กด A+ ในหน้าจัดรูปแบบเอกสาร ตัวอักษรใหญ่ขึ้นทั้งเอกสาร ส่วนที่เกินไหลไปหน้าใหม่ให้เอง ตารางยาวแบ่งหน้าพร้อมหัวตาราง'],
+    ['🪄', 'ตกแต่งอัจฉริยะ', 'กดครั้งเดียว เลือกสไตล์ สี ฟอนต์ ขนาด และกล่องเน้นให้เข้ากับเอกสาร • กดซ้ำเพื่อดูแบบอื่น เลิกทำได้'],
   ],
-  prev: ['2.25 — ปากกาลบแม่นขึ้น และศูนย์วิจัย', ['ขีดฆ่าลบแม่นขึ้น วงแล้วแตะค้างเพื่อเลือก', 'ศูนย์วิจัยตั้งแต่ชื่อเรื่องถึงส่งเล่ม พร้อมแบบฟอร์ม อ้างอิง และสถิติ', 'สรุปและจัดเอกสารวิชาการแม่นขึ้น']],
+  prev: ['2.26 — ชีทก่อนสอบ A4 และหน้าตาใหม่', ['ชีทก่อนสอบ A4 เต็มหน้า แก้บนกระดาษได้เลย', 'ส่งออก PDF รูปภาพ Word ส่งเข้า GoodNotes หรือบันทึกเป็นสมุด', 'เมนูสั้นลง ปุ่มเป็นระเบียบ อ่านง่ายขึ้น']],
   mm(v) { return String(v || CONFIG.APP_VERSION).split('.').slice(0, 2).join('.'); },
   /* “ไม่ต้องแสดงจุดแจ้งของใหม่” — จำทั้งในเครื่อง และในการตั้งค่าของบัญชี (ซิงค์ไปเครื่องอื่น) */
   off() { return localStorage.getItem('lumi.updQuiet') === '1' || !!(Auth.session && IDB.db && Store.settings.updQuiet); },
