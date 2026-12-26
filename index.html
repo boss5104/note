@@ -17580,7 +17580,7 @@ const Fmt = {
     const S = this.st(); S.sources = S.sources.filter(s => s.status === 'run' || s.status === 'wait'); this.el.ta.value = ''; S.edited = false;
     Object.assign(S, { blocks: null, ana: null, doc: null, base: null, ai: false, inl: false, stale: false, picked: { obj: false, tpl: false }, fname: '' });
     this.el.fname.value = ''; this.el.fname.placeholder = 'ชื่อไฟล์';
-    ['c2', 'c3', 'c4'].forEach(k => this.el[k].classList.add('hidden')); this.el.pages.innerHTML = ''; this._shown = false;
+    ['c2', 'c5', 'c6', 'insp', 'stale'].forEach(k => this.el[k].classList.add('hidden')); this.el.txtBtn.classList.remove('on'); this.el.pages.innerHTML = ''; this.el.empty.classList.remove('hidden'); this._shown = false;
     this.paintSources(); this.stats();
   },
   tidy() { const ta = this.el.ta; if (!ta.value.trim()) return; try { ta.value = StudyRun.E().normalize(ta.value).replace(/\n{3,}/g, '\n\n'); } catch (e) {} this.st().edited = true; this.stats(); this.textChanged(); toast('จัดข้อความแล้ว: ตัดหัว/ท้ายกระดาษซ้ำ เลขหน้า และต่อบรรทัดที่ขาดให้'); },
