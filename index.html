@@ -12364,6 +12364,12 @@ const ExamSheet = {
     for (let r = 0; r < 4 && R.quiz.length < 6; r++) by.forEach(a => { if (a[r] && R.quiz.length < 6) R.quiz.push({ a: T('qa', a[r].before.trim()), z: T('qz', a[r].after.trim()), ans: T('qs', a[r].answer) }); });
     return R;
   },
+  /* ป้ายมาตรา: ใช้ขีดช่วงเฉพาะเลขที่เรียงติดกันจริง (149–151) นอกนั้นไล่เป็นรายการ เกินกำหนดปิดด้วย … */
+  rl(refs, max = 3) {
+    const out = []; let i = 0; const n = x => /^\d+$/.test(x) ? +x : NaN, R = refs.map(r => this.ar(r).trim());
+    while (i < R.length) { let j = i; while (j + 1 < R.length && n(R[j + 1]) === n(R[j]) + 1) j++; if (j - i >= 2) { out.push(R[i] + '–' + R[j]); i = j + 1; } else out.push(R[i++]); }
+    return out.slice(0, max).join(', ') + (out.length > max ? ' …' : '');
+  },
   ar: s => String(s).replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d)),
   /* มาตราที่ต้องจำ: ม. | เรื่อง | ผล (เฉพาะข้อที่อ้างมาตราเดียวชัดเจน) */
   lawsOf(R, T, cut) {
@@ -12384,7 +12390,7 @@ const ExamSheet = {
   quickOf(R, B, E, T) {
     const order = R.topics.map((t, i) => i).sort((a, b) => R.topics[b].stars - R.topics[a].stars).slice(0, 7).sort((a, b) => a - b);
     return order.map(i => {
-      const t = R.topics[i], q = { n: i, title: T('q', t.title.t), refs: t.refs.slice(0, 1).concat(t.refs.length > 1 ? t.refs.slice(-1) : []), pairs: [], text: null, res: null, warn: null };
+      const t = R.topics[i], q = { n: i, title: T('q', t.title.t), refs: t.refs.slice(), pairs: [], text: null, res: null, warn: null };
       const pr = t.rules.filter(r => r.term && r.short && r.term.t.length <= 30);
       if (pr.length >= 2) q.pairs = pr.slice(0, 5).map(r => ({ a: T('qp', r.term.t.replace(/^การ(?=แสดงเจตนา|ข่มขู่)/, '')), b: T('qr', r.short) }));
       const ck = t.lists.find(l => l.kind === 'check' && l.items.length >= 2 && l.items.length <= 6 && l.items.reduce((a, x) => a + x.t.length, 0) <= 130), st = t.lists.find(l => l.kind === 'step' && l.items.reduce((a, x) => a + x.t.length, 0) <= 150);
@@ -12491,7 +12497,7 @@ const ExamSheet = {
       const c = card('xq', `<div class="xs-qh">${O.look === 'hand' ? '<span class="em">⚡</span>' : ''}<b>อ่านแค่นี้ก่อนสอบ</b></div>`, { quick: true, tape: true });
       R.quick.forEach((q, i) => {
         if (X.off(q.title)) return; X.reset();
-        let s = `<div class="xs-q"><i class="no c${q.n % 6}">${i + 1}</i><div class="xt"><div class="qt"><b>${X.p(q.title, { flat: true })}</b>${q.refs.length ? `<em>${law ? 'ม.' : ''}${esc(q.refs.join('–'))}</em>` : ''}</div>`;
+        let s = `<div class="xs-q"><i class="no c${q.n % 6}">${i + 1}</i><div class="xt"><div class="qt"><b>${X.p(q.title, { flat: true })}</b>${q.refs.length ? `<em>${law ? 'ม.' : ''}${esc(this.rl(q.refs))}</em>` : ''}</div>`;
         q.pairs.forEach(p => { if (!X.off(p.a)) s += `<div class="qp"><span>${X.p(p.a, { flat: true })}</span><i>→</i><b>${X.p(p.b, { flat: true })}</b></div>`; });
         if (q.text && !X.off(q.text)) s += `<div class="ql">${X.p(q.text)}</div>`;
         if (q.res && !X.off(q.res)) s += `<div class="xs-l res"><i>⇒</i><div class="xt">${X.p(q.res, { max: 0 })}</div></div>`;
@@ -12502,7 +12508,7 @@ const ExamSheet = {
     /* --- หัวข้อ --- */
     R.topics.forEach((t, n) => {
       if (X.off(t.title)) return; X.reset(); X.mark(t.title.t);
-      const rf = t.refs.length ? `${law ? 'ม.' : ''}${t.refs.length > 2 ? t.refs[0] + '–' + t.refs[t.refs.length - 1] : t.refs.join(', ')}` : '';
+      const rf = t.refs.length ? `${law ? 'ม.' : ''}${this.rl(t.refs)}` : '';
       const hd = cont => `<span class="no">${n + 1}</span><b class="tt${t.title.t.length > 19 ? ' lg' : ''}">${X.p(t.title, { flat: true })}${cont ? ' <small>(ต่อ)</small>' : ''}</b>${rf ? `<span class="rf">${esc(rf)}</span>` : ''}<span class="st">${'★'.repeat(t.stars)}</span>`;
       const c = card('topic c' + n % 6, hd(false), { chead: hd(true), pre: n === 0 ? `<div class="xs-sec"><i></i><span>${O.look === 'hand' ? '<span class="em">📖</span>' : ''}<b>${law ? 'หลักกฎหมายแยกตามเรื่อง' : 'เนื้อหาแยกตามเรื่อง'}</b></span></div>` : '' });
       if (t.easy && !X.off(t.easy)) { block(c, '💡', 'จำง่าย ๆ', 'in', { box: 'easy', pr: 1 }); push(c, `<div class="xs-p">${X.p(t.easy)}</div>${more(t.easy)}`, { box: 'easy', pr: 1 }); }
@@ -12707,7 +12713,7 @@ const ExamSheet = {
   bOf(B) { const S = Study.st(), p = S.engine === 'ai' && S.aiXs && S.aiXs[S.level]; return B && p ? Object.assign({}, B, { xs: p }) : B; },
   blocks(B0, M) {
     const B = this.bOf(B0), R = this.compose(B, M), O = this.opt(), X = this.ctx(B, M, R), law = R.law, L = [], MK = { if: '↳', res: '⇒', exc: '✕', and: '+', ex: '', base: '•' };
-    const t = (x, o) => X.h(x, o), on = x => x && x.t && !X.off(x), mine = x => X.add(x).map(s => ({ k: 'mine', t: '✎ ' + s })), rf = r => r && r.length ? ` (${law ? 'ม.' : ''}${esc(r.length > 2 ? r[0] + '–' + r[r.length - 1] : r.join(', '))})` : '';
+    const t = (x, o) => X.h(x, o), on = x => x && x.t && !X.off(x), mine = x => X.add(x).map(s => ({ k: 'mine', t: '✎ ' + s })), rf = r => r && r.length ? ` (${law ? 'ม.' : ''}${esc(this.rl(r, 6))})` : '';
     const ln = l => on(l.x) ? [{ k: l.k, t: `${MK[l.k] ? MK[l.k] + ' ' : ''}${t(l.x, l.k === 'res' ? { max: 0 } : undefined)}` }].concat(mine(l.x)) : mine(l.x);
     L.push({ h: 1, t: t(R.title, { flat: true }) });
     if (O.quick && R.quick.length) {
