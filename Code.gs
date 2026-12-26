@@ -41,7 +41,7 @@ var CHUNK = 45000;
 var TOKEN_DAYS = 180;
 var USER_RE = /^[a-zA-Z0-9฀-๿_-]{3,32}$/;
 var CLAUDE_MODEL = 'claude-opus-5-5';
-var SERVER_VERSION = '2.11.0';
+var SERVER_VERSION = '2.26.0';
 var APP_TITLE = 'สมุดโน้ตของฉัน';
 /* ผู้ดูแลระบบหลัก — สร้างบัญชีให้อัตโนมัติเมื่อเข้าสู่ระบบครั้งแรกด้วยรหัสผ่านเริ่มต้น
    (เก็บเฉพาะค่า hash ของรหัสผ่านที่ฝั่งแอพส่งมา ไม่เก็บรหัสผ่านจริง) */
@@ -167,6 +167,7 @@ function route_(req) {
     case 'updateProfile': return withLock_(function () { return updateProfile_(user, req); });
     case 'renameUser': return renameUser_(user, req.username, req.passHash, req.newHash);
     case 'summarize': return summarize_(req);
+    case 'examsheet': return examSheet_(req);
     case 'format': return format_(req);
     case 'ocr': return ocr_(req);
   }
@@ -907,6 +908,76 @@ function summarize_(req) {
   var out = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n').trim();
   if (!out) fail_('AI ไม่ได้ส่งผลสรุปกลับมา', 'AIERR');
   return { summary: out, model: j.model };
+}
+
+/* ---------------- AI ชีทก่อนสอบ A4 (แอป 2.26+ — แท็บ “ชีทก่อนสอบ”) ----------------
+   prompt และ schema สร้างที่เซิร์ฟเวอร์เท่านั้น (ผู้ใช้ส่งได้แค่ข้อความ ระดับ และชื่อเรื่อง) • เนื้อหาตรงกับชุดในแอป */
+var SX_EXAM_DEPTH = ['กระชับ: เก็บเฉพาะหลักที่ออกสอบแน่ ๆ หัวข้อละ 2–4 ข้อ', 'ปานกลาง: หลัก เงื่อนไข ข้อยกเว้น ตัวเลข และตัวอย่างสำคัญ', 'ละเอียด: ครบทุกหลัก เงื่อนไข ข้อยกเว้น ขั้นตอน ตัวเลข มาตรา ฎีกา และตัวอย่างที่มีในเนื้อหา'];
+function sxExamPrompt(level, title) {
+  const system = `คุณคือนักศึกษาที่สอบได้คะแนนสูงสุดของรุ่น กำลังทำ "ชีทสรุปก่อนสอบ" ลงกระดาษ A4 ให้เพื่อนอ่านคืนก่อนสอบ ใช้ได้กับทุกวิชา
+เป้าหมาย: อ่านแล้วเข้าใจทันที จำได้ และเขียนตอบข้อสอบได้จริง
+
+หลักการเขียน:
+1. ใช้เฉพาะข้อมูลที่มีในเนื้อหา ห้ามแต่งข้อเท็จจริง ตัวเลข เลขมาตรา หรือเลขฎีกาเอง ถ้าเนื้อหาไม่มีส่วนใดให้ส่งรายการว่างหรือข้อความว่าง
+2. เขียนสั้นแบบโน้ต แต่ละบรรทัดได้ใจความครบ ไม่ใช้คำฟุ่มเฟือย ไม่คัดลอกประโยคยาว ไม่ลงท้ายด้วย "..."
+3. ห้ามพูดเรื่องเดิมซ้ำในหลายช่อง: rules คือหลัก, traps คือจุดที่คนมักพลาด, cases คือเรื่องที่เกิดขึ้นจริง
+4. ครอบคำสำคัญที่ต้องจำด้วย **คำ** บรรทัดละไม่เกิน 1–2 คำ ห้ามครอบทั้งประโยค ไม่ใส่อีโมจิ
+5. ความละเอียด ${SX_EXAM_DEPTH[level] || SX_EXAM_DEPTH[1]}
+
+วิธีกรอก:
+• title ชื่อเรื่องสั้น ๆ • is_law เป็นวิชากฎหมายหรือไม่ • code ตัวย่อกฎหมายหลัก เช่น ป.พ.พ. ถ้าใช้ฉบับเดียวทั้งเรื่อง มิฉะนั้นเว้นว่าง
+• quick "อ่านแค่นี้ก่อนสอบ" 4–7 ข้อ: topic = ลำดับหัวข้อใน topics (เริ่มที่ 1), title, ref เลขมาตราหรือว่าง, pairs คู่ "เรื่อง → ผล" ที่สั้นมาก (ใช้เมื่อเหมาะ), text หลักสั้น ๆ แบบ "ก + ข = ผล" (ว่างได้ถ้าใช้ pairs), result ผลลัพธ์, warn จุดที่ห้ามลืมหนึ่งข้อ
+• topics เรียงตามเนื้อหา: title, refs เลขมาตรา (เฉพาะตัวเลข), stars ความสำคัญต่อการสอบ 1–5, easy อธิบายแบบเล่าให้เพื่อนฟัง 1–2 ประโยค
+  - rules: term คำหรือเรื่อง, ref เลขมาตราเดียวหรือว่าง, lines แยกบรรทัดตามหน้าที่ kind: base หลัก/ความหมาย, and องค์ประกอบเพิ่ม, if เงื่อนไข (ขึ้นต้นด้วย ถ้า/เมื่อ), res ผล, exc ข้อยกเว้น, ex ตัวอย่างสั้น
+  - lists: kind check รายการที่ต้องเช็กให้ครบ, step ขั้นตอนตามลำดับ, exc รายการข้อยกเว้น — title สั้น ๆ และ items
+  - tables: ตารางเปรียบเทียบสิ่งที่มักสับสน 2–4 คอลัมน์ ช่องละไม่เกิน 12 คำ คอลัมน์แรกคือประเด็นที่เทียบ
+  - traps: จุดที่มักพลาดหรือมักสับสน • cases: ตัวอย่างหรือฎีกาในเนื้อหา name เลขฎีกาหรือว่าง, facts เล่าสั้น ๆ, result ผล
+  - answer: แนวเขียนตอบ เฉพาะหัวข้อที่น่าออกเป็นข้อเขียน — rule หลัก, apply ปรับกับข้อเท็จจริง (ใช้ตัวอย่างในเนื้อหา หรือเว้น …… ให้เติม), conclude ข้อสรุป; หัวข้ออื่นให้ส่งข้อความว่างทุกช่อง
+• numbers ตัวเลข ระยะเวลา ปี สูตรที่ต้องจำ (value, meaning) ไม่รวมเลขมาตรา • quiz 4–6 ข้อ ถามสั้น ตอบสั้น`;
+  return { system, user: `ทำชีทสรุปก่อนสอบจากเนื้อหาด้านบน${title ? `\nชื่อไฟล์/ที่มา: ${title}` : ''}` };
+}
+var SX_EXAM_SCHEMA = (() => {
+  const S = { type: 'string' }, A = items => ({ type: 'array', items }), O = props => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props }), E = vals => ({ type: 'string', enum: vals }), I = { type: 'integer' };
+  return O({
+    title: S, is_law: { type: 'boolean' }, code: S,
+    quick: A(O({ topic: I, title: S, ref: S, pairs: A(O({ a: S, b: S })), text: S, result: S, warn: S })),
+    topics: A(O({
+      title: S, refs: A(S), stars: I, easy: S,
+      rules: A(O({ term: S, ref: S, lines: A(O({ kind: E(['base', 'and', 'if', 'res', 'exc', 'ex']), text: S })) })),
+      lists: A(O({ kind: E(['check', 'step', 'exc']), title: S, items: A(S) })),
+      tables: A(O({ title: S, cols: A(S), rows: A(A(S)) })),
+      traps: A(S), cases: A(O({ name: S, facts: S, result: S })), answer: O({ ref: S, rule: S, apply: S, conclude: S })
+    })),
+    numbers: A(O({ value: S, meaning: S })), quiz: A(O({ q: S, a: S }))
+  });
+})();
+function examSheet_(req) {
+  var key = prop_('ANTHROPIC_API_KEY');
+  if (!key) fail_('ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY', 'NOAI');
+  var text = String(req.text || '').slice(0, 400000);
+  if (text.length < 40) fail_('ข้อความสั้นเกินไป');
+  var level = Math.max(0, Math.min(2, +req.level || 0));
+  var P = sxExamPrompt(level, String(req.title || '').slice(0, 200));
+  var body = {
+    model: CLAUDE_MODEL,
+    max_tokens: level === 2 ? 48000 : 24000,
+    fallbacks: 'default',
+    output_config: { effort: level === 2 ? 'medium' : 'low', format: { type: 'json_schema', schema: SX_EXAM_SCHEMA } },
+    system: P.system,
+    messages: [{ role: 'user', content: '<document>\n' + text + '\n</document>\n\n' + P.user }]
+  };
+  var r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body),
+    headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' }
+  });
+  var codeHttp = r.getResponseCode(), j;
+  try { j = JSON.parse(r.getContentText()); } catch (e) { fail_('AI ตอบกลับไม่ถูกต้อง (HTTP ' + codeHttp + ')', 'AIERR'); }
+  if (codeHttp !== 200) fail_('AI ผิดพลาด: ' + (j.error && j.error.message || codeHttp), 'AIERR');
+  if (j.stop_reason === 'refusal') fail_('AI ปฏิเสธการสรุปเนื้อหานี้', 'AIERR');
+  if (j.stop_reason === 'max_tokens') fail_('เนื้อหายาวเกินกว่าที่ AI สรุปได้ในครั้งเดียว — ลองระดับที่กระชับขึ้นหรือแบ่งไฟล์', 'AIERR');
+  var out = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
+  var sheet; try { sheet = JSON.parse(out); } catch (e) { fail_('AI ส่งข้อมูลกลับมาไม่สมบูรณ์', 'AIERR'); }
+  return { sheet: sheet, model: j.model };
 }
 
 /* ---------------- AI จัดรูปแบบเอกสาร (แอป 2.13+ — หน้า “จัดรูปแบบเอกสาร”) ----------------
